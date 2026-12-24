@@ -1,0 +1,1108 @@
+const strings={
+ "back": [
+  "Zurück",
+  "Back",
+  "Retour",
+  "Indietro",
+  "Atrás"
+ ],
+ "library": [
+  "Mediathek auswählen",
+  "Choose library",
+  "Choisir une bibliothèque",
+  "Scegli libreria",
+  "Elegir biblioteca"
+ ],
+ "searchVideos": [
+  "Videos suchen",
+  "Search videos",
+  "Rechercher des vidéos",
+  "Cerca video",
+  "Buscar vídeos"
+ ],
+ "search": [
+  "Suchen",
+  "Search",
+  "Rechercher",
+  "Cerca",
+  "Buscar"
+ ],
+ "listView": [
+  "Zur Listenansicht wechseln",
+  "Switch to list view",
+  "Afficher la liste",
+  "Mostra elenco",
+  "Ver lista"
+ ],
+ "gridView": [
+  "Zur Kachelansicht wechseln",
+  "Switch to grid view",
+  "Afficher la grille",
+  "Mostra griglia",
+  "Ver cuadrícula"
+ ],
+ "view": [
+  "Ansicht ändern",
+  "Change view",
+  "Changer de vue",
+  "Cambia vista",
+  "Cambiar vista"
+ ],
+ "refresh": [
+  "Aktualisieren",
+  "Refresh",
+  "Actualiser",
+  "Aggiorna",
+  "Actualizar"
+ ],
+ "scan": [
+  "Originalordner erneut einlesen",
+  "Rescan original folder",
+  "Relire le dossier d’origine",
+  "Rileggi cartella originale",
+  "Volver a leer la carpeta original"
+ ],
+ "addItems": [
+  "Videos oder Ordner hinzufügen",
+  "Add videos or folders",
+  "Ajouter des vidéos ou dossiers",
+  "Aggiungi video o cartelle",
+  "Añadir vídeos o carpetas"
+ ],
+ "add": [
+  "Hinzufügen",
+  "Add",
+  "Ajouter",
+  "Aggiungi",
+  "Añadir"
+ ],
+ "settings": [
+  "Einstellungen",
+  "Settings",
+  "Réglages",
+  "Impostazioni",
+  "Ajustes"
+ ],
+ "welcome": [
+  "Deine Videos. Deine Mediathek.",
+  "Your videos. Your library.",
+  "Vos vidéos. Votre bibliothèque.",
+  "I tuoi video. La tua libreria.",
+  "Tus vídeos. Tu biblioteca."
+ ],
+ "intro": [
+  "Wähle einen Ordner aus der Dateien-App.",
+  "Choose a folder from the Files app.",
+  "Choisissez un dossier dans l’app Fichiers.",
+  "Scegli una cartella dall’app File.",
+  "Elige una carpeta en la app Archivos."
+ ],
+ "addFolder": [
+  "Ordner hinzufügen",
+  "Add folder",
+  "Ajouter un dossier",
+  "Aggiungi cartella",
+  "Añadir carpeta"
+ ],
+ "originals": [
+  "Deine Videos bleiben an ihrem Speicherort.",
+  "Your videos stay where they are.",
+  "Vos vidéos restent à leur emplacement.",
+  "I video restano nella posizione originale.",
+  "Tus vídeos se quedan donde están."
+ ],
+ "storageFail": [
+  "Dieser lokale Browser kann den Katalog möglicherweise nicht dauerhaft speichern.",
+  "This browser may not retain your library.",
+  "Ce navigateur risque de ne pas conserver le catalogue.",
+  "Questo browser potrebbe non conservare il catalogo.",
+  "Es posible que este navegador no conserve el catálogo."
+ ],
+ "folder": [
+  "Ordner auswählen",
+  "Choose folder",
+  "Choisir un dossier",
+  "Scegli cartella",
+  "Elegir carpeta"
+ ],
+ "gesture": [
+  "Tippen zum Abspielen · Gedrückt halten für eine Vorschau",
+  "Tap to play · Touch and hold to preview",
+  "Touchez pour lire · Maintenez pour un aperçu",
+  "Tocca per riprodurre · Tieni premuto per l’anteprima",
+  "Toca para reproducir · Mantén pulsado para ver un avance"
+ ],
+ "noVideos": [
+  "Keine Videos gefunden",
+  "No videos found",
+  "Aucune vidéo trouvée",
+  "Nessun video trovato",
+  "No se encontraron vídeos"
+ ],
+ "tryAgain": [
+  "Versuche einen anderen Suchbegriff oder wähle einen anderen Ordner.",
+  "Try a different search or folder.",
+  "Essayez une autre recherche ou un autre dossier.",
+  "Prova un’altra ricerca o cartella.",
+  "Prueba otra búsqueda o carpeta."
+ ],
+ "yourLibrary": [
+  "DEINE MEDIATHEK",
+  "YOUR LIBRARY",
+  "VOTRE BIBLIOTHÈQUE",
+  "LA TUA LIBRERIA",
+  "TU BIBLIOTECA"
+ ],
+ "addVideos": [
+  "Videos hinzufügen",
+  "Add videos",
+  "Ajouter des vidéos",
+  "Aggiungi video",
+  "Añadir vídeos"
+ ],
+ "close": [
+  "Schließen",
+  "Close",
+  "Fermer",
+  "Chiudi",
+  "Cerrar"
+ ],
+ "local": [
+  "Wähle Videos direkt aus der Dateien-App. Sie bleiben auf deinem Gerät und werden nicht hochgeladen.",
+  "Choose videos in Files. They stay on your device and are never uploaded.",
+  "Choisissez des vidéos dans Fichiers. Elles restent sur votre appareil sans être envoyées.",
+  "Scegli i video in File. Restano sul dispositivo senza essere caricati online.",
+  "Elige vídeos en Archivos. Permanecen en tu dispositivo y no se suben a internet."
+ ],
+ "sub": [
+  "Mit Unterordnern, falls dein Browser das unterstützt.",
+  "Includes subfolders when supported.",
+  "Avec les sous-dossiers si le navigateur le permet.",
+  "Include sottocartelle se supportate.",
+  "Incluye subcarpetas si el navegador lo permite."
+ ],
+ "choose": [
+  "Videos auswählen",
+  "Choose videos",
+  "Choisir des vidéos",
+  "Scegli video",
+  "Elegir vídeos"
+ ],
+ "multiple": [
+  "Einzelne oder mehrere Dateien aus „Dateien“ auswählen.",
+  "Select one or more files in Files.",
+  "Sélectionnez un ou plusieurs fichiers.",
+  "Seleziona uno o più file.",
+  "Elige uno o varios archivos."
+ ],
+ "tip": [
+  "Gut zu wissen",
+  "Good to know",
+  "Bon à savoir",
+  "Da sapere",
+  "Información útil"
+ ],
+ "support": [
+  "Auf dem iPad ist der Zugriff auf ganze Ordner je nach Safari-Version eingeschränkt. Wenn das nicht klappt, wähle die Videos einzeln oder mehrfach aus.",
+  "If Safari cannot open a whole folder, choose one or more videos instead.",
+  "Si Safari ne peut pas ouvrir tout un dossier, sélectionnez une ou plusieurs vidéos.",
+  "Se Safari non apre l’intera cartella, seleziona uno o più video.",
+  "Si Safari no puede abrir una carpeta completa, elige uno o varios vídeos."
+ ],
+ "custom": [
+  "INDIVIDUELL",
+  "PERSONALIZE",
+  "PERSONNALISATION",
+  "PERSONALIZZA",
+  "PERSONALIZAR"
+ ],
+ "appearance": [
+  "Darstellung",
+  "Appearance",
+  "Apparence",
+  "Aspetto",
+  "Aspecto"
+ ],
+ "system": [
+  "System",
+  "System",
+  "Système",
+  "Sistema",
+  "Sistema"
+ ],
+ "light": [
+  "Hell",
+  "Light",
+  "Clair",
+  "Chiaro",
+  "Claro"
+ ],
+ "dark": [
+  "Dunkel",
+  "Dark",
+  "Sombre",
+  "Scuro",
+  "Oscuro"
+ ],
+ "layout": [
+  "Ansicht",
+  "View",
+  "Vue",
+  "Vista",
+  "Vista"
+ ],
+ "tiles": [
+  "Kacheln",
+  "Grid",
+  "Grille",
+  "Griglia",
+  "Cuadrícula"
+ ],
+ "list": [
+  "Liste",
+  "List",
+  "Liste",
+  "Elenco",
+  "Lista"
+ ],
+ "thumbs": [
+  "Größe der Vorschaubilder",
+  "Thumbnail size",
+  "Taille des vignettes",
+  "Dimensioni miniature",
+  "Tamaño de miniaturas"
+ ],
+ "small": [
+  "Klein",
+  "Small",
+  "Petite",
+  "Piccole",
+  "Pequeñas"
+ ],
+ "medium": [
+  "Mittel",
+  "Medium",
+  "Moyenne",
+  "Medie",
+  "Medianas"
+ ],
+ "large": [
+  "Groß",
+  "Large",
+  "Grande",
+  "Grandi",
+  "Grandes"
+ ],
+ "lock": [
+  "App-Sperre",
+  "App lock",
+  "Verrouillage",
+  "Blocco app",
+  "Bloqueo de la app"
+ ],
+ "pinNote": [
+  "Eine optionale PIN sperrt diese Ansicht auf diesem Gerät. Die Originaldateien bleiben in der Dateien-App zugänglich.",
+  "An optional PIN locks this view on this device. Originals remain accessible in Files.",
+  "Un code facultatif protège cette vue sur cet appareil. Les originaux restent accessibles dans Fichiers.",
+  "Un PIN facoltativo blocca la vista su questo dispositivo. Gli originali restano accessibili in File.",
+  "Un PIN opcional bloquea esta vista en el dispositivo. Los originales siguen disponibles en Archivos."
+ ],
+ "home": [
+  "Home-Bildschirm",
+  "Home Screen",
+  "Écran d’accueil",
+  "Schermata Home",
+  "Pantalla de inicio"
+ ],
+ "checking": [
+  "Offline-Start wird geprüft …",
+  "Checking offline availability…",
+  "Vérification du mode hors ligne…",
+  "Verifica avvio offline…",
+  "Comprobando inicio sin conexión…"
+ ],
+ "about": [
+  "Mit dem Kreispfeil kannst du jeweils einen Originalordner erneut auswählen und aktualisieren. Der Katalog und Vorschaubilder werden, sofern möglich, lokal gespeichert. Nach einem Neustart kann es nötig sein, die Originalordner erneut auszuwählen. Es werden keine Videos in den Browser-Speicher kopiert. Umbenennen, Verschieben und Löschen erledigst du in der Dateien-App. Face ID steht in dieser Version nicht zur Verfügung.",
+  "Use Refresh to reconnect one original folder at a time. The catalog and thumbnails are saved locally when possible. You may need to reselect folders after restarting. Videos are never copied into browser storage. Rename, move or delete files in Files. Face ID is unavailable.",
+  "Actualisez un dossier à la fois. Le catalogue et les vignettes sont enregistrés localement si possible. Après un redémarrage, resélectionnez les dossiers si nécessaire. Aucune vidéo n’est copiée dans le navigateur. Utilisez Fichiers pour renommer, déplacer ou supprimer. Face ID est indisponible.",
+  "Aggiorna una cartella alla volta. Se possibile, il catalogo e le miniature vengono salvati in locale. Dopo il riavvio potresti dover riselezionare le cartelle. I video non vengono copiati nel browser. Usa File per rinominare, spostare o eliminare. Face ID non è disponibile.",
+  "Actualiza una carpeta cada vez. Si es posible, el catálogo y las miniaturas se guardan en local. Puede que debas volver a elegir las carpetas al reiniciar. No se copian vídeos al navegador. Usa Archivos para renombrar, mover o borrar. Face ID no está disponible."
+ ],
+ "clear": [
+  "Auswahl aus Mediathek entfernen",
+  "Remove selection from library",
+  "Retirer la sélection de la bibliothèque",
+  "Rimuovi selezione dalla libreria",
+  "Quitar selección de la biblioteca"
+ ],
+ "closePlayer": [
+  "Player schließen",
+  "Close player",
+  "Fermer le lecteur",
+  "Chiudi lettore",
+  "Cerrar reproductor"
+ ],
+ "unlockLibrary": [
+  "Mediathek entsperren",
+  "Unlock library",
+  "Déverrouiller la bibliothèque",
+  "Sblocca libreria",
+  "Desbloquear biblioteca"
+ ],
+ "enter": [
+  "Gib deine PIN ein.",
+  "Enter your PIN.",
+  "Saisissez votre code.",
+  "Inserisci il PIN.",
+  "Introduce tu PIN."
+ ],
+ "unlock": [
+  "Entsperren",
+  "Unlock",
+  "Déverrouiller",
+  "Sblocca",
+  "Desbloquear"
+ ],
+ "loading": [
+  "Katalog wird geladen …",
+  "Loading library…",
+  "Chargement du catalogue…",
+  "Caricamento catalogo…",
+  "Cargando catálogo…"
+ ],
+ "batch": [
+  "Dateiauswahl {0}",
+  "Selected files {0}",
+  "Sélection {0}",
+  "Selezione {0}",
+  "Selección {0}"
+ ],
+ "saveFail": [
+  "Der Katalog konnte hier nicht gespeichert werden.",
+  "Could not save your library.",
+  "Impossible d’enregistrer le catalogue.",
+  "Impossibile salvare il catalogo.",
+  "No se pudo guardar el catálogo."
+ ],
+ "updated": [
+  "„{0}“ aktualisiert · {1} neu · {2} aus der Ansicht entfernt",
+  "Updated “{0}” · {1} new · {2} removed from view",
+  "« {0} » à jour · Ajouts {1} · Retraits {2}",
+  "«{0}» aggiornata · Nuovi {1} · Rimossi {2}",
+  "«{0}» actualizada · Nuevos {1} · Quitados {2}"
+ ],
+ "none": [
+  "Keine unterstützten Videos ausgewählt.",
+  "No supported videos selected.",
+  "Aucune vidéo compatible sélectionnée.",
+  "Nessun video compatibile selezionato.",
+  "No se seleccionaron vídeos compatibles."
+ ],
+ "counts": [
+  "Neu hinzugefügt {0} · Wieder verbunden {1}",
+  "Added {0} · Reconnected {1}",
+  "Ajouts {0} · Reconnexions {1}",
+  "Aggiunti {0} · Ricollegati {1}",
+  "Añadidos {0} · Reconectados {1}"
+ ],
+ "noPaths": [
+  "Für einzeln ausgewählte Dateien kann die ursprüngliche Ordnerstruktur fehlen.",
+  "Folder paths may be missing for individual files.",
+  "Les dossiers des fichiers individuels peuvent manquer.",
+  "Per i singoli file può mancare il percorso originale.",
+  "Los archivos sueltos pueden no incluir su carpeta original."
+ ],
+ "readFail": [
+  "Ordner konnte nicht eingelesen werden.",
+  "Could not read the folder.",
+  "Impossible de lire le dossier.",
+  "Impossibile leggere la cartella.",
+  "No se pudo leer la carpeta."
+ ],
+ "badPath": [
+  "Der Browser hat keine eindeutige Ordnerstruktur übergeben.",
+  "The browser did not provide clear folder paths.",
+  "Le navigateur n’a pas précisé les dossiers.",
+  "Il browser non ha fornito percorsi chiari.",
+  "El navegador no indicó las rutas de carpeta."
+ ],
+ "wrongRoot": [
+  "„{0}“ ist kein gespeicherter Hauptordner. Zum Hinzufügen tippe auf das Ordnersymbol mit +.",
+  "“{0}” isn’t a saved top-level folder. Tap the folder with + to add it.",
+  "« {0} » n’est pas un dossier racine enregistré. Ajoutez-le avec le dossier +.",
+  "«{0}» non è una cartella principale salvata. Usa la cartella + per aggiungerla.",
+  "«{0}» no es una carpeta principal guardada. Usa la carpeta + para añadirla."
+ ],
+ "missing": [
+  "In „{0}“ fehlen {1} bisherige Einträge. Nur aus dem Katalog entfernen und diesen Ordner aktualisieren? Die Originale bleiben unverändert.",
+  "Missing entries in “{0}” — {1}. Remove them from the catalog and refresh? Originals stay untouched.",
+  "Éléments absents de « {0} » — {1}. Les retirer du catalogue et actualiser ? Les originaux restent intacts.",
+  "Elementi mancanti in «{0}» — {1}. Rimuoverli dal catalogo e aggiornare? Gli originali restano invariati.",
+  "Entradas ausentes en «{0}» — {1}. ¿Quitarlas del catálogo y actualizar? Los originales no se modifican."
+ ],
+ "openFolder": [
+  "Ordner {0} öffnen",
+  "Open folder {0}",
+  "Ouvrir le dossier {0}",
+  "Apri cartella {0}",
+  "Abrir carpeta {0}"
+ ],
+ "allFolders": ["Alle", "All", "Tous", "Tutti", "Todos"],
+ "all": [
+  "Alle Mediatheken",
+  "All libraries",
+  "Toutes les bibliothèques",
+  "Tutte le librerie",
+  "Todas las bibliotecas"
+ ],
+ "reconnect": [
+  "Katalog gespeichert. Wähle den ursprünglichen Hauptordner über den Kreispfeil erneut aus. Einzelvideos verbindest du über das Ordnersymbol mit +.",
+  "Library saved. Use Refresh to reconnect the original folder or the folder with + for individual videos.",
+  "Catalogue enregistré. Utilisez Actualiser pour reconnecter le dossier ou le dossier + pour les vidéos individuelles.",
+  "Catalogo salvato. Usa Aggiorna per ricollegare la cartella o la cartella + per i singoli video.",
+  "Catálogo guardado. Usa Actualizar para volver a conectar la carpeta o la carpeta + para los vídeos sueltos."
+ ],
+ "results": [
+  "Suchergebnisse",
+  "Search results",
+  "Résultats de recherche",
+  "Risultati di ricerca",
+  "Resultados de búsqueda"
+ ],
+ "allVideos": [
+  "Alle {0} Videos",
+  "All {0} videos",
+  "Voir les {0} vidéos",
+  "Tutti i {0} video",
+  "Ver los {0} vídeos"
+ ],
+ "earlier": ["Vorherige Videos anzeigen ({0})","Show earlier videos ({0})","Afficher les vidéos précédentes ({0})","Mostra video precedenti ({0})","Ver vídeos anteriores ({0})"],
+ "more": [
+  "Weitere Videos anzeigen ({0})",
+  "Show more videos ({0})",
+  "Afficher plus de vidéos ({0})",
+  "Mostra altri video ({0})",
+  "Mostrar más vídeos ({0})"
+ ],
+ "art": [
+  "{0} · Tippen zum Abspielen, gedrückt halten für Vorschau",
+  "{0} · Tap to play, hold to preview",
+  "{0} · Touchez pour lire, maintenez pour un aperçu",
+  "{0} · Tocca per riprodurre, tieni premuto per l’anteprima",
+  "{0} · Toca para reproducir y mantén pulsado para ver un avance"
+ ],
+ "selectAgain": [
+  "Erneut auswählen",
+  "Select again",
+  "Resélectionner",
+  "Riseleziona",
+  "Volver a elegir"
+ ],
+ "preview": [
+  "Vorschau",
+  "Preview",
+  "Aperçu",
+  "Anteprima",
+  "Avance"
+ ],
+ "silent": [
+  "Vorschau · stumm",
+  "Preview · muted",
+  "Aperçu · muet",
+  "Anteprima · senza audio",
+  "Avance · sin sonido"
+ ],
+ "previewFail": [
+  "Vorschau nicht verfügbar.",
+  "Preview unavailable.",
+  "Aperçu indisponible.",
+  "Anteprima non disponibile.",
+  "Avance no disponible."
+ ],
+ "playFail": [
+  "Dieses Video kann hier nicht abgespielt werden.",
+  "This video cannot be played here.",
+  "Vidéo illisible ici.",
+  "Video non riproducibile qui.",
+  "No se puede reproducir este vídeo aquí."
+ ],
+ "play": [
+  "Tippe im Player auf „Abspielen“.",
+  "Tap Play in the player.",
+  "Touchez Lecture.",
+  "Tocca Riproduci.",
+  "Pulsa Reproducir."
+ ],
+ "clearAsk": [
+  "Auswahl aus der Mediathek entfernen? Die Originaldateien bleiben erhalten.",
+  "Clear the library? Original files will be kept.",
+  "Vider la bibliothèque ? Les originaux seront conservés.",
+  "Svuotare la libreria? I file originali resteranno intatti.",
+  "¿Vaciar la biblioteca? Los archivos originales se conservarán."
+ ],
+ "cleared": [
+  "Auswahl entfernt. Die Dateien bleiben erhalten.",
+  "Selection cleared. Files kept.",
+  "Sélection retirée. Fichiers conservés.",
+  "Selezione rimossa. File conservati.",
+  "Selección eliminada. Archivos conservados."
+ ],
+ "clearFail": [
+  "Der gespeicherte Katalog konnte nicht gelöscht werden.",
+  "The saved library could not be cleared.",
+  "Impossible d’effacer le catalogue.",
+  "Impossibile cancellare il catalogo.",
+  "No se pudo borrar el catálogo."
+ ],
+ "noPin": [
+  "Die PIN-Funktion benötigt eine sichere Verbindung und ist hier nicht verfügbar.",
+  "PIN lock needs a secure connection and is unavailable here.",
+  "Le verrouillage par code nécessite une connexion sécurisée.",
+  "Il blocco PIN richiede una connessione sicura.",
+  "El PIN requiere una conexión segura."
+ ],
+ "currentPin": [
+  "Aktuelle PIN",
+  "Current PIN",
+  "Code actuel",
+  "PIN attuale",
+  "PIN actual"
+ ],
+ "newPin": [
+  "Neue PIN (4 bis 8 Ziffern)",
+  "New PIN (4–8 digits)",
+  "Nouveau code (4 à 8 chiffres)",
+  "Nuovo PIN (4–8 cifre)",
+  "Nuevo PIN (4–8 cifras)"
+ ],
+ "repeatPin": [
+  "Neue PIN wiederholen",
+  "Repeat new PIN",
+  "Confirmer le code",
+  "Ripeti il nuovo PIN",
+  "Repetir PIN nuevo"
+ ],
+ "pinOff": [
+  "PIN-Sperre ausschalten",
+  "Disable PIN lock",
+  "Désactiver le code",
+  "Disattiva PIN",
+  "Desactivar PIN"
+ ],
+ "pinOn": [
+  "PIN-Sperre einschalten",
+  "Enable PIN lock",
+  "Activer le code",
+  "Attiva PIN",
+  "Activar PIN"
+ ],
+ "forgot": [
+  "PIN vergessen? Dann müssen die gespeicherten Websitedaten gelöscht werden. Einstellungen gehen dabei verloren.",
+  "Forgot your PIN? Clearing site data resets the lock and deletes your settings and catalog.",
+  "Code oublié ? Effacez les données du site pour réinitialiser le code, les réglages et le catalogue.",
+  "PIN dimenticato? Cancella i dati del sito per azzerare PIN, impostazioni e catalogo.",
+  "¿Olvidaste el PIN? Borrar los datos del sitio restablece el PIN, los ajustes y el catálogo."
+ ],
+ "pinHelp": [
+  "Die PIN wird nur auf diesem Gerät geprüft. Sie verschlüsselt die Videos nicht und ersetzt keine Gerätesperre.",
+  "Your PIN is checked locally. It does not encrypt videos or replace device security.",
+  "Le code est vérifié sur cet appareil. Il ne chiffre pas les vidéos et ne remplace pas le verrouillage de l’appareil.",
+  "Il PIN viene verificato sul dispositivo. Non cifra i video né sostituisce il blocco del dispositivo.",
+  "El PIN se comprueba en el dispositivo. No cifra los vídeos ni sustituye al bloqueo del dispositivo."
+ ],
+ "digits": [
+  "Bitte 4 bis 8 Ziffern eingeben.",
+  "Enter 4–8 digits.",
+  "Saisissez 4 à 8 chiffres.",
+  "Inserisci da 4 a 8 cifre.",
+  "Introduce de 4 a 8 cifras."
+ ],
+ "incorrect": [
+  "Die PIN ist nicht korrekt.",
+  "Incorrect PIN.",
+  "Code incorrect.",
+  "PIN errato.",
+  "PIN incorrecto."
+ ],
+ "disabled": [
+  "PIN-Sperre ausgeschaltet.",
+  "PIN disabled.",
+  "Code désactivé.",
+  "PIN disattivato.",
+  "PIN desactivado."
+ ],
+ "different": [
+  "Die PINs stimmen nicht überein.",
+  "PINs do not match.",
+  "Les codes ne correspondent pas.",
+  "I PIN non coincidono.",
+  "Los PIN no coinciden."
+ ],
+ "enabled": [
+  "PIN-Sperre eingerichtet.",
+  "PIN enabled.",
+  "Code activé.",
+  "PIN attivato.",
+  "PIN activado."
+ ],
+ "pinFail": [
+  "Die PIN konnte nicht verarbeitet werden.",
+  "Could not process the PIN.",
+  "Impossible de traiter le code.",
+  "Impossibile elaborare il PIN.",
+  "No se pudo procesar el PIN."
+ ],
+ "wait": [
+  "Bitte warte einen Moment und versuche es erneut.",
+  "Wait a moment and try again.",
+  "Patientez un instant et réessayez.",
+  "Attendi e riprova.",
+  "Espera un momento e inténtalo de nuevo."
+ ],
+ "tooMany": [
+  "Zu viele Versuche. Bitte warte 30 Sekunden.",
+  "Too many attempts. Wait 30 seconds.",
+  "Trop de tentatives. Patientez 30 secondes.",
+  "Troppi tentativi. Attendi 30 secondi.",
+  "Demasiados intentos. Espera 30 segundos."
+ ],
+ "unlockFail": [
+  "Entsperren ist derzeit nicht möglich.",
+  "Unable to unlock right now.",
+  "Déverrouillage momentanément impossible.",
+  "Impossibile sbloccare ora.",
+  "No es posible desbloquear ahora."
+ ],
+ "offlineFail": [
+  "Offline-Start nicht bestätigt. Lass die App-Adresse beim Öffnen erreichbar.",
+  "Offline launch not confirmed. Keep the app address accessible.",
+  "Démarrage hors ligne non confirmé. Gardez l’adresse accessible.",
+  "Avvio offline non confermato. Mantieni accessibile l’indirizzo.",
+  "Inicio sin conexión no confirmado. Mantén accesible la dirección."
+ ],
+ "ready": [
+  "Offline bereit. Du kannst die Starthilfe jetzt stoppen.",
+  "Ready offline. You can stop the local server.",
+  "Prêt hors ligne. Vous pouvez arrêter le serveur local.",
+  "Pronta offline. Puoi fermare il server locale.",
+  "Lista sin conexión. Puedes detener el servidor local."
+ ],
+ "webReady": [
+  "Offline bereit.",
+  "Ready offline.",
+  "Disponible hors ligne.",
+  "Disponibile offline.",
+  "Disponible sin conexión."
+ ],
+ "safariReady": [
+  "Offline bereit in Safari. Öffne die App nach dem Hinzufügen einmal vom Home-Bildschirm, solange die Adresse erreichbar ist.",
+  "Ready offline in Safari. Launch once from the Home Screen while the address is reachable.",
+  "Prêt hors ligne dans Safari. Lancez l’app une fois depuis l’écran d’accueil tant que l’adresse est accessible.",
+  "Pronta offline in Safari. Aprila una volta dalla schermata Home finché l’indirizzo è accessibile.",
+  "Lista sin conexión en Safari. Ábrela una vez desde la pantalla de inicio mientras la dirección esté disponible."
+ ]
+};
+Object.assign(strings,{
+ "actions": [
+  "Aktionen für {0}",
+  "Actions for {0}",
+  "Actions pour {0}",
+  "Azioni per {0}",
+  "Acciones de {0}"
+ ],
+ "shareFile": [
+  "Film teilen",
+  "Share video",
+  "Partager la vidéo",
+  "Condividi video",
+  "Compartir vídeo"
+ ],
+ "shareFailed": [
+  "Der Film lässt sich hier nicht teilen. Prüfe Dateiformat und Browser.",
+  "Cannot share this video here. Check the format and browser.",
+  "Partage impossible. Vérifiez le format et le navigateur.",
+  "Impossibile condividere il video. Controlla formato e browser.",
+  "No se puede compartir este vídeo. Revisa el formato y el navegador."
+ ],
+ "relinkFirst": [
+  "Zum Teilen zuerst das Original über den Kreispfeil oder die Dateiauswahl erneut verbinden.",
+  "To share, reconnect the original via Refresh or the file picker first.",
+  "Pour partager, reconnectez l’original avec Actualiser ou le sélecteur de fichiers.",
+  "Per condividere, ricollega l’originale con Aggiorna o con il selettore di file.",
+  "Para compartir, vuelve a conectar el original con Actualizar o con el selector de archivos."
+ ],
+ "info": [
+  "Informationen",
+  "Information",
+  "Informations",
+  "Informazioni",
+  "Información"
+ ],
+ "fileName": [
+  "Dateiname",
+  "File name",
+  "Nom du fichier",
+  "Nome file",
+  "Nombre del archivo"
+ ],
+ "duration": [
+  "Dauer",
+  "Duration",
+  "Durée",
+  "Durata",
+  "Duración"
+ ],
+ "resolution": [
+  "Auflösung",
+  "Resolution",
+  "Résolution",
+  "Risoluzione",
+  "Resolución"
+ ],
+ "fileSize": [
+  "Dateigröße",
+  "Size",
+  "Taille",
+  "Dimensioni",
+  "Tamaño"
+ ],
+ "locationLabel": [
+  "Ordner ab Auswahl",
+  "Folder from selection",
+  "Dossier depuis la sélection",
+  "Cartella dalla selezione",
+  "Carpeta desde la selección"
+ ],
+ "noFolder": [
+  "Kein Ordner übermittelt",
+  "No folder provided",
+  "Dossier non fourni",
+  "Cartella non disponibile",
+  "Carpeta no disponible"
+ ],
+ "copyName": [
+  "Dateinamen kopieren",
+  "Copy file name",
+  "Copier le nom du fichier",
+  "Copia nome file",
+  "Copiar nombre del archivo"
+ ],
+ "copied": [
+  "Dateiname kopiert",
+  "File name copied",
+  "Nom du fichier copié",
+  "Nome file copiato",
+  "Nombre copiado"
+ ],
+ "copyByHand": [
+  "Zum Kopieren den markierten Dateinamen gedrückt halten.",
+  "Touch and hold the selected name to copy it.",
+  "Maintenez le nom sélectionné pour le copier.",
+  "Tieni premuto il nome selezionato per copiarlo.",
+  "Mantén pulsado el nombre seleccionado para copiarlo."
+ ],
+ "jump": [
+  "Ordner in ReelAttic öffnen",
+  "Open folder in ReelAttic",
+  "Ouvrir le dossier dans ReelAttic",
+  "Apri cartella in ReelAttic",
+  "Abrir carpeta en ReelAttic"
+ ],
+ "filesJump": [
+  "Ordner in Dateien öffnen",
+  "Open folder in Files",
+  "Ouvrir le dossier dans Fichiers",
+  "Apri cartella in File",
+  "Abrir carpeta en Archivos"
+ ],
+ "save": [
+  "Speichern",
+  "Save",
+  "Enregistrer",
+  "Salva",
+  "Guardar"
+ ],
+ "share": [
+  "Teilen",
+  "Share",
+  "Partager",
+  "Condividi",
+  "Compartir"
+ ],
+ "filesReason": [
+  "Safari kann diesen Ordner nicht direkt öffnen.",
+  "Safari can’t open this folder directly.",
+  "Safari ne peut pas ouvrir ce dossier directement.",
+  "Safari non può aprire direttamente questa cartella.",
+  "Safari no puede abrir esta carpeta directamente."
+ ],
+ "format": [
+  "Format",
+  "Format",
+  "Format",
+  "Formato",
+  "Formato"
+ ]
+});
+Object.assign(strings,{
+ "playerChoice": [
+  "Videoplayer",
+  "Video player",
+  "Lecteur vidéo",
+  "Lettore video",
+  "Reproductor de vídeo"
+ ],
+ "systemPlayer": [
+  "Systemplayer",
+  "System player",
+  "Lecteur système",
+  "Sistema",
+  "Sistema"
+ ],
+ "playerHelp": [
+  "In ReelAttic tippst du zum Pausieren oder Abspielen auf das Bild. Doppeltippe links oder rechts für 10 Sekunden zurück oder vor. Ziehe am Zeitbalken für die Vorschau. Wische nach unten zum Schließen.",
+  "Tap the picture in ReelAttic to pause or play. Double-tap left or right to skip 10 seconds. Drag the timeline to preview. Swipe down to close.",
+  "Dans ReelAttic, touchez la vidéo pour lire ou mettre en pause. Touchez deux fois à gauche ou à droite pour sauter 10 secondes. Faites glisser la barre pour un aperçu. Balayez vers le bas pour fermer.",
+  "Tocca il video in ReelAttic per riprodurre o mettere in pausa. Tocca due volte a sinistra o a destra per saltare 10 secondi. Trascina la barra per l’anteprima. Scorri verso il basso per chiudere.",
+  "Toca la imagen en ReelAttic para reproducir o pausar. Toca dos veces a izquierda o derecha para saltar 10 segundos. Arrastra la barra para ver la vista previa. Desliza hacia abajo para cerrar."
+ ],
+ "playLabel": [
+  "Abspielen",
+  "Play",
+  "Lire",
+  "Riproduci",
+  "Reproducir"
+ ],
+ "pauseLabel": [
+  "Pause",
+  "Pause",
+  "Pause",
+  "Pausa",
+  "Pausa"
+ ],
+ "seekLabel": [
+  "Wiedergabeposition",
+  "Playback position",
+  "Position de lecture",
+  "Posizione di riproduzione",
+  "Posición de reproducción"
+ ],
+ "speed": [
+  "Wiedergabegeschwindigkeit",
+  "Playback speed",
+  "Vitesse de lecture",
+  "Velocità di riproduzione",
+  "Velocidad de reproducción"
+ ],
+ "muteLabel": [
+  "Ton ausschalten",
+  "Mute",
+  "Couper le son",
+  "Disattiva audio",
+  "Silenciar"
+ ],
+ "soundLabel": [
+  "Ton einschalten",
+  "Unmute",
+  "Activer le son",
+  "Attiva audio",
+  "Activar sonido"
+ ],
+ "fullscreen": [
+  "Vollbild",
+  "Full screen",
+  "Plein écran",
+  "Schermo intero",
+  "Pantalla completa"
+ ],
+ "exitFullscreen": [
+  "Vollbild verlassen",
+  "Exit full screen",
+  "Quitter le plein écran",
+  "Esci da schermo intero",
+  "Salir de pantalla completa"
+ ],
+ "noFull": [
+  "Vollbild ist hier nicht verfügbar.",
+  "Full screen is unavailable here.",
+  "Plein écran indisponible.",
+  "Schermo intero non disponibile.",
+  "Pantalla completa no disponible."
+ ],
+ "startOver": [
+  "Von Anfang an",
+  "Start over",
+  "Depuis le début",
+  "Dall’inizio",
+  "Desde el principio"
+ ],
+ "badSpeed": [
+  "Dieses Tempo ist nicht verfügbar.",
+  "This speed is unavailable.",
+  "Vitesse indisponible.",
+  "Velocità non disponibile.",
+  "Velocidad no disponible."
+ ]
+});
+Object.assign(strings,{
+ "sourceLabel": [
+  "Mediathek",
+  "Library",
+  "Médiathèque",
+  "Libreria",
+  "Biblioteca"
+ ],
+ "folderClash": [
+  "Gleichnamiger Ordner",
+  "Same folder name",
+  "Même nom de dossier",
+  "Stesso nome cartella",
+  "Mismo nombre de carpeta"
+ ],
+ "folderExplain": [
+  "„{0}“ gibt es bereits. Füge einen anderen Ordner separat hinzu. Wähle zum Neuverbinden nur den bisherigen Ordner.",
+  "“{0}” already exists. Add a different folder separately. Only reconnect the original folder.",
+  "« {0} » existe déjà. Ajoutez un autre dossier séparément. Reconnectez uniquement le dossier d’origine.",
+  "«{0}» esiste già. Aggiungi una cartella diversa separatamente. Ricollega solo la cartella originale.",
+  "«{0}» ya existe. Añade otra carpeta por separado. Vuelve a conectar solo la original."
+ ],
+ "refreshWhich": [
+  "Welche Quelle aktualisieren?",
+  "Which source should be refreshed?",
+  "Quelle source actualiser ?",
+  "Quale origine aggiornare?",
+  "¿Qué origen quieres actualizar?"
+ ],
+ "refreshExplain": [
+  "Wähle die bisherige Quelle für „{0}“. Für einen anderen Ordner brich ab und nutze „Ordner hinzufügen“.",
+  "Choose the original source for “{0}”. For a different folder, cancel and use Add Folder.",
+  "Choisissez la source de « {0} ». Pour un autre dossier, annulez et touchez Ajouter un dossier.",
+  "Scegli l’origine di «{0}». Per una cartella diversa, annulla e usa Aggiungi cartella.",
+  "Elige el origen de «{0}». Para otra carpeta, cancela y usa Añadir carpeta."
+ ],
+ "extraFolder": [
+  "Als eigenen Ordner hinzufügen",
+  "Add as a separate folder",
+  "Ajouter comme dossier distinct",
+  "Aggiungi come cartella distinta",
+  "Añadir como carpeta independiente"
+ ],
+ "linkSource": [
+  "„{0}“ neu verbinden",
+  "Reconnect “{0}”",
+  "Reconnecter « {0} »",
+  "Ricollega «{0}»",
+  "Volver a conectar «{0}»"
+ ],
+ "refreshSource": [
+  "„{0}“ aktualisieren",
+  "Refresh “{0}”",
+  "Actualiser « {0} »",
+  "Aggiorna «{0}»",
+  "Actualizar «{0}»"
+ ],
+ "matches": [
+  "{0} von {1} stimmen nach Pfad, Größe und Datum überein",
+  "{0} of {1} match by path, size and date",
+  "{0} sur {1} correspondent par chemin, taille et date",
+  "{0} di {1} coincidono per percorso, dimensione e data",
+  "{0} de {1} coinciden por ruta, tamaño y fecha"
+ ],
+ "savedAt": [
+  "Fortschritt {0}",
+  "Progress {0}",
+  "Progression {0}",
+  "Avanzamento {0}",
+  "Progreso {0}"
+ ],
+ "resetCount": [
+  "Fortschritt und Bild werden bei {0} geänderten Dateien zurückgesetzt.",
+  "Progress and thumbnails will reset for {0} changed files.",
+  "La progression et les vignettes de {0} fichiers modifiés seront réinitialisées.",
+  "Avanzamento e miniature verranno azzerati per {0} file modificati.",
+  "Se restablecerán el progreso y las miniaturas de {0} archivos modificados."
+ ],
+ "fileClash": [
+  "Ist das derselbe Film?",
+  "Is this the same video?",
+  "Est-ce la même vidéo ?",
+  "È lo stesso video?",
+  "¿Es el mismo vídeo?"
+ ],
+ "fileExplain": [
+  "Name, Größe und Änderungsdatum von „{0}“ stimmen überein. Wähle den bisherigen Eintrag, um den Fortschritt zu behalten.",
+  "The name, size and modification date of “{0}” match. Choose the existing entry to keep your progress.",
+  "Le nom, la taille et la date de modification de « {0} » correspondent. Choisissez la vidéo existante pour conserver la progression.",
+  "Nome, dimensione e data di modifica di «{0}» coincidono. Scegli la voce esistente per conservare i progressi.",
+  "Coinciden el nombre, tamaño y fecha de modificación de «{0}». Elige la entrada existente para conservar tu progreso."
+ ],
+ "adoptExplain": [
+  "Name, Größe und Änderungsdatum von „{0}“ stimmen überein. Ordne den bisherigen Eintrag mit Fortschritt und Vorschaubild dem Ordner zu oder behalte beide Filme getrennt.",
+  "The name, size and modification date of “{0}” match. Move the existing entry into this folder with its progress and thumbnail, or keep both videos separate.",
+  "Le nom, la taille et la date de modification de « {0} » correspondent. Associez la vidéo à ce dossier en conservant la progression et la vignette ou gardez les deux vidéos séparées.",
+  "Nome, dimensione e data di modifica di «{0}» coincidono. Associa la voce alla cartella conservando i progressi e la miniatura oppure mantieni separati i due video.",
+  "Coinciden el nombre, tamaño y fecha de modificación de «{0}». Asocia la entrada a esta carpeta conservando el progreso y la miniatura o mantén ambos vídeos separados."
+ ],
+ "adoptFile": [
+  "Eintrag aus „{0}“ übernehmen",
+  "Use the entry from “{0}”",
+  "Utiliser la vidéo de « {0} »",
+  "Usa la voce di «{0}»",
+  "Usar la entrada de «{0}»"
+ ],
+ "extraFile": [
+  "Anderen Film separat hinzufügen",
+  "Add a different video separately",
+  "Ajouter une autre vidéo séparément",
+  "Aggiungi un altro video separatamente",
+  "Añadir otro vídeo por separado"
+ ],
+ "sameFile": [
+  "Derselbe Film in „{0}“",
+  "Same video in “{0}”",
+  "Même vidéo dans « {0} »",
+  "Stesso video in «{0}»",
+  "Mismo vídeo en «{0}»"
+ ],
+ "alreadyAdded": [
+  "Bereits in deiner Mediathek.",
+  "Already in your library.",
+  "Déjà dans votre médiathèque.",
+  "Già nella tua libreria.",
+  "Ya está en tu biblioteca."
+ ],
+ "cancelImport": [
+  "Abbrechen",
+  "Cancel",
+  "Annuler",
+  "Annulla",
+  "Cancelar"
+ ]
+});
+const supported=['de','en','fr','it','es'];
+function preferredLanguage(nav){
+  for(const entry of [...(nav.languages||[]),nav.language||'']){
+    const lang=entry.toLowerCase().split(/[-_]/)[0];
+    if(supported.includes(lang))return lang;
+  }
+  return 'en';
+}
+let locale=preferredLanguage(navigator);
+function tr(key,...values){
+  return strings[key][supported.indexOf(locale)].replace(/\{(\d+)\}/g,(_,n)=>String(values[n]));
+}
+function displayFolder(value){
+  const m=/^Dateiauswahl (\d+)$/.exec(value);
+  return m?tr('batch',m[1]):value;
+}
+function applyLanguage(){
+  locale=preferredLanguage(navigator);
+  document.documentElement.lang=locale;
+  for(const el of document.querySelectorAll('[data-i]'))el.textContent=tr(el.dataset.i);
+  for(const attr of ['title','aria-label','placeholder']){
+    const key='data-i-'+attr;
+    for(const el of document.querySelectorAll('['+key+']'))el.setAttribute(attr,tr(el.getAttribute(key)));
+  }
+}
+applyLanguage();
+window.addEventListener?.('languagechange',applyLanguage);

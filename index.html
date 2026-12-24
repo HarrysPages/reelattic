@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="ReelAttic">
+  <meta name="description" content="ReelAttic">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; media-src blob:; worker-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="./icon-180.png">
+  <link rel="stylesheet" href="./app.css">
+  <title>ReelAttic</title>
+</head>
+<body>
+<svg class="svg-defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="dotsGlyph" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></g></symbol>
+  <symbol id="shareGlyph" viewBox="0 0 24 24"><path d="M12 15V2m-4 4 4-4 4 4M7 9H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V10a1 1 0 0 0-1-1h-2"/></symbol>
+  <symbol id="copyGlyph" viewBox="0 0 24 24"><rect x="8" y="7" width="13" height="14" rx="2.5"/><path d="M16 4v-.3A1.7 1.7 0 0 0 14.3 2H5.5A2.5 2.5 0 0 0 3 4.5V14a2 2 0 0 0 2 2"/></symbol>
+  <symbol id="launchGlyph" viewBox="0 0 24 24"><path d="M10 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5M10 14 21 3m-8 0h8v8"/></symbol>
+  <symbol id="infoGlyph" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M11 11h1v5m-1 0h2M12 7v.5"/></symbol>
+  <symbol id="film" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 3v18M17 3v18M3 8h4M3 16h4M17 8h4M17 16h4M7 12h10"/></symbol>
+  <symbol id="folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></symbol>
+  <symbol id="settings" viewBox="0 0 24 24"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="m19 13 .1-2 1.6-1.3-1.5-2.6-2 .6-1.7-1L15 4H9l-.5 2.7-1.7 1-2-.6-1.5 2.6L5 11v2l-1.7 1.3 1.5 2.6 2-.6 1.7 1L9 20h6l.5-2.7 1.7-1 2 .6 1.5-2.6z"/></symbol>
+  <symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+  <symbol id="list" viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12"/><rect x="3" y="4" width="3" height="3" rx=".5"/><rect x="3" y="10.5" width="3" height="3" rx=".5"/><rect x="3" y="17" width="3" height="3" rx=".5"/></symbol>
+  <symbol id="chevronLeft" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="pauseGlyph" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><rect x="5" y="3" width="5" height="18" rx="1.5"/><rect x="14" y="3" width="5" height="18" rx="1.5"/></g></symbol>
+  <symbol id="rewindGlyph" viewBox="0 0 24 24"><path d="M4 10a8.5 8.5 0 1 1 1 7M4 4v6h6"/><path d="M11 9v6l5-3z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="volumeGlyph" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM15.5 9a4 4 0 0 1 0 6M18 5.5a9 9 0 0 1 0 13"/></symbol>
+  <symbol id="muteGlyph" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 9l6 6m0-6-6 6"/></symbol>
+  <symbol id="expandGlyph" viewBox="0 0 24 24"><path d="M3 9V4h6M15 4h6v5M21 15v5h-6M9 20H3v-5"/></symbol>
+  <symbol id="shrinkGlyph" viewBox="0 0 24 24"><path d="M9 4v5H3M21 9h-6V4M15 20v-5h6M3 15h6v5"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7z"/></symbol>
+  <symbol id="clockwise" viewBox="0 0 24 24"><path d="M20 9a8.6 8.6 0 1 0 .4 5.3M20 3.5V9h-5.5"/></symbol>
+  <symbol id="layers" viewBox="0 0 24 24"><path d="m3 8 9-5 9 5-9 5zM3 12l9 5 9-5M3 16l9 5 9-5"/></symbol>
+</svg>
+<header class="topbar">
+  <div class="toolbar-leading">
+    <button class="icon-button back-button" id="back" data-i-aria-label="back" aria-label="Zurück" hidden><svg><use href="#chevronLeft"/></svg></button>
+    <div class="menu-wrap">
+      <button class="icon-button library-button" id="libraryButton" data-i-aria-label="library" aria-label="Mediathek auswählen" aria-controls="libraryMenu" aria-haspopup="menu" aria-expanded="false"><svg aria-hidden="true"><use href="#layers"/></svg><span class="library-label" id="libraryLabel" hidden></span><span class="chevron" aria-hidden="true">⌄</span></button>
+      <div class="popover library-popover" id="libraryMenu" role="menu" hidden></div>
+    </div>
+  </div>
+  <div class="toolbar-trailing">
+    <label class="search-shell" id="searchShell"><svg><use href="#search"/></svg><span class="sr-only" data-i="searchVideos">Videos suchen</span><input id="searchInput" type="search" data-i-placeholder="search" placeholder="Suchen" autocomplete="off" enterkeyhint="search"></label>
+    <div class="action-group">
+      <button class="icon-button" id="viewButton" data-i-aria-label="listView" aria-label="Zur Listenansicht wechseln" data-i-title="view" title="Ansicht ändern"><svg><use href="#list"/></svg></button>
+      <button class="icon-button" id="refreshButton" data-i-aria-label="refresh" aria-label="Aktualisieren" data-i-title="scan" title="Originalordner erneut einlesen"><svg><use href="#clockwise"/></svg></button>
+      <button class="icon-button" id="addButton" data-i-aria-label="addItems" aria-label="Videos oder Ordner hinzufügen" data-i-title="add" title="Hinzufügen"><svg><use href="#folder"/></svg><span class="plus-mark">+</span></button>
+      <button class="icon-button" id="settingsButton" data-i-aria-label="settings" aria-label="Einstellungen" data-i-title="settings" title="Einstellungen"><svg><use href="#settings"/></svg></button>
+    </div>
+  </div>
+</header>
+<div id="installNote" role="status" hidden></div>
+<main id="main">
+  <section class="empty-state" id="emptyState">
+    <div class="empty-content"><div class="empty-icon"><svg><use href="#film"/></svg></div>
+      <h1 data-i="welcome">Deine Videos. Deine Mediathek.</h1>
+      <p data-i="intro">Wähle einen Ordner aus der Dateien-App.</p>
+      <button class="primary-button" id="emptyAdd" data-i="addFolder">Ordner hinzufügen</button>
+      <p class="empty-note" data-i="originals">Deine Videos bleiben an ihrem Speicherort.</p>
+      <p id="storageWarning" class="storage-warning" hidden data-i="storageFail">Dieser lokale Browser kann den Katalog möglicherweise nicht dauerhaft speichern.</p>
+    </div>
+  </section>
+  <section class="content-shell" id="libraryContent" hidden>
+    <div class="section-top"><div id="chips" class="chips" role="group" data-i-aria-label="folder" aria-label="Ordner auswählen"></div></div>
+    <p class="selection-hint" id="selectionHint" hidden></p>
+    <p class="usage-hint" data-i="gesture">Tippen zum Abspielen · Gedrückt halten für eine Vorschau</p>
+    <div id="catalog" class="catalog"></div>
+    <div class="no-results" id="noResults" hidden><div class="small-empty-icon"><svg><use href="#search"/></svg></div><h2 data-i="noVideos">Keine Videos gefunden</h2><p data-i="tryAgain">Versuche einen anderen Suchbegriff oder wähle einen anderen Ordner.</p></div>
+  </section>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<input id="filesInput" type="file" accept="video/*,.mp4,.mov,.m4v,.mkv,.avi,.webm" multiple hidden>
+<input id="refreshInput" type="file" webkitdirectory multiple hidden>
+<input id="folderInput" type="file" webkitdirectory multiple hidden>
+<dialog id="addDialog" class="panel-dialog" aria-labelledby="addTitle">
+  <div class="dialog-header"><div><p class="eyebrow" data-i="yourLibrary">DEINE MEDIATHEK</p><h2 id="addTitle" data-i="addVideos">Videos hinzufügen</h2></div><button class="icon-button" data-close="addDialog" data-i-aria-label="close" aria-label="Schließen"><svg><use href="#close"/></svg></button></div>
+  <p class="dialog-intro" data-i="local">Wähle Videos direkt aus der Dateien-App. Sie bleiben auf deinem Gerät und werden nicht hochgeladen.</p>
+  <button class="option-button" id="chooseFolder"><span class="option-icon"><svg><use href="#folder"/></svg></span><span><strong data-i="folder">Ordner auswählen</strong><small data-i="sub">Mit Unterordnern, falls dein Browser das unterstützt.</small></span><span class="option-tail">›</span></button>
+  <button class="option-button" id="chooseFiles"><span class="option-icon"><svg><use href="#film"/></svg></span><span><strong data-i="choose">Videos auswählen</strong><small data-i="multiple">Einzelne oder mehrere Dateien aus „Dateien“ auswählen.</small></span><span class="option-tail">›</span></button>
+  <div class="note-box"><strong data-i="tip">Gut zu wissen</strong><p data-i="support">Auf dem iPad ist der Zugriff auf ganze Ordner je nach Safari-Version eingeschränkt. Wenn das nicht klappt, wähle die Videos einzeln oder mehrfach aus.</p></div>
+</dialog>
+<dialog id="sourceDialog" class="panel-dialog" aria-labelledby="sourceTitle" aria-describedby="sourceExplanation sourceIncoming">
+  <div class="dialog-header"><h2 id="sourceTitle"></h2></div>
+  <p id="sourceExplanation"></p>
+  <p id="sourceIncoming" class="muted"></p>
+  <div id="sourceOptions"></div>
+  <button id="sourceCancel" class="text-button" data-i="cancelImport" autofocus>Abbrechen</button>
+</dialog>
+<dialog id="settingsDialog" class="panel-dialog" aria-labelledby="settingsTitle">
+  <div class="dialog-header"><div><p class="eyebrow" data-i="custom">INDIVIDUELL</p><h2 id="settingsTitle" data-i="settings">Einstellungen</h2></div><button class="icon-button" data-close="settingsDialog" data-i-aria-label="close" aria-label="Schließen"><svg><use href="#close"/></svg></button></div>
+  <div class="settings-block"><h3 data-i="appearance">Darstellung</h3><div class="segmented" id="themeControl"><button data-theme="system" data-i="system">System</button><button data-theme="light" data-i="light">Hell</button><button data-theme="dark" data-i="dark">Dunkel</button></div></div>
+  <div class="settings-block"><h3 data-i="layout">Ansicht</h3><div class="segmented" id="viewControl"><button data-view="grid" data-i="tiles">Kacheln</button><button data-view="list" data-i="list">Liste</button></div></div>
+  <div class="settings-block"><h3 data-i="thumbs">Größe der Vorschaubilder</h3><div class="segmented" id="sizeControl"><button data-size="small" data-i="small">Klein</button><button data-size="medium" data-i="medium">Mittel</button><button data-size="large" data-i="large">Groß</button></div></div>
+  <div class="settings-block"><h3 data-i="playerChoice">Videoplayer</h3>
+    <div class="segmented" id="playerChoice"><button id="useReel">ReelAttic</button><button id="useNative" data-i="systemPlayer">Systemplayer</button></div>
+    <p class="muted" data-i="playerHelp"></p>
+  </div>
+  <div class="settings-block pin-settings"><h3 data-i="lock">App-Sperre</h3><p class="muted" data-i="pinNote">Eine optionale PIN sperrt diese Ansicht auf diesem Gerät. Die Originaldateien bleiben in der Dateien-App zugänglich.</p><div id="pinState"></div></div>
+  <div class="settings-block" id="offlinePanel"><h3 data-i="home">Home-Bildschirm</h3><p class="muted" id="offlineStatus" data-i="checking">Offline-Start wird geprüft …</p></div>
+  <div class="settings-block"><h3>ReelAttic · 1.6.3</h3><p class="muted" data-i="about">Mit dem Kreispfeil kannst du jeweils einen Originalordner erneut auswählen und aktualisieren. Der Katalog und Vorschaubilder werden, sofern möglich, lokal gespeichert. Nach einem Neustart kann es nötig sein, die Originalordner erneut auszuwählen. Es werden keine Videos in den Browser-Speicher kopiert. Umbenennen, Verschieben und Löschen erledigst du in der Dateien-App. Face ID steht in dieser Version nicht zur Verfügung.</p><button id="clearLibrary" class="text-button" data-i="clear">Auswahl aus Mediathek entfernen</button></div>
+</dialog>
+<dialog id="movieActions" class="movie-actions" aria-label="Video">
+  <div class="action-list">
+    <button id="actionShare"><svg aria-hidden="true"><use href="#shareGlyph"/></svg><span><span data-i="share">Teilen</span><small id="shareReason" hidden></small></span></button>
+    <button id="actionJump"><svg aria-hidden="true"><use href="#folder"/></svg><span data-i="jump">Ordner in ReelAttic öffnen</span></button>
+    <button id="actionFiles" hidden disabled><svg aria-hidden="true"><use href="#launchGlyph"/></svg><span><span data-i="filesJump">Ordner in Dateien öffnen</span><small data-i="filesReason">Safari kann diesen Ordner nicht direkt öffnen.</small></span></button>
+    <button id="actionCopy"><svg aria-hidden="true"><use href="#copyGlyph"/></svg><span data-i="copyName">Dateinamen kopieren</span></button>
+    <button id="actionInfo" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#infoGlyph"/></svg><span data-i="info">Informationen</span></button>
+  </div>
+</dialog>
+<dialog id="infoDialog" class="panel-dialog" aria-labelledby="infoTitle">
+  <div class="dialog-header">
+    <h2 id="infoTitle" data-i="info">Informationen</h2>
+    <button class="icon-button" data-close="infoDialog" data-i-aria-label="close" aria-label="Schließen"><svg aria-hidden="true"><use href="#close"/></svg></button>
+  </div>
+  <dl id="filmFacts"></dl>
+</dialog>
+<dialog id="copyDialog" class="panel-dialog" aria-labelledby="copyTitle">
+  <div class="dialog-header">
+    <h2 id="copyTitle" data-i="copyName">Dateinamen kopieren</h2>
+    <button class="icon-button" data-close="copyDialog" data-i-aria-label="close" aria-label="Schließen"><svg aria-hidden="true"><use href="#close"/></svg></button>
+  </div>
+  <p data-i="copyByHand"></p>
+  <input id="manualCopy" readonly data-i-aria-label="fileName" aria-label="Dateiname">
+</dialog>
+<dialog id="playerDialog" class="player-dialog" aria-labelledby="playerTitle">
+  <div id="cinema" data-native="false" data-quiet="false">
+    <video id="player" playsinline preload="metadata"></video>
+    <div id="gesturePad" aria-hidden="true"></div>
+    <header class="movie-top movie-chrome">
+      <button id="closePlayer" class="movie-button" data-i-aria-label="closePlayer"><svg aria-hidden="true"><use href="#close"/></svg></button>
+      <div class="movie-head"><p id="playerFolder"></p><h2 id="playerTitle"></h2></div>
+      <button class="movie-button" id="playerShare" data-i-aria-label="shareFile"><svg aria-hidden="true"><use href="#shareGlyph"/></svg></button>
+    </header>
+    <button id="playToggle" class="movie-button movie-chrome" data-i-aria-label="playLabel" aria-keyshortcuts="Space"><svg aria-hidden="true"><use href="#play"/></svg></button>
+    <div id="jumpNote" role="status" hidden></div>
+    <div id="playerHint" role="status" hidden></div>
+    <div id="buffering" hidden data-i-aria-label="loading" role="status"></div>
+    <div class="transport movie-chrome">
+      <div id="seekRail">
+        <div id="seekPreview" hidden aria-hidden="true">
+          <video id="sampleVideo" playsinline muted preload="metadata" disablepictureinpicture></video>
+          <span id="sampleTime"></span>
+        </div>
+        <div class="seek-track"><div id="seekFill"></div></div>
+        <input id="seekInput" type="range" min="0" max="1" step="any" value="0" data-i-aria-label="seekLabel" disabled>
+      </div>
+      <div class="transport-line">
+        <div class="clock"><span id="elapsed">0:00</span><span class="time-divider">/</span><span id="length">–:––</span></div>
+        <div class="movie-tools">
+          <label class="speed-select"><span id="speedText">1×</span>
+            <select id="speedMenu" data-i-aria-label="speed"></select>
+          </label>
+          <button class="movie-button" id="sound" data-i-aria-label="muteLabel"><svg aria-hidden="true"><use href="#volumeGlyph"/></svg></button>
+          <button class="movie-button" id="expand" data-i-aria-label="fullscreen" hidden><svg aria-hidden="true"><use href="#expandGlyph"/></svg></button>
+        </div>
+      </div>
+    </div>
+    <button id="restartMovie" hidden><svg aria-hidden="true"><use href="#rewindGlyph"/></svg><span data-i="startOver">Von Anfang an</span></button>
+  </div>
+</dialog>
+<dialog id="lockDialog" class="lock-dialog" aria-labelledby="lockTitle" aria-describedby="lockIntro"><div class="lock-body"><div class="empty-icon lock-icon" aria-hidden="true"><svg><use href="#film"/></svg></div><h2 id="lockTitle" data-i="unlockLibrary">Mediathek entsperren</h2><p id="lockIntro" data-i="enter">Gib deine PIN ein.</p><form id="unlockForm"><label class="sr-only" for="unlockPin">PIN</label><input id="unlockPin" aria-describedby="unlockError" class="pin-input" autofocus type="password" inputmode="numeric" autocomplete="off" pattern="[0-9]{4,8}" minlength="4" maxlength="8" required><button class="primary-button" type="submit" data-i="unlock">Entsperren</button></form><p id="unlockError" class="error-text" role="alert"></p></div></dialog>
+<script src="./languages.js"></script>
+<script type="module" src="./app.js"></script>
+<script defer src="./offline.js"></script>
+</body>
+</html>
