@@ -491,31 +491,43 @@ function refreshFolder(entries,handleName='',handle=null,knownId=null){
   if(!root || paths.some(p=>!p.startsWith(root+'/'))){
     toast(tr('badPath'));return;
   }
+  $('reconnectBar').hidden=true;
   addFiles(entries,'',true,root,handle,knownId);
 }
-async function requestRefresh(){
+$('reconnectFolder').onclick=()=>requestRefresh(true);
+async function requestRefresh(pickOnly=false){
   if(state.restoring || state.scanning || state.locked || pendingImport)return;
   if(!state.items.length || state.items.every(i=>!hasFolder(i))){presentAdd();return;}
   if(state.currentVideo || document.querySelector?.('dialog[open]'))return;
   const active=state.folder?.split('/')[0] || state.root;
   const sources=new Set(state.items.filter(i=>hasFolder(i) && (!active || active===i.root)).map(i=>i.sourceId));
   if(!sources.size){presentAdd();return;}
-  if([...sources].every(id=>sessionFolders.has(id))){
+  const readable=[...sources].filter(id=>sessionFolders.has(id));
+  $('reconnectBar').hidden=true;
+  if(pickOnly!==true && readable.length){
     const visit=lockVisit;
     state.scanning=true;$('refreshButton').disabled=true;
     $('pullHint').textContent=tr('refreshBusy');$('pullHint').hidden=false;
     try{
-      for(const id of sources){
+      for(const id of readable){
         const folder=sessionFolders.get(id);
-        const entries=await readFolderHandle(folder);
+        let entries;
+        try{entries=await readFolderHandle(folder);}
+        catch{sessionFolders.delete(id);continue;}
         if(visit!==lockVisit || state.locked || state.currentVideo || pendingImport || document.querySelector?.('dialog[open]'))break;
         if(!state.items.some(i=>i.sourceId===id))continue;
         refreshFolder(entries,folder.name,folder,id);
       }
-    }catch{for(const id of sources)sessionFolders.delete(id);toast(tr('readFail'));}
+      if(!state.locked && [...sources].some(id=>!sessionFolders.has(id))){
+        $('reconnectBar').hidden=false;toast(tr('reselectRoot'));
+      }
+    }catch{toast(tr('readFail'));}
     finally{state.scanning=false;$('refreshButton').disabled=false;$('pullHint').hidden=true;}
     return;
   }
+  // A swipe may not provide transient activation for the system picker.
+  // Leave a real tap target available if the browser blocks it silently.
+  $('reconnectBar').hidden=false;
   if(typeof window.showDirectoryPicker==='function'){
     try{
       const handle=await window.showDirectoryPicker({mode:'read'});
@@ -678,6 +690,7 @@ function render(targetItem=null,range=null){
   if(has && (renderedIndex!==data || renderedRoot!==state.root || renderedFolder!==state.folder))buildChips();
   else if(has)syncOverviewChip();
   renderedIndex=data;renderedRoot=state.root;renderedFolder=state.folder;
+  if(!has)$('reconnectBar').hidden=true;
   if(!has){$('catalog').replaceChildren();$('chips').replaceChildren();state.cards.clear();return;}
   const matching=state.query ? matchItems(data.searchOrder ??= state.items.slice().sort(compareVideos),state.root,state.folder,state.query)
     : state.folder ? (data.grouped.get(state.folder)||[]) : state.items;
@@ -1201,7 +1214,7 @@ function closePlayer(){
   state.currentVideo=null;
   runPosterQueue();
 }
-$('refreshButton').onclick=requestRefresh;
+$('refreshButton').onclick=()=>requestRefresh();
 function pickFiles(event,consume){
   const input=event.target;
   const files=Array.from(input.files||[]);
@@ -1496,7 +1509,7 @@ function renderPinSettings(){
 let lockVisit=0;
 function lockApp(){
   if(!loadPin() || state.locked)return;
-  state.locked=true;
+  state.locked=true;resetPull();$('reconnectBar').hidden=true;
   cancelDevice();displayDevice();
   document.documentElement.dataset.locked='true';
   closeSort();toggleLibraryMenu(false);$('toast').hidden=true;

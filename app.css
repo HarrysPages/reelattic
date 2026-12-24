@@ -275,3 +275,4 @@ body:has(.panel-dialog[open]){overflow:hidden}
 :root[data-theme=dark] #removeSource{color:#ff6961}
 @media(prefers-color-scheme:dark){:root[data-theme=system] #removeSource{color:#ff6961}}
 .action-list[tabindex="-1"]:focus{outline:none}
+#reconnectBar{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 14px;padding:8px 14px;background:var(--raised);border-radius:14px;font-size:15px;margin-bottom:12px}#reconnectFolder{margin:0}
