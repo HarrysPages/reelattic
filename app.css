@@ -276,3 +276,28 @@ body:has(.panel-dialog[open]){overflow:hidden}
 @media(prefers-color-scheme:dark){:root[data-theme=system] #removeSource{color:#ff6961}}
 .action-list[tabindex="-1"]:focus{outline:none}
 #reconnectBar{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 14px;padding:8px 14px;background:var(--raised);border-radius:14px;font-size:15px;margin-bottom:12px}#reconnectFolder{margin:0}
+
+/* Equal transport controls, with the space between them left available for taps. */
+.movie-center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:clamp(15px,5vw,62px);pointer-events:none}
+.movie-center .ten,.movie-center #playToggle{position:relative;inset:auto;transform:none;width:clamp(64px,9vw,88px);aspect-ratio:1;background:rgba(12,12,12,.54);color:white}
+.movie-center .ten:active,.movie-center #playToggle:active{background:rgba(90,90,90,.8)}
+.movie-center .ten svg{width:60%;height:60%}
+.ten span{position:absolute;left:50%;top:53%;transform:translate(-50%,-50%);font-size:clamp(13px,1.9vw,18px);font-weight:650;font-variant-numeric:tabular-nums}
+#skipAhead svg{transform:scaleX(-1)}
+#cinema[data-quiet=true] .movie-center *{pointer-events:none}
+#cinema[data-native=true] .movie-center{display:none}
+#cinema[data-native=true] #player{touch-action:pan-x pinch-zoom}
+#cinema[data-scrub=true] .movie-center{visibility:hidden}
+#jumpNote{top:35%}
+#pipToggle:disabled{opacity:.55}
+@media(max-height:460px),(max-width:360px){
+ .movie-center .ten,.movie-center #playToggle{width:56px}
+ .ten span{font-size:12px}
+ #jumpNote{top:28%;height:36px;font-size:16px}
+}
+
+/* Match the artwork and metadata footprint before attaching live controls. */
+.pending-card:before{content:"";display:block;width:100%;aspect-ratio:16/9;background:var(--card);border-radius:12px}
+.pending-card:after{content:"";display:block;height:calc(44px + 1.45 * 13px)}
+.video-list .pending-card:before{width:calc(var(--tile) * .6);max-width:40%;flex:none}
+.video-list .pending-card:after{height:calc(39px + 1.45 * 13px)}

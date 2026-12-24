@@ -23,6 +23,8 @@
   <symbol id="copyGlyph" viewBox="0 0 24 24"><rect x="8" y="7" width="13" height="14" rx="2.5"/><path d="M16 4v-.3A1.7 1.7 0 0 0 14.3 2H5.5A2.5 2.5 0 0 0 3 4.5V14a2 2 0 0 0 2 2"/></symbol>
   <symbol id="launchGlyph" viewBox="0 0 24 24"><path d="M10 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5M10 14 21 3m-8 0h8v8"/></symbol>
   <symbol id="infoGlyph" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M11 11h1v5m-1 0h2M12 7v.5"/></symbol>
+  <symbol id="pipGlyph" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><rect x="11" y="11" width="8" height="6" rx="1" fill="currentColor" stroke="none"/><path d="M5.5 7.5 9 11m0-3v3H6" stroke-width="1.5"/></symbol>
+  <symbol id="tenGlyph" viewBox="0 0 32 32"><path d="M8 6.6A12 12 0 1 1 4 15M8 1.8v5.5h5.5" stroke-width="2.2"/></symbol>
   <symbol id="film" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 3v18M17 3v18M3 8h4M3 16h4M17 8h4M17 16h4M7 12h10"/></symbol>
   <symbol id="sortingGlyph" viewBox="0 0 24 24"><path d="M7.5 20V4m-4 4 4-4 4 4M16.5 4v16m-4-4 4 4 4-4"/></symbol>
   <symbol id="tickGlyph" viewBox="0 0 24 24"><path d="M5 12.5 10 17 19 7" stroke-width="2.4"/></symbol>
@@ -135,8 +137,8 @@
     </button>
     <p class="muted" id="deviceHint"></p>
   </div>
-  <div class="settings-block" id="offlinePanel"><h3>WebApp · <span id="appVersion">1.8.1</span></h3><p class="muted" id="updateStatus" role="status"></p><button id="updateCheck" class="text-button" data-i="checkUpdate">Auf Updates prüfen</button><button id="updateApply" class="primary-button" data-i="applyUpdate" hidden>Jetzt aktualisieren</button><p class="muted" id="offlineStatus" data-i="checking">Offline-Start wird geprüft …</p></div>
-  <div class="settings-block"><h3>ReelAttic · 1.8.1</h3><p class="muted" data-i="about">Mit dem Kreispfeil kannst du jeweils einen Originalordner erneut auswählen und aktualisieren. Der Katalog und Vorschaubilder werden, sofern möglich, lokal gespeichert. Nach einem Neustart kann es nötig sein, die Originalordner erneut auszuwählen. Es werden keine Videos in den Browser-Speicher kopiert. Umbenennen, Verschieben und Löschen erledigst du in der Dateien-App.</p><button id="clearLibrary" class="text-button" data-i="clear">Alle Mediatheken entfernen</button></div>
+  <div class="settings-block" id="offlinePanel"><h3>WebApp · <span id="appVersion">1.9.0</span></h3><p class="muted" id="updateStatus" role="status"></p><button id="updateCheck" class="text-button" data-i="checkUpdate">Auf Updates prüfen</button><button id="updateApply" class="primary-button" data-i="applyUpdate" hidden>Jetzt aktualisieren</button><p class="muted" id="offlineStatus" data-i="checking">Offline-Start wird geprüft …</p></div>
+  <div class="settings-block"><h3>ReelAttic · 1.9.0</h3><p class="muted" data-i="about">Mit dem Kreispfeil kannst du jeweils einen Originalordner erneut auswählen und aktualisieren. Der Katalog und Vorschaubilder werden, sofern möglich, lokal gespeichert. Nach einem Neustart kann es nötig sein, die Originalordner erneut auszuwählen. Es werden keine Videos in den Browser-Speicher kopiert. Umbenennen, Verschieben und Löschen erledigst du in der Dateien-App.</p><button id="clearLibrary" class="text-button" data-i="clear">Alle Mediatheken entfernen</button></div>
 </dialog>
 <dialog id="movieActions" class="movie-actions" aria-label="Video">
   <div class="action-list" tabindex="-1" autofocus>
@@ -164,14 +166,19 @@
 </dialog>
 <dialog id="playerDialog" class="player-dialog" aria-labelledby="playerTitle">
   <div id="cinema" data-native="false" data-quiet="false">
-    <video id="player" playsinline preload="metadata"></video>
+    <video id="player" playsinline autopictureinpicture preload="metadata"></video>
     <div id="gesturePad" aria-hidden="true"></div>
     <header class="movie-top movie-chrome">
       <button id="closePlayer" class="movie-button" data-i-aria-label="closePlayer"><svg aria-hidden="true"><use href="#close"/></svg></button>
       <div class="movie-head"><p id="playerFolder"></p><h2 id="playerTitle"></h2></div>
+      <button class="movie-button" id="pipToggle" hidden data-i-aria-label="pipLabel" data-i-title="pipLabel"><svg aria-hidden="true"><use href="#pipGlyph"/></svg></button>
       <button class="movie-button" id="playerShare" data-i-aria-label="shareFile"><svg aria-hidden="true"><use href="#shareGlyph"/></svg></button>
     </header>
-    <button id="playToggle" class="movie-button movie-chrome" data-i-aria-label="playLabel" aria-keyshortcuts="Space"><svg aria-hidden="true"><use href="#play"/></svg></button>
+    <div class="movie-center movie-chrome">
+      <button id="skipBack" class="movie-button ten" data-i-aria-label="minusTen" aria-keyshortcuts="ArrowLeft"><svg aria-hidden="true"><use href="#tenGlyph"/></svg><span aria-hidden="true">10</span></button>
+      <button id="playToggle" class="movie-button" data-i-aria-label="playLabel" aria-keyshortcuts="Space"><svg aria-hidden="true"><use href="#play"/></svg></button>
+      <button id="skipAhead" class="movie-button ten" data-i-aria-label="plusTen" aria-keyshortcuts="ArrowRight"><svg aria-hidden="true"><use href="#tenGlyph"/></svg><span aria-hidden="true">10</span></button>
+    </div>
     <div id="jumpNote" role="status" hidden></div>
     <div id="playerHint" role="status" hidden></div>
     <div id="buffering" hidden data-i-aria-label="loading" role="status"></div>

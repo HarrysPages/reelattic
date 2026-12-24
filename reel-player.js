@@ -298,7 +298,7 @@ export function createReelPlayer({$,icon,tr,store,formatTime,showDialog,closeDia
   video.addEventListener('loadedmetadata',()=>{
     if(!item || video.readyState<1 || !Number.isFinite(video.duration) || video.duration<=0)return;
     const first=!ready;
-    ready=true;
+    ready=true;updatePip();
     item.duration=video.duration;
     if(video.videoWidth && video.videoHeight){item.width=video.videoWidth;item.height=video.videoHeight;}
     onMetadata(item);
@@ -334,13 +334,111 @@ export function createReelPlayer({$,icon,tr,store,formatTime,showDialog,closeDia
     if(!item || !video.error)return;
     cancelWait();cancelTap();endDrag(false,false);reveal();notice('playFail',true);
   });
+  // Only the main video participates in system Picture in Picture. Keep the
+  // same source while a player moves between inline, full screen and PiP.
+  const pip=$('pipToggle');
+  let floating=false,pendingPip=false,backgroundTimer,systemPress=null;
+  const inPip=()=>floating || document.pictureInPictureElement===video ||
+    video.webkitPresentationMode==='picture-in-picture';
+  const standardPip=()=>typeof video.requestPictureInPicture==='function' && document.pictureInPictureEnabled!==false;
+  function webkitPip(){
+    try{return typeof video.webkitSetPresentationMode==='function' &&
+      video.webkitSupportsPresentationMode?.('picture-in-picture')!==false;}catch{return false;}
+  }
+  function updatePip(){
+    pip.hidden=!item || !(standardPip() || webkitPip());
+    pip.disabled=!ready || pendingPip;
+    pip.setAttribute('aria-pressed',String(inPip()));
+  }
+  function resetBackground(){
+    clearTimeout(backgroundTimer);backgroundTimer=null;
+  }
+  function changedPip(on){
+    if(!item)return;
+    floating=on;
+    if(on)resetBackground();
+    else if(document.visibilityState==='hidden' || document.documentElement.dataset.locked==='true')suspend();
+    updatePip();
+  }
+  video.addEventListener('enterpictureinpicture',()=>changedPip(true));
+  video.addEventListener('leavepictureinpicture',()=>changedPip(false));
+  video.addEventListener('webkitpresentationmodechanged',()=>changedPip(video.webkitPresentationMode==='picture-in-picture'));
+  function exitPip(){
+    if(document.pictureInPictureElement===video)return document.exitPictureInPicture?.();
+    if(video.webkitPresentationMode==='picture-in-picture')video.webkitSetPresentationMode('inline');
+  }
+  async function enterPip(manual){
+    if(!item || pendingPip || !ready || drag || inPip())return;
+    if(!manual && (video.paused || video.ended))return;
+    const token=session;
+    pendingPip=true;updatePip();
+    try{
+      if(!manual && webkitPip())video.webkitSetPresentationMode('picture-in-picture');
+      else if(standardPip())await video.requestPictureInPicture();
+      else if(webkitPip())video.webkitSetPresentationMode('picture-in-picture');
+      else throw Error();
+    }catch{
+      if(manual && token===session)notice('pipFail');
+    }finally{if(token===session){pendingPip=false;updatePip();}}
+  }
+  pip.onclick=async()=>{
+    if(!inPip())return enterPip(true);
+    try{await exitPip();}catch{notice('pipFail');}
+  };
+  function bindPip(enabled){
+    try{
+      navigator.mediaSession?.setActionHandler('enterpictureinpicture',enabled?()=>enterPip(false):null);
+    }catch{} // Some platforms implement only the native automatic transition.
+  }
+  function background(){
+    if(!item)return false;
+    if(inPip()){checkpoint(true);return true;}
+    if(!ready || drag || video.paused || video.ended || !(standardPip() || webkitPip())){
+      suspend();return false;
+    }
+    cancelTap();checkpoint(true);resetBackground();
+    // Allow time for Safari's own transition. A rejected automatic request
+    // must not leave the soundtrack playing invisibly in the background.
+    backgroundTimer=setTimeout(()=>{
+      if(item && !inPip() && document.visibilityState==='hidden')suspend();
+    },1600);
+    enterPip(false);
+    return true;
+  }
+  function foreground(){
+    resetBackground();
+    if(item && !inPip() && document.documentElement.dataset.locked==='true'){
+      if(video.webkitDisplayingFullscreen)try{video.webkitExitFullscreen();}catch{}
+      suspend();
+    }
+  }
+  // Keep the native control strip free for seeking, volume and full screen.
+  video.addEventListener('pointerdown',e=>{
+    systemPress=null;
+    if(!native || !item || e.isPrimary===false || e.button!==0)return;
+    const r=video.getBoundingClientRect();
+    if(e.clientY>=r.bottom-78 || e.clientY<r.top)return;
+    systemPress={id:e.pointerId,x:e.clientX,y:e.clientY};
+  });
+  screen.addEventListener('pointerup',e=>{
+    const start=systemPress;systemPress=null;
+    if(!start || !native || !item || start.id!==e.pointerId)return;
+    const dy=e.clientY-start.y;
+    if(dy>90 && Math.abs(e.clientX-start.x)<dy*.65){e.preventDefault();close();}
+  },true);
+  screen.addEventListener('pointercancel',()=>{systemPress=null;},true);
+  $('skipBack').onclick=()=>{cancelTap();skip(-10);};
+  $('skipAhead').onclick=()=>{cancelTap();skip(10);};
   function open(movie,folder){
     session++;item=movie;ready=false;lastWritten=0;rate=1;
     screen.dataset.native=String(native);screen.dataset.scrub='false';
     $('playerTitle').textContent=movie.name;$('playerFolder').textContent=folder;
     for(const id of ['playerHint','restartMovie','jumpNote','buffering','seekPreview'])$(id).hidden=true;
     expand.hidden=!(screen.requestFullscreen && document.fullscreenEnabled!==false) && !video.webkitEnterFullscreen;
-    video.controls=native;video.muted=false;video.defaultPlaybackRate=1;
+    video.controls=native;
+    if('autoPictureInPicture' in video)video.autoPictureInPicture=true;
+    bindPip(true);updatePip();
+    video.muted=false;video.defaultPlaybackRate=1;
     if(movie.poster && movie.verified)video.poster=movie.poster;else video.removeAttribute('poster');
     movie.url=URL.createObjectURL(movie.file);
     syncRate();paint();updateButtons();showDialog(dialog);
@@ -353,7 +451,9 @@ export function createReelPlayer({$,icon,tr,store,formatTime,showDialog,closeDia
   }
   function stop(){
     if(!item)return;
-    session++;centerPress=null;suspend();
+    session++;centerPress=null;systemPress=null;resetBackground();bindPip(false);
+    try{exitPip()?.catch(()=>{});}catch{}
+    floating=false;pendingPip=false;suspend();
     const movie=item;item=null;ready=false;
     for(const timer of [hideTimer,jumpTimer,hintTimer,restartTimer,waitTimer])clearTimeout(timer);
     if(document.fullscreenElement===screen)document.exitFullscreen()?.catch(()=>{});
@@ -362,6 +462,6 @@ export function createReelPlayer({$,icon,tr,store,formatTime,showDialog,closeDia
     if(movie.url){URL.revokeObjectURL(movie.url);movie.url=null;}
     closeDialog(dialog);
   }
-  window.addEventListener?.('pagehide',suspend);
-  return {open,stop,suspend,localize,notice};
+  window.addEventListener?.('pagehide',()=>{if(!inPip())suspend();});
+  return {open,stop,suspend,localize,notice,background,foreground};
 }

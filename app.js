@@ -90,7 +90,7 @@ function applySettings() {
   $('viewButton').setAttribute('aria-label',state.view==='grid'?tr('listView'):tr('gridView'));
   $('viewButton').replaceChildren(icon(state.view==='grid'?'list':'grid'));
 }
-function setView(value) {state.view=value;store.set('view',value);applySettings();render(null,pageRange);}
+function setView(value) {state.view=value;store.set('view',value);applySettings();render();}
 function presentAdd() { if(state.restoring){toast(tr('loading'));return;}showDialog($('addDialog')); }
 // Display roots are unique local labels. Only the source ID and the path within
 // that source identify a movie. Never infer the parent path from a folder name.
@@ -436,7 +436,7 @@ function setSort(order){
   syncSort();
   // Only rebuild the sorted copies. Keep the original import order and all filter nodes.
   if(catalogIndex)catalogIndex.order=null;
-  render(null,pageRange);
+  render();
 }
 $('sortButton').onclick=()=>$('sortMenu').hidden?openSort():closeSort(true);
 for(const [key,id] of Object.entries(sortModes))$(id).onclick=()=>setSort(key);
@@ -543,7 +543,7 @@ async function requestRefresh(pickOnly=false){
   }
 }
 function remember(){
-  state.history.push({root:state.root,folder:state.folder,query:state.query,range:pageRange && {...pageRange},y:window.scrollY||0,
+  state.history.push({root:state.root,folder:state.folder,query:state.query,y:window.scrollY||0,
     chips:$('chips').scrollLeft||0,rows:Array.from(document.querySelectorAll('.carousel'),row=>row.scrollLeft)});
 }
 function selectRoot(root){
@@ -563,7 +563,7 @@ function goBack(){
   else if(state.root){state.root=null;state.query='';}
   else if(state.query){state.query='';}
   else return;
-  $('searchInput').value=state.query;render(null,prev?.range);
+  $('searchInput').value=state.query;render();
   $('chips').scrollLeft=prev?.chips || 0;
   if(prev?.rows)document.querySelectorAll('.carousel').forEach((row,i)=>row.scrollLeft=prev.rows[i]||0);
   window.scrollTo({top:prev?.y || 0,behavior:'auto'});
@@ -672,11 +672,11 @@ function buildMenu(){
   manage.setAttribute('role','menuitem');manage.onclick=showSources;menu.append(manage);
 }
 function toggleLibraryMenu(open){$('libraryMenu').hidden=!open;$('libraryButton').setAttribute('aria-expanded',String(open));}
-function render(targetItem=null,range=null){
+function render(targetItem=null){
   if(actions.open)dismissActions();
   actionRevision++;
   clearTimeout(searchTimer);pendingSearch=false;
-  pageRange=null;
+  slotObserver?.disconnect();eagerCards=0;
   resetPosterQueue();
   stopInlinePreview();
   if(posterObserver)posterObserver.disconnect();
@@ -703,10 +703,7 @@ function render(targetItem=null,range=null){
     if(state.query){const h=el('h2','results-title',tr('results'));catalog.append(h);}
     const container=el('div',state.view==='list'?'video-list':'video-grid');
     catalog.append(container);
-    const target=targetItem?Math.max(0,matching.indexOf(targetItem)):0;
-    const start=range && range.start<matching.length?range.start:Math.floor(target/pageSize)*pageSize;
-    const end=Math.min(matching.length,Math.max(start+pageSize,range?.end||0));
-    renderPages(container,matching,start,end,catalog);
+    layoutCards(container,matching,targetItem);
     return;
   }
   const {grouped,sections}=data;
@@ -718,42 +715,62 @@ function render(targetItem=null,range=null){
     const parts=folder.split('/');if(parts.length>1){section.append(el('p','section-path',parts.slice(0,-1).join(' / ')));}else{section.append(el('p','section-path',' '));}
     const container=el('div',state.view==='list'?'video-list':'carousel');
     const videos=grouped.get(folder);
-    for(const item of videos.slice(0,12))container.append(makeCard(item));
-    if(videos.length>12){const more=el('button','more-videos',tr('allVideos',videos.length));more.type='button';more.onclick=()=>openFolder(folder);container.append(more);}
+    layoutCards(container,videos,targetItem);
     section.append(container);catalog.append(section);
   }
 }
-// On a direct jump render the requested page first. Both neighbours stay reachable.
-const pageSize=48;
-let pageRange=null;
-function renderPages(container,items,start,end,parent){
-  pageRange={start,end};
-  for(let i=start;i<end;i++)container.append(makeCard(items[i]));
-  if(start>0){
-    const earlier=el('button','secondary-list-button earlier',tr('earlier',start));
-    earlier.type='button';
-    earlier.onclick=()=>{
-      const next=Math.max(0,start-pageSize);
-      const cards=[];
-      for(let i=next;i<start;i++)cards.push(makeCard(items[i]));
-      container.prepend(...cards);start=next;pageRange.start=start;
-      if(start)earlier.textContent=tr('earlier',start);else earlier.remove();
-      cards[0].querySelector('.artwork')?.focus({preventScroll:true});
-    };
-    parent.insertBefore(earlier,container);
+// One lightweight, correctly sized position per title keeps the scrollbar,
+// horizontal offsets, accessibility order and direct jumps stable. Only nearby
+// positions own artwork, listeners and a poster request.
+const slots=new WeakMap();
+let eagerCards=0;
+function fillSlot(slot){
+  const item=slots.get(slot);
+  if(!item || state.cards.has(item.id))return;
+  slot.className='video-card';
+  slot.removeAttribute('tabindex');slot.removeAttribute('aria-label');
+  makeCard(item,slot);
+}
+function releaseSlot(slot){
+  const item=slots.get(slot);
+  if(!item || !state.cards.has(item.id) || slot.contains?.(document.activeElement) ||
+     (actions.open && slot.contains?.(actionAnchor)))return;
+  const image=state.cards.get(item.id)[0].image;
+  if(inlinePreview?.image===image)stopInlinePreview();
+  posterObserver?.unobserve(image);viewportObserver?.unobserve(image);
+  posterTargets.delete(image);
+  nearby.delete(item);visible.delete(item);probes.get(item)?.abort();
+  state.cards.delete(item.id);
+  slot.replaceChildren();placeholder(slot,item);
+}
+function placeholder(slot,item){
+  slot.className='video-card pending-card';
+  slot.setAttribute('tabindex','0');slot.setAttribute('aria-label',item.name);
+}
+const slotObserver='IntersectionObserver' in window ? new IntersectionObserver(entries=>{
+  for(const entry of entries){
+    const slot=entry.target;
+    if(!slot.isConnected || !slots.has(slot))continue;
+    if(entry.isIntersecting)fillSlot(slot);else releaseSlot(slot);
   }
-  if(end<items.length){
-    const more=el('button','secondary-list-button',tr('more',items.length-end));
-    more.type='button';
-    more.onclick=()=>{
-      const next=Math.min(end+pageSize,items.length);
-      for(let i=end;i<next;i++)container.append(makeCard(items[i]));
-      end=next;pageRange.end=end;
-      if(end<items.length)more.textContent=tr('more',items.length-end);else more.remove();
-    };
-    parent.append(more);
+},{rootMargin:'650px 600px',scrollMargin:'0px 450px'}) : null;
+function layoutCards(container,items,target){
+  for(const item of items){
+    if(!slotObserver){container.append(makeCard(item));continue;}
+    const slot=el('article','video-card');
+    slots.set(slot,item);container.append(slot);
+    if(item===target || eagerCards<24){
+      eagerCards++;fillSlot(slot);
+    }else placeholder(slot,item);
+    slotObserver.observe(slot);
   }
 }
+$('catalog').addEventListener('focusin',event=>{
+  const slot=event.target;
+  const item=slots.get(slot);
+  if(!item)return;
+  fillSlot(slot);state.cards.get(item.id)?.[0].image.focus({preventScroll:true});
+});
 let inlinePreview=null;
 const posterTargets=new WeakMap(),visible=new Set(),nearby=new Set(),probes=new Map();
 const posterObserver = 'IntersectionObserver' in window ? new IntersectionObserver(entries=>{
@@ -770,7 +787,7 @@ const posterObserver = 'IntersectionObserver' in window ? new IntersectionObserv
     }
   }
   runPosterQueue();
-},{rootMargin:'160px 100px'}) : null;
+},{rootMargin:'160px 100px',scrollMargin:'0px 140px'}) : null;
 const viewportObserver=posterObserver?new IntersectionObserver(entries=>{
   for(const entry of entries){
     const item=posterTargets.get(entry.target);
@@ -805,7 +822,7 @@ function updateCards(item){
   for(const card of state.cards.get(item.id)||[]){
     card.duration.hidden=!Number.isFinite(item.duration);card.duration.textContent=formatTime(item.duration);
     if(!item.poster || !item.verified || card.image.querySelector('img'))continue;
-    const image=el('img');image.alt='';image.decoding='async';image.src=item.poster;
+    const image=el('img');image.alt='';image.decoding='async';image.loading='lazy';image.src=item.poster;
     const placeholder=card.image.querySelector('.placeholder');
     if(placeholder)placeholder.replaceWith(image);else card.image.prepend(image);
   }
@@ -955,8 +972,8 @@ function loadMetadataAndPoster(item,file,signal){
     if(item.failures)v.play().then(()=>{if(!finished)v.pause();}).catch(()=>{});
   });
 }
-function makeCard(item){
-  const card=el('article','video-card');const image=el('button','artwork');image.type='button';image.setAttribute('aria-label',tr('art',item.name));
+function makeCard(item,card=el('article','video-card')){
+  const image=el('button','artwork');image.type='button';image.setAttribute('aria-label',tr('art',item.name));
   image.append(icon('film','placeholder'));
   const playOverlay=el('span','play-overlay');playOverlay.append(icon('play'));image.append(playOverlay);
   if(!item.file){const badge=el('span','access-badge',tr('selectAgain'));image.append(badge);}
@@ -979,7 +996,7 @@ function makeCard(item){
   more.append(icon('dotsGlyph'));more.onclick=()=>showActions(item,more);
   meta.append(wrap,more);card.append(image,meta);
   if(!state.cards.has(item.id))state.cards.set(item.id,[]);state.cards.get(item.id).push({image,duration});
-  watchArtwork(image,item);
+  if(item.poster && item.verified)updateCards(item);else watchArtwork(image,item);
   return card;
 }
 function stopInlinePreview(){
@@ -997,7 +1014,7 @@ function startInlinePreview(item,image){
   if(item.poster && item.verified)video.poster=item.poster;
   const badge=el('span','inline-preview-badge',tr('preview'));
   const url=URL.createObjectURL(item.file);
-  const active={video,badge,url,segments:[],index:0};
+  const active={video,badge,url,image,segments:[],index:0};
   inlinePreview=active;pausePosters();image.append(video,badge);
   const fail=()=>{if(inlinePreview===active){stopInlinePreview();toast(tr('previewFail'));}};
   video.addEventListener('loadedmetadata',()=>{
@@ -1291,13 +1308,64 @@ const deviceAuth=(()=>{
   const keyFor=spki=>crypto.subtle.importKey('spki',spki,{name:'ECDSA',namedCurve:'P-256'},false,['verify']);
   function requireValid(ok){if(!ok)throw new Error('Invalid passkey response');}
   async function supported(){
-    try{
-      const api=window.PublicKeyCredential,proto=window.AuthenticatorAttestationResponse?.prototype;
-      if(!window.isSecureContext || !window.crypto?.subtle || !location.hostname || window.top!==window.self ||
-         !navigator.credentials?.create || !navigator.credentials?.get || !proto?.getPublicKey ||
-         !proto.getPublicKeyAlgorithm || !proto.getAuthenticatorData)return false;
-      return (await api.isUserVerifyingPlatformAuthenticatorAvailable())===true;
-    }catch{return false;}
+    // Capability hints are not reliable permission checks. Safari can expose
+    // individual methods on the response only after a real user gesture.
+    const usable=!!(window.isSecureContext && window.crypto?.subtle && typeof location!=='undefined' &&
+      location.hostname && window.top===window.self && window.PublicKeyCredential &&
+      typeof navigator.credentials?.create==='function' && typeof navigator.credentials?.get==='function');
+    if(!usable)return false;
+    const api=window.PublicKeyCredential;
+    if(appleMobile() || !api.isUserVerifyingPlatformAuthenticatorAvailable)return true;
+    try{return await api.isUserVerifyingPlatformAuthenticatorAvailable()!==false;}
+    catch{return true;}
+  }
+  // Older WebKit responses may expose only the binary attestation. Decode
+  // definite-length WebAuthn maps only, with bounded sizes and nesting.
+  function readMap(input){
+    const src=bytes(input);
+    let at=0;
+    function next(depth){
+      requireValid(depth<8 && at<src.length);
+      const head=src[at++],kind=head>>5,add=head&31;
+      requireValid(add<28);
+      let n=add;
+      if(add>=24){
+        n=0;
+        for(let i=0;i<2**(add-24);i++)n=n*256+src[at++];
+      }
+      requireValid(Number.isSafeInteger(n));
+      if(kind===0 || kind===7)return n;
+      if(kind===1)return -1-n;
+      if(kind===2 || kind===3){
+        requireValid(at+n<=src.length);
+        const chunk=src.slice(at,at+n);at+=n;
+        return kind===2?chunk:new TextDecoder().decode(chunk);
+      }
+      requireValid(n<=64 && (kind===4 || kind===5));
+      const map=new Map();
+      for(let i=0;i<n;i++){
+        const key=kind===4?i:next(depth+1);
+        requireValid(!map.has(key));map.set(key,next(depth+1));
+      }
+      return map;
+    }
+    const result=next(0);requireValid(result instanceof Map);return result;
+  }
+  function registrationData(response){
+    if(typeof response.getAuthenticatorData==='function')return response.getAuthenticatorData();
+    return readMap(response.attestationObject).get('authData');
+  }
+  async function registrationKey(response,data){
+    if(response.getPublicKeyAlgorithm)requireValid(response.getPublicKeyAlgorithm()===-7);
+    const key=response.getPublicKey?.();
+    if(key?.byteLength && response.getPublicKeyAlgorithm){await keyFor(key);return key;}
+    const cose=readMap(data.slice(55+data[53]*256+data[54]));
+    const x=cose.get(-2),y=cose.get(-3);
+    requireValid(cose.get(1)===2 && cose.get(3)===-7 && cose.get(-1)===1 &&
+      x instanceof Uint8Array && y instanceof Uint8Array && x.length===32 && y.length===32);
+    const raw=new Uint8Array([4,...x,...y]);
+    const publicKey=await crypto.subtle.importKey('raw',raw,{name:'ECDSA',namedCurve:'P-256'},true,['verify']);
+    return crypto.subtle.exportKey('spki',publicKey);
   }
   async function validate(credential,challenge,type){
     requireValid(credential?.type==='public-key' && credential.rawId?.byteLength>0 &&
@@ -1307,7 +1375,7 @@ const deviceAuth=(()=>{
     requireValid(client.type===type && client.origin===location.origin && !client.crossOrigin &&
       (!client.topOrigin || client.topOrigin===location.origin) && client.challenge===encode(challenge));
     const create=type==='webauthn.create';
-    const data=bytes(create?response.getAuthenticatorData():response.authenticatorData);
+    const data=bytes(create?registrationData(response):response.authenticatorData);
     const rp=bytes(await hash(new TextEncoder().encode(location.hostname)));
     requireValid(data.length>=37 && rp.every((b,i)=>data[i]===b) && (data[32]&5)===5);
     if(create){
@@ -1340,10 +1408,8 @@ const deviceAuth=(()=>{
       challenge,pubKeyCredParams:[{type:'public-key',alg:-7}],timeout:60000,attestation:'none',
       authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'required',requireResidentKey:true}
     }});
-    await validate(credential,challenge,'webauthn.create');
-    const key=credential.response.getPublicKey();
-    requireValid(credential.response.getPublicKeyAlgorithm()===-7 && key?.byteLength);
-    await keyFor(key);
+    const data=await validate(credential,challenge,'webauthn.create');
+    const key=await registrationKey(credential.response,data);
     return {id:encode(credential.rawId),user:encode(id),key:encode(key)};
   }
   async function verify(record,signal){
@@ -1374,7 +1440,7 @@ function displayDevice(checking=false){
   toggle.setAttribute('aria-checked',String(on));
   // A registered key can still be disconnected using the PIN if device support changes.
   toggle.disabled=!pin || (!deviceAvailable && !on);
-  const hint=!deviceAvailable?'faceUnsupported':pin?'faceHelp':'faceNeedsPin';
+  const hint=!pin?'faceNeedsPin':deviceAvailable?'faceHelp':'faceUnsupported';
   $('deviceHint').textContent=tr(checking?'faceWait':hint);
   $('deviceUnlock').hidden=!(deviceAvailable && on);
 }
@@ -1417,6 +1483,7 @@ $('deviceToggle').onclick=()=>{
   $('deviceTitle').textContent=tr(remove?'faceDisable':'faceEnable');
   $('deviceExplain').textContent=tr(remove?'faceRemove':'faceSetup');
   $('deviceConfirm').textContent=tr('confirmPin');$('deviceConfirm').disabled=false;
+  $('devicePin').maxLength=pinLength()||8;
   $('devicePin').value='';$('devicePin').hidden=false;$('devicePin').disabled=false;
   $('deviceError').textContent='';
   showDialog($('deviceDialog'));
@@ -1437,8 +1504,8 @@ $('deviceForm').addEventListener('submit',async e=>{
       const pin=input.value;input.value='';
       const ok=await checkPin(pin);
       if(!active())return;
-      if(!ok){error.textContent=recordBadPin();input.focus();return;}
-      resetAttempts();session.verified=true;
+      if(!ok){input.value='';error.textContent=recordBadPin();input.focus();return;}
+      resetAttempts();session.verified=true;session.digits=pin.length;
       session.timeout=setTimeout(()=>{if(setup===session)cancelDevice();},120000);
       if(!session.remove){
         // Keep the WebAuthn call directly on a fresh user gesture in Safari.
@@ -1447,7 +1514,7 @@ $('deviceForm').addEventListener('submit',async e=>{
         button.textContent=tr('faceCreate');button.disabled=false;button.focus();return;
       }
     }
-    const config=JSON.parse(session.config);
+    const config=JSON.parse(session.config);config.digits=session.digits;
     if(session.remove)delete config.device;
     else{
       deviceRequest=new AbortController();
@@ -1456,7 +1523,12 @@ $('deviceForm').addEventListener('submit',async e=>{
     if(!active())return;
     if(!store.set('pin',JSON.stringify(config)))throw Error();
     cancelDevice();displayDevice();$('deviceToggle').focus();
-  }catch{if(active())error.textContent=tr(session.remove?'pinFail':'faceFailed');}
+  }catch(err){
+    if(active()){
+      const hint=['NotSupportedError','SecurityError'].includes(err?.name)?'faceUnavailable':'faceFailed';
+      error.textContent=tr(session.remove?'pinFail':hint);
+    }
+  }
   finally{if(setup===session){deviceRequest=null;button.disabled=false;}}
 });
 $('deviceUnlock').onclick=async()=>{
@@ -1474,17 +1546,40 @@ $('deviceUnlock').onclick=async()=>{
   finally{if(request===deviceRequest){deviceRequest=null;$('deviceUnlock').disabled=false;}}
 };
 
+function pinLength(){
+  const n=loadPin()?.digits;
+  return Number.isInteger(n) && n>=4 && n<=8?n:0;
+}
+function rememberLength(value){
+  const cfg=loadPin();
+  if(cfg && !pinLength() && /^[0-9]{4,8}$/.test(value)){
+    store.set('pin',JSON.stringify({...cfg,digits:value.length}));
+  }
+}
+function submitComplete(input,form,expected){
+  input.addEventListener('input',event=>{
+    if(event.isComposing || input.disabled || input.hidden)return;
+    const value=input.value;
+    if(/^[0-9]{4,8}$/.test(value) && value.length===expected())form.requestSubmit();
+  });
+}
+submitComplete($('unlockPin'),$('unlockForm'),pinLength);
+submitComplete($('devicePin'),$('deviceForm'),()=>setup?.remove?0:pinLength());
+let unlocking=false;
 function renderPinSettings(){
   probeDevice();
   const container=$('pinState');container.replaceChildren();
   if(!window.isSecureContext || !window.crypto?.subtle){container.append(el('p','muted',tr('noPin')));return;}
   const config=loadPin();const form=el('form','pin-form');const first=pinInput(config?tr('currentPin'):tr('newPin'));form.append(first);
   let second;
-  if(!config){second=pinInput(tr('repeatPin'));form.append(second);}
+  if(!config){
+    second=pinInput(tr('repeatPin'));form.append(second);
+    submitComplete(second,form,()=>first.value===second.value?first.value.length:0);
+  }
   const button=el('button','primary-button',config?tr('pinOff'):tr('pinOn'));button.type='submit';form.append(button);
   const error=el('p','error-text');error.setAttribute('role','alert');form.append(error);container.append(form);
   const note=el('p','muted',config?tr('forgot'):tr('pinHelp'));note.classList.add('pin-note');container.append(note);
-  form.addEventListener('submit',async e=>{e.preventDefault();error.textContent='';if(!/^[0-9]{4,8}$/.test(first.value)){error.textContent=tr('digits');return;}button.disabled=true;
+  form.addEventListener('submit',async e=>{e.preventDefault();if(button.disabled)return;error.textContent='';if(!/^[0-9]{4,8}$/.test(first.value)){error.textContent=tr('digits');return;}button.disabled=true;
     try{
       if(config){
         if(pinBlocked()){error.textContent=tr('wait');return;}
@@ -1496,9 +1591,10 @@ function renderPinSettings(){
       else{
         if(first.value!==second.value){error.textContent=tr('different');return;}
         const salt=[...crypto.getRandomValues(new Uint8Array(16))];
-        const hash=await derivePin(first.value,salt);
-        if(loadPin() || state.locked)return;
-        if(!store.set('pin',JSON.stringify({version:1,salt,hash})))throw Error();
+        const pin=first.value;
+        const hash=await derivePin(pin,salt);
+        if(loadPin() || state.locked || !settingsPanel.open || first.value!==pin || second.value!==pin)return;
+        if(!store.set('pin',JSON.stringify({version:1,salt,hash,digits:pin.length})))throw Error();
         if(document.visibilityState==='hidden'){lockApp();return;}
         renderPinSettings();toast(tr('enabled'));
       }
@@ -1507,7 +1603,7 @@ function renderPinSettings(){
 }
 // A PIN submitted before leaving the app must not unlock a later visit.
 let lockVisit=0;
-function lockApp(){
+function lockApp(keepMovie=false){
   if(!loadPin() || state.locked)return;
   state.locked=true;resetPull();$('reconnectBar').hidden=true;
   cancelDevice();displayDevice();
@@ -1515,30 +1611,33 @@ function lockApp(){
   closeSort();toggleLibraryMenu(false);$('toast').hidden=true;
   cancelImport();stopInfoProbe();pausePosters();
   stopInlinePreview();
-  if(state.currentVideo)closePlayer();
+  if(state.currentVideo && !keepMovie)closePlayer();
   dismissActions();actionRevision++;
   for(const id of ['removeDialog','manageDialog','addDialog','settingsDialog','copyDialog','infoDialog'])closeDialog($(id));
+  $('unlockPin').maxLength=pinLength()||8;
   $('unlockPin').value='';$('unlockError').textContent='';showDialog($('lockDialog'));probeDevice();
 }
 $('lockDialog').addEventListener('cancel',e=>e.preventDefault());
-$('unlockForm').addEventListener('submit',async e=>{e.preventDefault();const pin=$('unlockPin').value;const error=$('unlockError');error.textContent='';
-  if(pinBlocked()){error.textContent=tr('wait');return;}
+$('unlockForm').addEventListener('submit',async e=>{e.preventDefault();if(unlocking || !state.locked)return;const pin=$('unlockPin').value;const error=$('unlockError');error.textContent='';
+  if(pinBlocked()){$('unlockPin').value='';error.textContent=tr('wait');return;}
   const visit=lockVisit,original=store.get('pin');
+  unlocking=true;$('unlockPin').readOnly=true;
   try{
     const valid=await checkPin(pin);
     if(visit!==lockVisit || !state.locked || document.visibilityState==='hidden' || original!==store.get('pin'))return;
     $('unlockPin').value='';
-    if(valid){unlockApp();return;}
+    if(valid){rememberLength(pin);unlockApp();return;}
     error.textContent=recordBadPin();
   }catch{if(visit===lockVisit && state.locked)error.textContent=tr('unlockFail');}
+  finally{unlocking=false;$('unlockPin').readOnly=false;}
 });
 document.addEventListener('visibilitychange',()=>{
   if(document.visibilityState==='hidden'){
     lockVisit++;cancelDevice();closeSort();
     pausePosters();stopInlinePreview();$('unlockPin').value='';
-    if(loadPin())lockApp();
-    else if(state.currentVideo)cinemaPlayer.suspend();
-  }else {if(state.locked)probeDevice();runPosterQueue();}
+    const keepMovie=state.currentVideo && cinemaPlayer.background();
+    if(loadPin())lockApp(keepMovie);
+  }else {cinemaPlayer.foreground();if(state.locked)probeDevice();runPosterQueue();}
 });
 async function restoreCatalog(){
   const records=await persistence.load();
@@ -1633,7 +1732,7 @@ document.addEventListener('touchend',event=>{
 },{passive:false});
 window.addEventListener?.('languagechange',()=>{
   catalogIndex=null;folderSort=new Intl.Collator(locale,{numeric:true,sensitivity:'base'});
-  applySettings();render(null,pageRange);
+  applySettings();render();
   cinemaPlayer.localize();
   if(pendingImport)presentConflict(pendingImport.question);
   if(setup)cancelDevice();

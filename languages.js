@@ -1377,6 +1377,43 @@ Object.assign(strings,{
     "Error de actualización. Vuelve a intentarlo."
   ]
 });
+Object.assign(strings,{
+  "minusTen": [
+    "10 Sekunden zurück",
+    "Back 10 seconds",
+    "Reculer de 10 secondes",
+    "Indietro di 10 secondi",
+    "Retroceder 10 segundos"
+  ],
+  "plusTen": [
+    "10 Sekunden vor",
+    "Forward 10 seconds",
+    "Avancer de 10 secondes",
+    "Avanti di 10 secondi",
+    "Avanzar 10 segundos"
+  ],
+  "pipLabel": [
+    "Bild in Bild",
+    "Picture in Picture",
+    "Image dans l’image",
+    "Picture in Picture",
+    "Imagen dentro de imagen"
+  ],
+  "pipFail": [
+    "Bild in Bild konnte nicht gestartet werden. Prüfe die Geräteeinstellungen.",
+    "Picture in Picture could not start. Check your device settings.",
+    "Impossible d’activer l’image dans l’image. Vérifiez les réglages.",
+    "Impossibile avviare Picture in Picture. Controlla le impostazioni.",
+    "No se pudo iniciar Imagen dentro de imagen. Revisa los ajustes."
+  ],
+  "faceUnavailable": [
+    "Das Gerät hat den Passkey nicht zugelassen. Prüfe deine Passkey-Einstellungen und öffne ReelAttic direkt in Safari.",
+    "Passkey unavailable. Check your passkey settings and open ReelAttic directly in Safari.",
+    "Clé d’accès indisponible. Vérifiez les réglages et ouvrez ReelAttic dans Safari.",
+    "Passkey non disponibile. Controlla le impostazioni e apri ReelAttic in Safari.",
+    "Llave de acceso no disponible. Revisa los ajustes y abre ReelAttic en Safari."
+  ]
+});
 const supported=['de','en','fr','it','es'];
 function preferredLanguage(nav){
   for(const entry of [...(nav.languages||[]),nav.language||'']){
