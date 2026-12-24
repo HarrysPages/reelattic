@@ -63,20 +63,23 @@
       <button class="icon-button" id="settingsButton" data-i-aria-label="settings" aria-label="Einstellungen" data-i-title="settings" title="Einstellungen"><svg><use href="#settings"/></svg></button>
       <div class="popover sort-menu" role="menu" id="sortMenu" aria-labelledby="sortTitle" hidden>
         <div class="sort-heading" id="sortTitle" data-i="sortBy">Sortieren nach</div>
-        <button id="sortName" role="menuitemradio" aria-checked="true" tabindex="-1"><svg aria-hidden="true"><use href="#tickGlyph"/></svg><span data-i="alphabetical">Alphabetisch</span></button>
+        <button id="sortName" role="menuitemradio" aria-checked="true" tabindex="-1"><svg aria-hidden="true"><use href="#tickGlyph"/></svg><span data-i="sortAZ">Alphabetisch (A–Z)</span></button>
+        <button id="sortReverse" role="menuitemradio" aria-checked="false" tabindex="-1"><svg aria-hidden="true"><use href="#tickGlyph"/></svg><span data-i="sortZA">Alphabetisch (Z–A)</span></button>
         <button id="sortDate" role="menuitemradio" aria-checked="false" tabindex="-1"><svg aria-hidden="true"><use href="#tickGlyph"/></svg><span><span data-i="modifiedDate">Änderungsdatum</span><small data-i="newest">Neueste zuerst</small></span></button>
+        <button id="sortOld" role="menuitemradio" aria-checked="false" tabindex="-1"><svg aria-hidden="true"><use href="#tickGlyph"/></svg><span><span data-i="modifiedDate">Änderungsdatum</span><small data-i="oldest">Älteste zuerst</small></span></button>
       </div>
     </div>
   </div>
 </header>
 <div id="installNote" role="status" hidden></div>
+<div id="pullHint" role="status" hidden></div>
 <main id="main">
   <section class="empty-state" id="emptyState">
     <div class="empty-content"><div class="empty-icon"><svg><use href="#film"/></svg></div>
       <h1 data-i="welcome">Deine Videos. Deine Mediathek.</h1>
       <p data-i="intro">Wähle einen Ordner aus der Dateien-App.</p>
       <button class="primary-button" id="emptyAdd" data-i="addFolder">Ordner hinzufügen</button>
-      <p class="empty-note" data-i="originals">Deine Videos bleiben an ihrem Speicherort.</p>
+      <p class="empty-note" data-i="originalsKept">Deine Videos bleiben an ihrem Speicherort.</p>
       <p id="storageWarning" class="storage-warning" hidden data-i="storageFail">Dieser lokale Browser kann den Katalog möglicherweise nicht dauerhaft speichern.</p>
     </div>
   </section>
@@ -93,21 +96,31 @@
 <input id="refreshInput" type="file" webkitdirectory multiple hidden>
 <input id="folderInput" type="file" webkitdirectory multiple hidden>
 <dialog id="addDialog" class="panel-dialog" aria-labelledby="addTitle">
-  <div class="dialog-header"><div><p class="eyebrow" data-i="yourLibrary">DEINE MEDIATHEK</p><h2 id="addTitle" data-i="addVideos">Videos hinzufügen</h2></div><button class="icon-button" data-close="addDialog" data-i-aria-label="close" aria-label="Schließen"><svg><use href="#close"/></svg></button></div>
+  <div class="dialog-header"><div><p class="eyebrow" data-i="yourLibrary">DEINE MEDIATHEK</p><h2 id="addTitle" data-i="addVideos" tabindex="-1" autofocus>Videos hinzufügen</h2></div><button class="icon-button" data-close="addDialog" data-i-aria-label="close" aria-label="Schließen"><svg><use href="#close"/></svg></button></div>
   <p class="dialog-intro" data-i="local">Wähle Videos direkt aus der Dateien-App. Sie bleiben auf deinem Gerät und werden nicht hochgeladen.</p>
   <button class="option-button" id="chooseFolder"><span class="option-icon"><svg><use href="#folder"/></svg></span><span><strong data-i="folder">Ordner auswählen</strong><small data-i="sub">Mit Unterordnern, falls dein Browser das unterstützt.</small></span><span class="option-tail">›</span></button>
   <button class="option-button" id="chooseFiles"><span class="option-icon"><svg><use href="#film"/></svg></span><span><strong data-i="choose">Videos auswählen</strong><small data-i="multiple">Einzelne oder mehrere Dateien aus „Dateien“ auswählen.</small></span><span class="option-tail">›</span></button>
   <div class="note-box"><strong data-i="tip">Gut zu wissen</strong><p data-i="support">Auf dem iPad ist der Zugriff auf ganze Ordner je nach Safari-Version eingeschränkt. Wenn das nicht klappt, wähle die Videos einzeln oder mehrfach aus.</p></div>
 </dialog>
 <dialog id="sourceDialog" class="panel-dialog" aria-labelledby="sourceTitle" aria-describedby="sourceExplanation sourceIncoming">
-  <div class="dialog-header"><h2 id="sourceTitle"></h2></div>
+  <div class="dialog-header"><h2 tabindex="-1" autofocus id="sourceTitle"></h2></div>
   <p id="sourceExplanation"></p>
   <p id="sourceIncoming" class="muted"></p>
   <div id="sourceOptions"></div>
-  <button id="sourceCancel" class="text-button" data-i="cancelImport" autofocus>Abbrechen</button>
+  <button id="sourceCancel" class="text-button" data-i="cancelImport">Abbrechen</button>
+</dialog>
+<dialog id="manageDialog" class="panel-dialog" aria-labelledby="manageTitle">
+  <div class="dialog-header"><h2 id="manageTitle" data-i="manage" tabindex="-1" autofocus>Mediatheken verwalten</h2><button class="icon-button" data-close="manageDialog" data-i-aria-label="close" aria-label="Schließen"><svg aria-hidden="true"><use href="#close"/></svg></button></div>
+  <div id="sourcesList"></div>
+  <button class="text-button" id="manageAdd" data-i="addSource">Ordner hinzufügen</button>
+</dialog>
+<dialog id="removeDialog" class="panel-dialog" aria-labelledby="removeTitle" aria-describedby="removeHelp">
+  <h2 tabindex="-1" autofocus id="removeTitle"></h2>
+  <p id="removeHelp" data-i="originalsKept">Die Originaldateien bleiben in der Dateien-App erhalten.</p>
+  <div class="remove-buttons"><button id="keepSource" class="text-button" data-i="keep">Abbrechen</button><button id="removeSource" class="text-button" data-i="removeSource">Entfernen</button></div>
 </dialog>
 <dialog id="settingsDialog" class="panel-dialog" aria-labelledby="settingsTitle">
-  <div class="dialog-header"><div><p class="eyebrow" data-i="custom">INDIVIDUELL</p><h2 id="settingsTitle" data-i="settings">Einstellungen</h2></div><button class="icon-button" data-close="settingsDialog" data-i-aria-label="close" aria-label="Schließen"><svg><use href="#close"/></svg></button></div>
+  <div class="dialog-header"><div><p class="eyebrow" data-i="custom">INDIVIDUELL</p><h2 id="settingsTitle" data-i="settings" tabindex="-1" autofocus>Einstellungen</h2></div><button class="icon-button" data-close="settingsDialog" data-i-aria-label="close" aria-label="Schließen"><svg><use href="#close"/></svg></button></div>
   <div class="settings-block"><h3 data-i="appearance">Darstellung</h3><div class="segmented" id="themeControl"><button data-theme="system" data-i="system">System</button><button data-theme="light" data-i="light">Hell</button><button data-theme="dark" data-i="dark">Dunkel</button></div></div>
   <div class="settings-block"><h3 data-i="layout">Ansicht</h3><div class="segmented" id="viewControl"><button data-view="grid" data-i="tiles">Kacheln</button><button data-view="list" data-i="list">Liste</button></div></div>
   <div class="settings-block"><h3 data-i="thumbs">Größe der Vorschaubilder</h3><div class="segmented" id="sizeControl"><button data-size="small" data-i="small">Klein</button><button data-size="medium" data-i="medium">Mittel</button><button data-size="large" data-i="large">Groß</button></div></div>
@@ -121,11 +134,11 @@
     </button>
     <p class="muted" id="deviceHint"></p>
   </div>
-  <div class="settings-block" id="offlinePanel"><h3 data-i="home">Home-Bildschirm</h3><p class="muted" id="offlineStatus" data-i="checking">Offline-Start wird geprüft …</p></div>
-  <div class="settings-block"><h3>ReelAttic · 1.7.0</h3><p class="muted" data-i="about">Mit dem Kreispfeil kannst du jeweils einen Originalordner erneut auswählen und aktualisieren. Der Katalog und Vorschaubilder werden, sofern möglich, lokal gespeichert. Nach einem Neustart kann es nötig sein, die Originalordner erneut auszuwählen. Es werden keine Videos in den Browser-Speicher kopiert. Umbenennen, Verschieben und Löschen erledigst du in der Dateien-App.</p><button id="clearLibrary" class="text-button" data-i="clear">Auswahl aus Mediathek entfernen</button></div>
+  <div class="settings-block" id="offlinePanel"><h3>WebApp · <span id="appVersion">1.8.0</span></h3><p class="muted" id="updateStatus" role="status"></p><button id="updateCheck" class="text-button" data-i="checkUpdate">Auf Updates prüfen</button><button id="updateApply" class="primary-button" data-i="applyUpdate" hidden>Jetzt aktualisieren</button><p class="muted" id="offlineStatus" data-i="checking">Offline-Start wird geprüft …</p></div>
+  <div class="settings-block"><h3>ReelAttic · 1.8.0</h3><p class="muted" data-i="about">Mit dem Kreispfeil kannst du jeweils einen Originalordner erneut auswählen und aktualisieren. Der Katalog und Vorschaubilder werden, sofern möglich, lokal gespeichert. Nach einem Neustart kann es nötig sein, die Originalordner erneut auszuwählen. Es werden keine Videos in den Browser-Speicher kopiert. Umbenennen, Verschieben und Löschen erledigst du in der Dateien-App.</p><button id="clearLibrary" class="text-button" data-i="clear">Alle Mediatheken entfernen</button></div>
 </dialog>
 <dialog id="movieActions" class="movie-actions" aria-label="Video">
-  <div class="action-list">
+  <div class="action-list" tabindex="-1" autofocus>
     <button id="actionShare"><svg aria-hidden="true"><use href="#shareGlyph"/></svg><span><span data-i="share">Teilen</span><small id="shareReason" hidden></small></span></button>
     <button id="actionJump"><svg aria-hidden="true"><use href="#folder"/></svg><span data-i="jump">Ordner in ReelAttic öffnen</span></button>
     <button id="actionFiles" hidden disabled><svg aria-hidden="true"><use href="#launchGlyph"/></svg><span><span data-i="filesJump">Ordner in Dateien öffnen</span><small data-i="filesReason">Safari kann diesen Ordner nicht direkt öffnen.</small></span></button>
@@ -135,14 +148,14 @@
 </dialog>
 <dialog id="infoDialog" class="panel-dialog" aria-labelledby="infoTitle">
   <div class="dialog-header">
-    <h2 id="infoTitle" data-i="info">Informationen</h2>
+    <h2 id="infoTitle" data-i="info" tabindex="-1" autofocus>Informationen</h2>
     <button class="icon-button" data-close="infoDialog" data-i-aria-label="close" aria-label="Schließen"><svg aria-hidden="true"><use href="#close"/></svg></button>
   </div>
   <dl id="filmFacts"></dl>
 </dialog>
 <dialog id="copyDialog" class="panel-dialog" aria-labelledby="copyTitle">
   <div class="dialog-header">
-    <h2 id="copyTitle" data-i="copyName">Dateinamen kopieren</h2>
+    <h2 id="copyTitle" data-i="copyName" tabindex="-1" autofocus>Dateinamen kopieren</h2>
     <button class="icon-button" data-close="copyDialog" data-i-aria-label="close" aria-label="Schließen"><svg aria-hidden="true"><use href="#close"/></svg></button>
   </div>
   <p data-i="copyByHand"></p>

@@ -329,11 +329,11 @@ const strings={
   "Actualiza una carpeta cada vez. Si es posible, el catálogo y las miniaturas se guardan en local. Puede que debas volver a elegir las carpetas al reiniciar. No se copian vídeos al navegador. Usa Archivos para renombrar, mover o borrar."
  ],
  "clear": [
-  "Auswahl aus Mediathek entfernen",
-  "Remove selection from library",
-  "Retirer la sélection de la bibliothèque",
-  "Rimuovi selezione dalla libreria",
-  "Quitar selección de la biblioteca"
+  "Alle Mediatheken entfernen",
+  "Remove all libraries",
+  "Retirer toutes les bibliothèques",
+  "Rimuovi tutte le librerie",
+  "Quitar todas las bibliotecas"
  ],
  "closePlayer": [
   "Player schließen",
@@ -534,7 +534,7 @@ const strings={
   "Pulsa Reproducir."
  ],
  "clearAsk": [
-  "Auswahl aus der Mediathek entfernen? Die Originaldateien bleiben erhalten.",
+  "Alle Mediatheken und alle zugehörigen Einträge aus ReelAttic entfernen? Die Originaldateien bleiben in der Dateien-App erhalten.",
   "Clear the library? Original files will be kept.",
   "Vider la bibliothèque ? Les originaux seront conservés.",
   "Svuotare la libreria? I file originali resteranno intatti.",
@@ -1220,6 +1220,162 @@ Object.assign(strings,{
   "PIN confermato. Tocca “Crea una passkey” e segui le istruzioni.",
   "PIN confirmado. Toca «Crear llave de acceso» y sigue las instrucciones."
  ]
+});
+Object.assign(strings,{
+  "sortAZ": [
+    "Alphabetisch (A–Z)",
+    "Alphabetical (A–Z)",
+    "Alphabétique (A–Z)",
+    "Alfabetico (A–Z)",
+    "Alfabético (A–Z)"
+  ],
+  "sortZA": [
+    "Alphabetisch (Z–A)",
+    "Alphabetical (Z–A)",
+    "Alphabétique (Z–A)",
+    "Alfabetico (Z–A)",
+    "Alfabético (Z–A)"
+  ],
+  "oldest": [
+    "Älteste zuerst",
+    "Oldest first",
+    "Les plus anciens d’abord",
+    "Meno recenti prima",
+    "Más antiguos primero"
+  ],
+  "manage": [
+    "Mediatheken verwalten",
+    "Manage libraries",
+    "Gérer les bibliothèques",
+    "Gestisci librerie",
+    "Gestionar bibliotecas"
+  ],
+  "addSource": [
+    "Ordner hinzufügen",
+    "Add folder",
+    "Ajouter un dossier",
+    "Aggiungi cartella",
+    "Añadir carpeta"
+  ],
+  "originalsKept": [
+    "Die Originaldateien bleiben in der Dateien-App erhalten.",
+    "The original files stay in the Files app.",
+    "Les fichiers originaux restent dans l’app Fichiers.",
+    "I file originali restano nell’app File.",
+    "Los archivos originales permanecen en la app Archivos."
+  ],
+  "askSource": [
+    "„{0}“ aus der Mediathek entfernen?",
+    "Remove “{0}” from the library?",
+    "Retirer « {0} » de la bibliothèque ?",
+    "Rimuovere “{0}” dalla libreria?",
+    "¿Quitar «{0}» de la biblioteca?"
+  ],
+  "removeLabel": [
+    "{0} entfernen",
+    "Remove {0}",
+    "Retirer {0}",
+    "Rimuovi {0}",
+    "Quitar {0}"
+  ],
+  "removeSource": [
+    "Entfernen",
+    "Remove",
+    "Retirer",
+    "Rimuovi",
+    "Quitar"
+  ],
+  "keep": [
+    "Abbrechen",
+    "Cancel",
+    "Annuler",
+    "Annulla",
+    "Cancelar"
+  ],
+  "pullMore": [
+    "Zum Aktualisieren herunterziehen",
+    "Pull to refresh",
+    "Tirer pour actualiser",
+    "Trascina per aggiornare",
+    "Desliza para actualizar"
+  ],
+  "releaseNow": [
+    "Zum Aktualisieren loslassen",
+    "Release to refresh",
+    "Relâcher pour actualiser",
+    "Rilascia per aggiornare",
+    "Suelta para actualizar"
+  ],
+  "refreshBusy": [
+    "Videos werden aktualisiert …",
+    "Refreshing videos…",
+    "Actualisation des vidéos…",
+    "Aggiornamento video…",
+    "Actualizando vídeos…"
+  ],
+  "reselectRoot": [
+    "Zum erneuten Einlesen bitte den Originalordner auswählen.",
+    "Select the original folder to refresh.",
+    "Sélectionnez le dossier d’origine pour actualiser.",
+    "Seleziona la cartella originale per aggiornare.",
+    "Selecciona la carpeta original para actualizar."
+  ],
+  "checkUpdate": [
+    "Auf Updates prüfen",
+    "Check for updates",
+    "Rechercher des mises à jour",
+    "Cerca aggiornamenti",
+    "Buscar actualizaciones"
+  ],
+  "applyUpdate": [
+    "Jetzt aktualisieren",
+    "Update now",
+    "Mettre à jour",
+    "Aggiorna ora",
+    "Actualizar ahora"
+  ],
+  "checkingUpdate": [
+    "Updates werden geprüft …",
+    "Checking for updates…",
+    "Recherche de mises à jour…",
+    "Ricerca aggiornamenti…",
+    "Buscando actualizaciones…"
+  ],
+  "doingUpdate": [
+    "Update wird installiert …",
+    "Installing update…",
+    "Installation en cours…",
+    "Installazione in corso…",
+    "Instalando actualización…"
+  ],
+  "hasUpdate": [
+    "Update verfügbar",
+    "Update available",
+    "Mise à jour disponible",
+    "Aggiornamento disponibile",
+    "Actualización disponible"
+  ],
+  "noUpdate": [
+    "Auf dem neuesten Stand",
+    "Up to date",
+    "À jour",
+    "App aggiornata",
+    "Al día"
+  ],
+  "updateError": [
+    "Prüfung fehlgeschlagen. Bitte Verbindung prüfen und erneut versuchen.",
+    "Check failed. Check your connection and try again.",
+    "Échec de la vérification. Vérifiez la connexion et réessayez.",
+    "Verifica non riuscita. Controlla la connessione e riprova.",
+    "Error de comprobación. Revisa la conexión y vuelve a intentarlo."
+  ],
+  "installError": [
+    "Update fehlgeschlagen. Bitte erneut versuchen.",
+    "Update failed. Please try again.",
+    "Échec de la mise à jour. Réessayez.",
+    "Aggiornamento non riuscito. Riprova.",
+    "Error de actualización. Vuelve a intentarlo."
+  ]
 });
 const supported=['de','en','fr','it','es'];
 function preferredLanguage(nav){

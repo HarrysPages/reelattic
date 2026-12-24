@@ -43,8 +43,9 @@ const persistence = (() => {
       } catch { finish([],false); }
     });
   }
-  function saveMany(items,removed=[]) {
-    const records=items.map(catalogRecord);
+  function saveMany(items,removed=[],markers=[]) {
+    items=items.filter(i=>!i.detached);
+    const records=items.map(catalogRecord).concat(markers);
     writes=writes.then(async()=>{
       const db=await open();if(!db){state.storageAvailable=false;return false;}
       return new Promise(resolve=>{
@@ -71,7 +72,7 @@ const toast = msg => {const t=$('toast');t.textContent=msg;t.hidden=false;clearT
 const showDialog = d => {if (!d.open) d.showModal();};
 const closeDialog = d => {if (d.open) d.close();};
 function installSettings() {
-  state.sort=store.get('sort')==='date'?'date':'name';
+  const value=store.get('sort');state.sort=Object.hasOwn(sortModes,value)?value:'name';
   closeSort();syncSort();
   state.theme=['system','light','dark'].includes(store.get('theme','system'))?store.get('theme','system'):'system';
   state.view=['grid','list'].includes(store.get('view','grid'))?store.get('view','grid'):'grid';
@@ -172,7 +173,7 @@ function presentConflict(question){
   if(question.extra==='extraFolder')option(tr(question.extra),'',null);
   for(const row of question.rows)option(row.title,row.detail,row.value);
   if(question.extra==='extraFile')option(tr(question.extra),'',null);
-  showDialog(dialog);dialog.scrollTop=0;$('sourceCancel').focus({preventScroll:true});
+  showDialog(dialog);dialog.scrollTop=0;$('sourceTitle').focus({preventScroll:true});
 }
 function continueImport(plan,answer){
   if(state.locked || state.currentVideo){cancelImport();return;}
@@ -200,7 +201,7 @@ function sourceRow(source,files,refresh){
 }
 // Resolve the complete selection before any mutation. A cancelled question also
 // discards earlier answers, proposed removals and any uncommitted file references.
-function* planImport(entries,fallbackRoot,fromDirectory,refreshName){
+function* planImport(entries,fallbackRoot,fromDirectory,refreshName,handle,knownId){
   const refreshing=refreshName!==null;
   const folders=new Map(),loose=new Set();
   if(refreshing)folders.set(refreshName,new Map());
@@ -227,9 +228,10 @@ function* planImport(entries,fallbackRoot,fromDirectory,refreshName){
   if(unbound.size || loose.size)for(const files of folders.values())for(const file of files.values())inFolders.add(file);
   let refreshRoot=null,batches=state.batches;
   for(const [name,files] of folders){
-    const candidates=sources.filter(s=>s.sourceName===name);
-    if(refreshing && !candidates.length){toast(tr('wrongRoot',name));return;}
-    let selected=candidates.find(s=>{
+    const activeRoot=state.folder?.split('/')[0] || state.root;
+    const candidates=sources.filter(s=>s.sourceName===name && (!knownId || s.sourceId===knownId));
+    if(refreshing && (!candidates.length || (activeRoot && !candidates.some(s=>s.root===activeRoot)))){toast(tr('wrongRoot',name));return;}
+    let selected=knownId?candidates[0]:candidates.find(s=>{
       if(!files.size)return false;
       for(const [path,file] of files)if(s.files.get(path)?.file!==file)return false;
       return true;
@@ -255,6 +257,7 @@ function* planImport(entries,fallbackRoot,fromDirectory,refreshName){
       if(removed.length && !confirm(tr('missing',refreshRoot,removed.length)))return;
     }
     for(const [path,file] of files){
+      if(isExcluded(source.sourceId,path))continue;
       let existing=selected?.files.get(path);
       if(existing?.file===file && !existing.failures && !refreshing)continue;
       if(!existing && unbound.size){
@@ -295,14 +298,15 @@ function* planImport(entries,fallbackRoot,fromDirectory,refreshName){
     batchNames.add(file.name);
     changes.push({file,source:batch,path:file.name,fromFolder:false});
   }
-  return {changes,removed,refreshRoot,batches,noPaths:fromDirectory && loose.size>0,
+  return {changes,removed,refreshRoot,batches,handle,noPaths:fromDirectory && loose.size>0,
     selected:loose.size>0 || folders.size>0};
 }
-function addFiles(entries,fallbackRoot='',fromDirectory=false,refreshName=null){
+function addFiles(entries,fallbackRoot='',fromDirectory=false,refreshName=null,handle=null,knownId=null){
   if(state.locked || pendingImport || state.currentVideo || state.restoring)return;
-  continueImport(planImport(entries,fallbackRoot,fromDirectory,refreshName));
+  continueImport(planImport(entries,fallbackRoot,fromDirectory,refreshName,handle,knownId));
 }
-function commitImport({changes,removed,refreshRoot,batches,noPaths,selected}){
+function commitImport({changes,removed,refreshRoot,batches,noPaths,selected,handle}){
+  if(handle && changes[0]?.source)sessionFolders.set(changes[0].source.sourceId,handle);
   if(!changes.length && !removed.length){toast(tr(selected?'alreadyAdded':'none'));return;}
   stopInlinePreview();
   state.batches=batches;
@@ -385,7 +389,7 @@ async function readFolderHandle(handle, prefix=handle.name, output=[]) {
 async function chooseFolder(){
   closeDialog($('addDialog'));
   if(typeof window.showDirectoryPicker==='function') {
-    try {const handle=await window.showDirectoryPicker({mode:'read'});const entries=await readFolderHandle(handle);addFiles(entries,handle.name,true);}
+    try {const handle=await window.showDirectoryPicker({mode:'read'});const entries=await readFolderHandle(handle);addFiles(entries,handle.name,true,null,handle);}
     catch(e){if(e.name!=='AbortError')toast(tr('readFail'));}
   } else {
     $('folderInput').value='';$('folderInput').click();
@@ -395,17 +399,22 @@ let folderSort=new Intl.Collator(locale,{numeric:true,sensitivity:'base'});
 // Only rebuild on catalogue mutations or a locale change. Keep metadata out of the index.
 let catalogIndex=null,renderedIndex=null,renderedRoot,renderedFolder;
 function videoTime(x){return Number.isFinite(x.lastModified) && x.lastModified>0 ? x.lastModified : -Infinity;}
+const sortModes={name:'sortName',reverse:'sortReverse',date:'sortDate',old:'sortOld'};
 function compareVideos(a,b){
-  if(state.sort==='date'){
+  if(state.sort==='date'||state.sort==='old'){
     const left=videoTime(a),right=videoTime(b);
-    if(left!==right)return left>right?-1:1;
+    if(left!==right){
+      if(left===-Infinity)return 1;
+      if(right===-Infinity)return -1;
+      return state.sort==='old'?left-right:right-left;
+    }
   }
-  return folderSort.compare(a.name,b.name) || folderSort.compare(a.folder,b.folder) ||
+  const direction=state.sort==='reverse'?-1:1;
+  return direction*folderSort.compare(a.name,b.name) || folderSort.compare(a.folder,b.folder) ||
     folderSort.compare(a.fileName,b.fileName);
 }
 function syncSort(){
-  $('sortName').setAttribute('aria-checked',String(state.sort==='name'));
-  $('sortDate').setAttribute('aria-checked',String(state.sort==='date'));
+  for(const [key,id] of Object.entries(sortModes))$(id).setAttribute('aria-checked',String(state.sort===key));
 }
 function closeSort(refocus=false){
   $('sortMenu').hidden=true;
@@ -417,7 +426,7 @@ function openSort(){
   syncSort();
   $('sortMenu').hidden=false;
   $('sortButton').setAttribute('aria-expanded','true');
-  $(state.sort==='date'?'sortDate':'sortName').focus({preventScroll:true});
+  $(sortModes[state.sort]).focus({preventScroll:true});
 }
 function setSort(order){
   closeSort(true);
@@ -430,8 +439,7 @@ function setSort(order){
   render(null,pageRange);
 }
 $('sortButton').onclick=()=>$('sortMenu').hidden?openSort():closeSort(true);
-$('sortName').onclick=()=>setSort('name');
-$('sortDate').onclick=()=>setSort('date');
+for(const [key,id] of Object.entries(sortModes))$(id).onclick=()=>setSort(key);
 $('sortButton').addEventListener('keydown',e=>{
   if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();openSort();}
 });
@@ -440,8 +448,9 @@ $('sortMenu').addEventListener('keydown',e=>{
   if(e.key==='Escape'){e.preventDefault();closeSort(true);return;}
   if(!['ArrowDown','ArrowUp','Home','End'].includes(e.key))return;
   e.preventDefault();
-  const first=e.key==='Home'||(e.key!=='End'&&e.target===$('sortDate'));
-  $(first?'sortName':'sortDate').focus();
+  const rows=Object.values(sortModes).map($),n=rows.length;
+  const next=(rows.indexOf(e.target)+(e.key==='ArrowDown'?1:-1)+n)%n;
+  rows[e.key==='Home'?0:e.key==='End'?n-1:next].focus();
 });
 function outsideSort(e){
   if(!$('sortMenu').hidden && !e.target.closest?.('#sortButton,#sortMenu'))closeSort();
@@ -475,30 +484,50 @@ function libraryIndex(){
   catalogIndex={grouped,roots:[...roots].sort(folderSort.compare),folders,sections,paths,offline,lacksPaths};
   return orderIndex(catalogIndex);
 }
-function refreshFolder(entries,handleName=''){
+function refreshFolder(entries,handleName='',handle=null,knownId=null){
   if(!entries.length && !handleName){toast(tr('none'));return;}
   const paths=entries.map(e=>e.relative || e.webkitRelativePath || '');
   const root=handleName || paths[0].split('/')[0];
   if(!root || paths.some(p=>!p.startsWith(root+'/'))){
     toast(tr('badPath'));return;
   }
-  addFiles(entries,'',true,root);
+  addFiles(entries,'',true,root,handle,knownId);
 }
 async function requestRefresh(){
   if(state.restoring || state.scanning || state.locked || pendingImport)return;
   if(!state.items.length || state.items.every(i=>!hasFolder(i))){presentAdd();return;}
+  if(state.currentVideo || document.querySelector?.('dialog[open]'))return;
+  const active=state.folder?.split('/')[0] || state.root;
+  const sources=new Set(state.items.filter(i=>hasFolder(i) && (!active || active===i.root)).map(i=>i.sourceId));
+  if(!sources.size){presentAdd();return;}
+  if([...sources].every(id=>sessionFolders.has(id))){
+    const visit=lockVisit;
+    state.scanning=true;$('refreshButton').disabled=true;
+    $('pullHint').textContent=tr('refreshBusy');$('pullHint').hidden=false;
+    try{
+      for(const id of sources){
+        const folder=sessionFolders.get(id);
+        const entries=await readFolderHandle(folder);
+        if(visit!==lockVisit || state.locked || state.currentVideo || pendingImport || document.querySelector?.('dialog[open]'))break;
+        if(!state.items.some(i=>i.sourceId===id))continue;
+        refreshFolder(entries,folder.name,folder,id);
+      }
+    }catch{for(const id of sources)sessionFolders.delete(id);toast(tr('readFail'));}
+    finally{state.scanning=false;$('refreshButton').disabled=false;$('pullHint').hidden=true;}
+    return;
+  }
   if(typeof window.showDirectoryPicker==='function'){
     try{
       const handle=await window.showDirectoryPicker({mode:'read'});
       state.scanning=true;$('refreshButton').disabled=true;
       const entries=await readFolderHandle(handle);
-      if(!state.locked)refreshFolder(entries,handle.name);
+      if(!state.locked && !document.querySelector?.('dialog[open]'))refreshFolder(entries,handle.name,handle);
     }catch(error){if(error.name!=='AbortError')toast(tr('readFail'));}
     finally{state.scanning=false;$('refreshButton').disabled=state.restoring;}
   }else{
     const picker=$('refreshInput');
     if(!('webkitdirectory' in picker)){presentAdd();return;}
-    picker.value='';picker.click();
+    toast(tr('reselectRoot'));picker.value='';picker.click();
   }
 }
 function remember(){
@@ -550,6 +579,73 @@ function syncOverviewChip(){
   all.className=active?'chip active':'chip';
   all.setAttribute('aria-current',active?'location':'false');
 }
+const excluded=new Map(),sessionFolders=new Map();
+const exclusionKey=id=>'excluded:'+id;
+function isExcluded(sourceId,path){
+  return excluded.get(sourceId)?.some(prefix=>path.startsWith(prefix+'/'));
+}
+function showSources(){
+  if(state.restoring || state.locked || state.scanning || pendingImport)return;
+  toggleLibraryMenu(false);
+  const list=$('sourcesList');list.replaceChildren();
+  for(const entry of libraryIndex().folders){
+    const root=entry.root===entry.path;
+    const row=el('div',root?'source-row root-row':'source-row');
+    const label=el('div','',displayFolder(entry.name));
+    if(!root)label.append(el('small','',entry.path.slice(0,entry.path.lastIndexOf('/'))));
+    const button=el('button','remove-button');
+    button.setAttribute('aria-label',tr('removeLabel',displayFolder(entry.path)));
+    button.onclick=()=>{
+      if(state.locked || state.scanning || !$('manageDialog').open)return;
+      $('removeTitle').textContent=tr('askSource',displayFolder(entry.path));
+      $('removeSource').onclick=()=>removeAssignment(entry);
+      showDialog($('removeDialog'));
+    };
+    row.append(label,button);list.append(row);
+  }
+  showDialog($('manageDialog'));
+}
+$('keepSource').onclick=()=>closeDialog($('removeDialog'));
+$('manageAdd').onclick=()=>{closeDialog($('manageDialog'));presentAdd();};
+function removeAssignment({root,path}){
+  if(state.locked || state.currentVideo || state.scanning || pendingImport || !$('removeDialog').open)return;
+  closeDialog($('removeDialog'));closeDialog($('manageDialog'));
+  const inside=p=>p===path || p?.startsWith(path+'/');
+  const removed=state.items.filter(i=>i.root===root && inside(i.folder));
+  if(!removed.length)return;
+  const sourceId=removed[0].sourceId,keys=removed.map(i=>i.key),markers=[];
+  pausePosters();stopInlinePreview();
+  state.items=state.items.filter(i=>!inside(i.folder));
+  for(const item of removed){item.detached=true;if(item.url)URL.revokeObjectURL(item.url);}
+  if(state.items.some(i=>i.sourceId===sourceId)){
+    const relative=path.slice(root.length+1);
+    const paths=(excluded.get(sourceId)||[]).filter(p=>!p.startsWith(relative+'/'));
+    paths.push(relative);excluded.set(sourceId,paths);
+    markers.push({key:exclusionKey(sourceId),sourceId,excludedPaths:paths});
+  }else{
+    sessionFolders.delete(sourceId);excluded.delete(sourceId);keys.push(exclusionKey(sourceId));
+  }
+  persistence.saveMany([],keys,markers).then(ok=>{if(!ok)toast(tr('saveFail'));});
+  catalogIndex=null;
+  const {paths,roots}=libraryIndex();
+  state.history=state.history.filter(s=>(!s.root || roots.includes(s.root)) && (!s.folder || paths.has(s.folder)));
+  if(!state.items.length){
+    state.history=[];state.query='';$('searchInput').value='';
+  }
+  if(state.root && !roots.includes(state.root))state.root=null;
+  if(state.folder && !paths.has(state.folder)){
+    let parent=state.folder;
+    while(parent.includes('/') && !paths.has(parent))parent=parent.slice(0,parent.lastIndexOf('/'));
+    state.folder=parent!==root && paths.has(parent)?parent:null;
+    if(!state.folder && roots.includes(root))state.root=root;
+  }
+  while(state.history.length){
+    const last=state.history.at(-1);
+    if(last.root!==state.root || last.folder!==state.folder || last.query!==state.query)break;
+    state.history.pop();
+  }
+  render();
+}
 function buildMenu(){
   const label=$('libraryLabel'),button=$('libraryButton');
   const name=state.root?displayFolder(state.root):tr('all');
@@ -560,6 +656,8 @@ function buildMenu(){
   const menu=$('libraryMenu');menu.replaceChildren();
   const options=[{name:tr('all'),root:null},...libraryIndex().roots.map(name=>({name,root:name}))];
   for(const opt of options){const b=el('button',state.root===opt.root?'active':'',opt.root?displayFolder(opt.name):opt.name);b.type='button';b.setAttribute('role','menuitemradio');b.setAttribute('aria-checked',String(state.root===opt.root));b.addEventListener('click',()=>{selectRoot(opt.root);toggleLibraryMenu(false);});menu.append(b);}
+  const manage=el('button','manage-option',tr('manage'));
+  manage.setAttribute('role','menuitem');manage.onclick=showSources;menu.append(manage);
 }
 function toggleLibraryMenu(open){$('libraryMenu').hidden=!open;$('libraryButton').setAttribute('aria-expanded',String(open));}
 function render(targetItem=null,range=null){
@@ -986,8 +1084,9 @@ function showActions(item,anchor){
   $('shareReason').textContent=problem?tr(problem):'';
   $('actionJump').hidden=!hasFolder(item);
   $('actionFiles').hidden=!appleMobile() || !hasFolder(item);
+  const keyboard=anchor?.matches?.(':focus-visible');
   showDialog(actions);positionActions();actions.scrollTop=0;
-  actions.querySelector('button:enabled:not([hidden])')?.focus({preventScroll:true});
+  if(keyboard)actions.querySelector('button:enabled:not([hidden])')?.focus({preventScroll:true});
 }
 actions.addEventListener('cancel',e=>{e.preventDefault();dismissActions();});
 actions.addEventListener('click',e=>{if(e.target===actions)dismissActions();});
@@ -1116,23 +1215,26 @@ $('filesInput').addEventListener('change',e=>pickFiles(e,files=>addFiles(files))
 $('folderInput').addEventListener('change',e=>pickFiles(e,files=>addFiles(files,'',true)));
 // The native modal blocks underlying controls until the final click is consumed.
 const settingsPanel=$('settingsDialog');
-function outsideSettings(e){
-  if(e.target!==settingsPanel || !settingsPanel.open || state.locked || $('deviceDialog').open)return false;
-  const r=settingsPanel.getBoundingClientRect();
-  return e.clientX<r.left || e.clientX>=r.right || e.clientY<r.top || e.clientY>=r.bottom;
+function allowBackdrop(panel){
+  let startedOutside=false;
+  function outside(e){
+    if(e.target!==panel || !panel.open || state.locked || $('deviceDialog').open || $('removeDialog').open)return false;
+    const r=panel.getBoundingClientRect();
+    return e.clientX<r.left || e.clientX>=r.right || e.clientY<r.top || e.clientY>=r.bottom;
+  }
+  panel.addEventListener('pointerdown',e=>{startedOutside=e.button===0 && outside(e);});
+  panel.addEventListener('pointercancel',()=>{startedOutside=false;});
+  panel.addEventListener('click',e=>{
+    const dismiss=startedOutside && outside(e);startedOutside=false;
+    if(!dismiss)return;
+    e.stopPropagation();e.preventDefault();closeDialog(panel);
+  });
+  panel.addEventListener('close',()=>{
+    startedOutside=false;
+    if(panel===settingsPanel && !panel.open)$('pinState').replaceChildren();
+  });
 }
-let backdropStart=false;
-settingsPanel.addEventListener('pointerdown',e=>{backdropStart=e.button===0 && outsideSettings(e);});
-settingsPanel.addEventListener('pointercancel',()=>{backdropStart=false;});
-settingsPanel.addEventListener('click',e=>{
-  const dismiss=backdropStart && outsideSettings(e);
-  backdropStart=false;
-  if(!dismiss)return;
-  e.stopPropagation();e.preventDefault();closeDialog(settingsPanel);
-});
-settingsPanel.addEventListener('close',()=>{
-  if(!settingsPanel.open){backdropStart=false;$('pinState').replaceChildren();}
-});
+for(const panel of [settingsPanel,$('addDialog'),$('manageDialog')])allowBackdrop(panel);
 $('settingsButton').onclick=()=>{renderPinSettings();showDialog($('settingsDialog'));};$('back').onclick=goBack;
 let searchTimer,pendingSearch=false;
 $('searchInput').addEventListener('input',e=>{state.query=e.target.value;clearTimeout(searchTimer);pendingSearch=true;searchTimer=setTimeout(()=>{if(!actions.open)render();},120);});
@@ -1147,6 +1249,7 @@ $('clearLibrary').onclick=async()=>{
   if(!state.items.length){toast(tr('none'));return;}
   if(!confirm(tr('clearAsk')))return;
   stopInlinePreview();closePlayer();for(const item of state.items)if(item.url)URL.revokeObjectURL(item.url);
+  excluded.clear();sessionFolders.clear();
   catalogIndex=null;state.items=[];state.posterQueue=[];state.root=null;state.folder=null;state.query='';state.history=[];$('searchInput').value='';
   closeDialog($('settingsDialog'));render();
   store.del('folderLinks');
@@ -1401,7 +1504,7 @@ function lockApp(){
   stopInlinePreview();
   if(state.currentVideo)closePlayer();
   dismissActions();actionRevision++;
-  for(const id of ['addDialog','settingsDialog','copyDialog','infoDialog'])closeDialog($(id));
+  for(const id of ['removeDialog','manageDialog','addDialog','settingsDialog','copyDialog','infoDialog'])closeDialog($(id));
   $('unlockPin').value='';$('unlockError').textContent='';showDialog($('lockDialog'));probeDevice();
 }
 $('lockDialog').addEventListener('cancel',e=>e.preventDefault());
@@ -1426,11 +1529,15 @@ document.addEventListener('visibilitychange',()=>{
 });
 async function restoreCatalog(){
   const records=await persistence.load();
+  for(const row of records){
+    if(row && row.key===exclusionKey(row.sourceId) && Array.isArray(row.excludedPaths))
+      excluded.set(row.sourceId,row.excludedPaths.filter(p=>typeof p==='string' && p));
+  }
   const seen=new Set(state.items.map(item=>item.key));
   for(const record of records){
     if(!record || seen.has(record.key))continue;
     const item=restoreRecord(record,'video-'+(++state.serial));
-    if(!item)continue;
+    if(!item || isExcluded(item.sourceId,pathInSource(item)))continue;
     seen.add(item.key);state.items.push(item);
     const match=/^Dateiauswahl (\d+)$/.exec(item.root);if(match)state.batches=Math.max(state.batches,Number(match[1]));
   }
@@ -1438,19 +1545,55 @@ async function restoreCatalog(){
   render();
 }
 function canSwipe(){
-  return $('sortMenu').hidden && !pendingImport && !actions.open && !$('infoDialog').open && !$('copyDialog').open && !$('back').hidden && !state.locked && !state.currentVideo && $('libraryMenu').hidden &&
+  return !$('manageDialog').open && !$('removeDialog').open && $('sortMenu').hidden && !pendingImport && !actions.open && !$('infoDialog').open && !$('copyDialog').open && !$('back').hidden && !state.locked && !state.currentVideo && $('libraryMenu').hidden &&
     !$('settingsDialog').open && !$('addDialog').open;
+}
+const topbar=document.querySelector?.('.topbar');
+if(topbar){
+  const measure=()=>document.documentElement.style.setProperty('--bar-height',Math.ceil(topbar.getBoundingClientRect().height)+'px');
+  measure();
+  if(window.ResizeObserver)new ResizeObserver(measure).observe(topbar);
+  else window.addEventListener('resize',measure);
+}
+let pull=null;
+function canPull(){
+  return (window.scrollY||0)<=0 && !!state.items.length && !state.locked && !state.currentVideo &&
+    !state.restoring && !state.scanning && !pendingImport && $('libraryMenu').hidden &&
+    $('sortMenu').hidden && !document.querySelector?.('dialog[open]');
+}
+function resetPull(){
+  pull=null;
+  if(!state.scanning)$('pullHint').hidden=true;
+}
+function movePull(event){
+  const p=event.touches[0];
+  if(event.touches.length!==1 || p.identifier!==pull.id || !canPull())return resetPull();
+  const dx=Math.abs(p.clientX-pull.x),dy=p.clientY-pull.y;
+  if(dy < -5 || (dx>8 && dx*1.35>dy))return resetPull();
+  if(dy<=4 || dy<=dx){pull.ready=false;$('pullHint').hidden=true;return;}
+  if(event.cancelable)event.preventDefault();
+  stopInlinePreview();
+  pull.ready=dy>=78;
+  const hint=$('pullHint'),text=tr(pull.ready?'releaseNow':'pullMore');
+  if(hint.textContent!==text)hint.textContent=text;
+  hint.hidden=dy<22;
 }
 let drag=null;
 document.addEventListener('touchstart',event=>{
-  drag=null;
-  if(event.touches.length!==1 || !canSwipe())return;
+  drag=null;resetPull();
+  if(event.touches.length!==1)return;
+  const finger=event.touches[0];
+  if(finger.clientX>32 && canPull() && !event.target.closest('dialog,.topbar,input,video,.popover,.chips')){
+    pull={id:finger.identifier,x:finger.clientX,y:finger.clientY,ready:false};return;
+  }
+  if(!canSwipe())return;
   const point=event.touches[0];
   if(point.clientX>32 || event.target.closest('button,input,video,dialog,.chips,.carousel,.popover'))return;
   drag={x:point.clientX,y:point.clientY,id:point.identifier};
   if(event.cancelable && point.clientX<=16)event.preventDefault();
 },{passive:false});
 document.addEventListener('touchmove',event=>{
+  if(pull)return movePull(event);
   if(!drag)return;
   const p=event.touches[0];
   if(event.touches.length!==1 || p.identifier!==drag.id){drag=null;return;}
@@ -1458,8 +1601,15 @@ document.addEventListener('touchmove',event=>{
   if(dx < -8 || (dy>12 && dy>dx)){drag=null;return;}
   if(dx>8 && dx>dy && event.cancelable)event.preventDefault();
 },{passive:false});
-document.addEventListener('touchcancel',()=>{drag=null;},{passive:true});
+document.addEventListener('touchcancel',()=>{drag=null;resetPull();},{passive:true});
 document.addEventListener('touchend',event=>{
+  if(pull){
+    const p=event.changedTouches[0];
+    const trigger=pull.ready && !event.touches.length && p?.identifier===pull.id && p.clientY-pull.y>=78 && canPull();
+    resetPull();
+    if(trigger){if(event.cancelable)event.preventDefault();requestRefresh();}
+    return;
+  }
   const start=drag;drag=null;
   if(!start || event.touches.length || !canSwipe())return;
   const p=event.changedTouches[0],dx=p.clientX-start.x;
@@ -1475,6 +1625,7 @@ window.addEventListener?.('languagechange',()=>{
   if(pendingImport)presentConflict(pendingImport.question);
   if(setup)cancelDevice();
   if($('settingsDialog').open)renderPinSettings();
+  if($('manageDialog').open && !$('removeDialog').open)showSources();
 
   $('unlockError').textContent='';$('toast').hidden=true;
 });
