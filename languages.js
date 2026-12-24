@@ -322,11 +322,11 @@ const strings={
   "Comprobando inicio sin conexión…"
  ],
  "about": [
-  "Mit dem Kreispfeil kannst du jeweils einen Originalordner erneut auswählen und aktualisieren. Der Katalog und Vorschaubilder werden, sofern möglich, lokal gespeichert. Nach einem Neustart kann es nötig sein, die Originalordner erneut auszuwählen. Es werden keine Videos in den Browser-Speicher kopiert. Umbenennen, Verschieben und Löschen erledigst du in der Dateien-App. Face ID steht in dieser Version nicht zur Verfügung.",
-  "Use Refresh to reconnect one original folder at a time. The catalog and thumbnails are saved locally when possible. You may need to reselect folders after restarting. Videos are never copied into browser storage. Rename, move or delete files in Files. Face ID is unavailable.",
-  "Actualisez un dossier à la fois. Le catalogue et les vignettes sont enregistrés localement si possible. Après un redémarrage, resélectionnez les dossiers si nécessaire. Aucune vidéo n’est copiée dans le navigateur. Utilisez Fichiers pour renommer, déplacer ou supprimer. Face ID est indisponible.",
-  "Aggiorna una cartella alla volta. Se possibile, il catalogo e le miniature vengono salvati in locale. Dopo il riavvio potresti dover riselezionare le cartelle. I video non vengono copiati nel browser. Usa File per rinominare, spostare o eliminare. Face ID non è disponibile.",
-  "Actualiza una carpeta cada vez. Si es posible, el catálogo y las miniaturas se guardan en local. Puede que debas volver a elegir las carpetas al reiniciar. No se copian vídeos al navegador. Usa Archivos para renombrar, mover o borrar. Face ID no está disponible."
+  "Mit dem Kreispfeil kannst du jeweils einen Originalordner erneut auswählen und aktualisieren. Der Katalog und Vorschaubilder werden, sofern möglich, lokal gespeichert. Nach einem Neustart kann es nötig sein, die Originalordner erneut auszuwählen. Es werden keine Videos in den Browser-Speicher kopiert. Umbenennen, Verschieben und Löschen erledigst du in der Dateien-App.",
+  "Use Refresh to reconnect one original folder at a time. The catalog and thumbnails are saved locally when possible. You may need to reselect folders after restarting. Videos are never copied into browser storage. Rename, move or delete files in Files.",
+  "Actualisez un dossier à la fois. Le catalogue et les vignettes sont enregistrés localement si possible. Après un redémarrage, resélectionnez les dossiers si nécessaire. Aucune vidéo n’est copiée dans le navigateur. Utilisez Fichiers pour renommer, déplacer ou supprimer.",
+  "Aggiorna una cartella alla volta. Se possibile, il catalogo e le miniature vengono salvati in locale. Dopo il riavvio potresti dover riselezionare le cartelle. I video non vengono copiati nel browser. Usa File per rinominare, spostare o eliminare.",
+  "Actualiza una carpeta cada vez. Si es posible, el catálogo y las miniaturas se guardan en local. Puede que debas volver a elegir las carpetas al reiniciar. No se copian vídeos al navegador. Usa Archivos para renombrar, mover o borrar."
  ],
  "clear": [
   "Auswahl aus Mediathek entfernen",
@@ -1077,6 +1077,148 @@ Object.assign(strings,{
   "Annuler",
   "Annulla",
   "Cancelar"
+ ]
+});
+Object.assign(strings,{
+ "sort": [
+  "Sortieren",
+  "Sort",
+  "Trier",
+  "Ordina",
+  "Ordenar"
+ ],
+ "sortBy": [
+  "Sortieren nach",
+  "Sort by",
+  "Trier par",
+  "Ordina per",
+  "Ordenar por"
+ ],
+ "alphabetical": [
+  "Alphabetisch",
+  "Alphabetical",
+  "Ordre alphabétique",
+  "Alfabetico",
+  "Alfabético"
+ ],
+ "modifiedDate": [
+  "Änderungsdatum",
+  "Date modified",
+  "Date de modification",
+  "Data di modifica",
+  "Fecha de modificación"
+ ],
+ "newest": [
+  "Neueste zuerst",
+  "Newest first",
+  "Les plus récentes en premier",
+  "Prima i più recenti",
+  "Más recientes primero"
+ ],
+ "sortTemporary": [
+  "Sortierung nur für diese Sitzung gespeichert.",
+  "Sort order applies to this session only.",
+  "Tri appliqué pour cette session seulement.",
+  "Ordine valido solo per questa sessione.",
+  "Orden válido solo para esta sesión."
+ ],
+ "faceEnable": [
+  "Face ID aktivieren",
+  "Enable Face ID",
+  "Activer Face ID",
+  "Attiva Face ID",
+  "Activar Face ID"
+ ],
+ "faceDisable": [
+  "Face ID deaktivieren",
+  "Disable Face ID",
+  "Désactiver Face ID",
+  "Disattiva Face ID",
+  "Desactivar Face ID"
+ ],
+ "faceUnlock": [
+  "Mit Face ID entsperren",
+  "Unlock with Face ID",
+  "Déverrouiller avec Face ID",
+  "Sblocca con Face ID",
+  "Desbloquear con Face ID"
+ ],
+ "confirmPin": [
+  "PIN bestätigen",
+  "Confirm PIN",
+  "Confirmer le code PIN",
+  "Conferma PIN",
+  "Confirmar PIN"
+ ],
+ "faceCreate": [
+  "Passkey einrichten",
+  "Create passkey",
+  "Créer une clé d’accès",
+  "Crea una passkey",
+  "Crear llave de acceso"
+ ],
+ "faceHelp": [
+  "Dein Gerät kann Face ID, Touch ID oder den Gerätecode verwenden. Die PIN bleibt verfügbar.",
+  "Your device may use Face ID, Touch ID or its passcode. Your PIN remains available.",
+  "Votre appareil peut utiliser Face ID, Touch ID ou son code. Le code PIN reste disponible.",
+  "Il dispositivo può usare Face ID, Touch ID o il codice. Il PIN resta disponibile.",
+  "El dispositivo puede usar Face ID, Touch ID o su código. El PIN sigue disponible."
+ ],
+ "faceNeedsPin": [
+  "Richte zuerst eine App-PIN ein.",
+  "Set an app PIN first.",
+  "Configurez d’abord un code PIN.",
+  "Imposta prima un PIN per l’app.",
+  "Primero configura un PIN para la app."
+ ],
+ "faceUnsupported": [
+  "Die Geräteanmeldung per Passkey ist hier nicht verfügbar. Verwende die App-PIN.",
+  "Passkey unlock is unavailable here. Use your app PIN.",
+  "La clé d’accès est indisponible ici. Utilisez le code PIN de l’app.",
+  "Passkey non disponibile. Usa il PIN dell’app.",
+  "La llave de acceso no está disponible. Usa el PIN de la app."
+ ],
+ "faceSetup": [
+  "Bestätige deine App-PIN. Lege danach einen Passkey für ReelAttic an. Dein Passwortmanager kann ihn synchronisieren.",
+  "Confirm your app PIN, then create a passkey for ReelAttic. Your password manager may sync it.",
+  "Confirmez votre code PIN puis créez une clé d’accès pour ReelAttic. Votre gestionnaire de mots de passe peut la synchroniser.",
+  "Conferma il PIN e crea una passkey per ReelAttic. Il gestore delle password può sincronizzarla.",
+  "Confirma el PIN y crea una llave de acceso para ReelAttic. Tu gestor de contraseñas puede sincronizarla."
+ ],
+ "faceRemove": [
+  "Bestätige deine App-PIN. Der Passkey bleibt im Passwortmanager gespeichert.",
+  "Confirm your app PIN. The passkey remains in your password manager.",
+  "Confirmez votre code PIN. La clé reste dans le gestionnaire de mots de passe.",
+  "Conferma il PIN. La passkey rimane nel gestore delle password.",
+  "Confirma el PIN. La llave seguirá en el gestor de contraseñas."
+ ],
+ "faceFailed": [
+  "Einrichtung abgebrochen oder fehlgeschlagen. Die PIN bleibt aktiv.",
+  "Setup cancelled or unsuccessful. Your PIN remains active.",
+  "Configuration annulée ou échouée. Le code PIN reste actif.",
+  "Configurazione annullata o non riuscita. Il PIN resta attivo.",
+  "Configuración cancelada o fallida. El PIN sigue activo."
+ ],
+ "faceRetry": [
+  "Entsperren abgebrochen oder fehlgeschlagen. Versuche es erneut oder nutze deine PIN.",
+  "Unlock cancelled or unsuccessful. Try again or use your PIN.",
+  "Échec ou annulation. Réessayez ou utilisez le code PIN.",
+  "Sblocco annullato o non riuscito. Riprova o usa il PIN.",
+  "Desbloqueo cancelado o fallido. Inténtalo de nuevo o usa el PIN."
+ ],
+ "faceWait": [
+  "Geräteanmeldung wird geprüft …",
+  "Checking device authentication…",
+  "Vérification de l’appareil…",
+  "Verifica del dispositivo…",
+  "Comprobando el dispositivo…"
+ ],
+ "faceReady": [
+  "PIN bestätigt. Tippe auf „Passkey einrichten“ und folge den Hinweisen deines Geräts.",
+  "PIN confirmed. Tap “Create passkey” and follow the prompts.",
+  "Code PIN confirmé. Touchez « Créer une clé d’accès » et suivez les instructions.",
+  "PIN confermato. Tocca “Crea una passkey” e segui le istruzioni.",
+  "PIN confirmado. Toca «Crear llave de acceso» y sigue las instrucciones."
  ]
 });
 const supported=['de','en','fr','it','es'];

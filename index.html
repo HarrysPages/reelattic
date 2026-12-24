@@ -24,6 +24,9 @@
   <symbol id="launchGlyph" viewBox="0 0 24 24"><path d="M10 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5M10 14 21 3m-8 0h8v8"/></symbol>
   <symbol id="infoGlyph" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M11 11h1v5m-1 0h2M12 7v.5"/></symbol>
   <symbol id="film" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 3v18M17 3v18M3 8h4M3 16h4M17 8h4M17 16h4M7 12h10"/></symbol>
+  <symbol id="sortingGlyph" viewBox="0 0 24 24"><path d="M7.5 20V4m-4 4 4-4 4 4M16.5 4v16m-4-4 4 4 4-4"/></symbol>
+  <symbol id="tickGlyph" viewBox="0 0 24 24"><path d="M5 12.5 10 17 19 7" stroke-width="2.4"/></symbol>
+  <symbol id="faceGlyph" viewBox="0 0 24 24"><path d="M3 8V5a2 2 0 0 1 2-2h3m8 0h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m8 0h3a2 2 0 0 0 2-2v-3M8 9v1.5M16 9v1.5M12 9v4l-1 0.5M8.5 16q3.5 3 7 0"/></symbol>
   <symbol id="folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
   <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></symbol>
@@ -54,9 +57,15 @@
     <label class="search-shell" id="searchShell"><svg><use href="#search"/></svg><span class="sr-only" data-i="searchVideos">Videos suchen</span><input id="searchInput" type="search" data-i-placeholder="search" placeholder="Suchen" autocomplete="off" enterkeyhint="search"></label>
     <div class="action-group">
       <button class="icon-button" id="viewButton" data-i-aria-label="listView" aria-label="Zur Listenansicht wechseln" data-i-title="view" title="Ansicht ändern"><svg><use href="#list"/></svg></button>
+      <button class="icon-button" id="sortButton" data-i-aria-label="sort" aria-label="Sortieren" data-i-title="sort" title="Sortieren" aria-expanded="false" aria-haspopup="menu" aria-controls="sortMenu"><svg aria-hidden="true"><use href="#sortingGlyph"/></svg></button>
       <button class="icon-button" id="refreshButton" data-i-aria-label="refresh" aria-label="Aktualisieren" data-i-title="scan" title="Originalordner erneut einlesen"><svg><use href="#clockwise"/></svg></button>
       <button class="icon-button" id="addButton" data-i-aria-label="addItems" aria-label="Videos oder Ordner hinzufügen" data-i-title="add" title="Hinzufügen"><svg><use href="#folder"/></svg><span class="plus-mark">+</span></button>
       <button class="icon-button" id="settingsButton" data-i-aria-label="settings" aria-label="Einstellungen" data-i-title="settings" title="Einstellungen"><svg><use href="#settings"/></svg></button>
+      <div class="popover sort-menu" role="menu" id="sortMenu" aria-labelledby="sortTitle" hidden>
+        <div class="sort-heading" id="sortTitle" data-i="sortBy">Sortieren nach</div>
+        <button id="sortName" role="menuitemradio" aria-checked="true" tabindex="-1"><svg aria-hidden="true"><use href="#tickGlyph"/></svg><span data-i="alphabetical">Alphabetisch</span></button>
+        <button id="sortDate" role="menuitemradio" aria-checked="false" tabindex="-1"><svg aria-hidden="true"><use href="#tickGlyph"/></svg><span><span data-i="modifiedDate">Änderungsdatum</span><small data-i="newest">Neueste zuerst</small></span></button>
+      </div>
     </div>
   </div>
 </header>
@@ -106,9 +115,14 @@
     <div class="segmented" id="playerChoice"><button id="useReel">ReelAttic</button><button id="useNative" data-i="systemPlayer">Systemplayer</button></div>
     <p class="muted" data-i="playerHelp"></p>
   </div>
-  <div class="settings-block pin-settings"><h3 data-i="lock">App-Sperre</h3><p class="muted" data-i="pinNote">Eine optionale PIN sperrt diese Ansicht auf diesem Gerät. Die Originaldateien bleiben in der Dateien-App zugänglich.</p><div id="pinState"></div></div>
+  <div class="settings-block pin-settings"><h3 data-i="lock">App-Sperre</h3><p class="muted" data-i="pinNote">Eine optionale PIN sperrt diese Ansicht auf diesem Gerät. Die Originaldateien bleiben in der Dateien-App zugänglich.</p><div id="pinState"></div>
+    <button id="deviceToggle" class="device-toggle" type="button" role="switch" aria-checked="false" aria-describedby="deviceHint" disabled>
+      <svg aria-hidden="true"><use href="#faceGlyph"/></svg><span data-i="faceEnable">Face ID aktivieren</span><span class="switch-track" aria-hidden="true"></span>
+    </button>
+    <p class="muted" id="deviceHint"></p>
+  </div>
   <div class="settings-block" id="offlinePanel"><h3 data-i="home">Home-Bildschirm</h3><p class="muted" id="offlineStatus" data-i="checking">Offline-Start wird geprüft …</p></div>
-  <div class="settings-block"><h3>ReelAttic · 1.6.3</h3><p class="muted" data-i="about">Mit dem Kreispfeil kannst du jeweils einen Originalordner erneut auswählen und aktualisieren. Der Katalog und Vorschaubilder werden, sofern möglich, lokal gespeichert. Nach einem Neustart kann es nötig sein, die Originalordner erneut auszuwählen. Es werden keine Videos in den Browser-Speicher kopiert. Umbenennen, Verschieben und Löschen erledigst du in der Dateien-App. Face ID steht in dieser Version nicht zur Verfügung.</p><button id="clearLibrary" class="text-button" data-i="clear">Auswahl aus Mediathek entfernen</button></div>
+  <div class="settings-block"><h3>ReelAttic · 1.7.0</h3><p class="muted" data-i="about">Mit dem Kreispfeil kannst du jeweils einen Originalordner erneut auswählen und aktualisieren. Der Katalog und Vorschaubilder werden, sofern möglich, lokal gespeichert. Nach einem Neustart kann es nötig sein, die Originalordner erneut auszuwählen. Es werden keine Videos in den Browser-Speicher kopiert. Umbenennen, Verschieben und Löschen erledigst du in der Dateien-App.</p><button id="clearLibrary" class="text-button" data-i="clear">Auswahl aus Mediathek entfernen</button></div>
 </dialog>
 <dialog id="movieActions" class="movie-actions" aria-label="Video">
   <div class="action-list">
@@ -170,7 +184,16 @@
     <button id="restartMovie" hidden><svg aria-hidden="true"><use href="#rewindGlyph"/></svg><span data-i="startOver">Von Anfang an</span></button>
   </div>
 </dialog>
-<dialog id="lockDialog" class="lock-dialog" aria-labelledby="lockTitle" aria-describedby="lockIntro"><div class="lock-body"><div class="empty-icon lock-icon" aria-hidden="true"><svg><use href="#film"/></svg></div><h2 id="lockTitle" data-i="unlockLibrary">Mediathek entsperren</h2><p id="lockIntro" data-i="enter">Gib deine PIN ein.</p><form id="unlockForm"><label class="sr-only" for="unlockPin">PIN</label><input id="unlockPin" aria-describedby="unlockError" class="pin-input" autofocus type="password" inputmode="numeric" autocomplete="off" pattern="[0-9]{4,8}" minlength="4" maxlength="8" required><button class="primary-button" type="submit" data-i="unlock">Entsperren</button></form><p id="unlockError" class="error-text" role="alert"></p></div></dialog>
+<dialog id="deviceDialog" class="panel-dialog" aria-labelledby="deviceTitle" aria-describedby="deviceExplain">
+  <div class="dialog-header"><h2 id="deviceTitle"></h2><button class="icon-button" type="button" id="deviceCancel" data-i-aria-label="close" aria-label="Schließen"><svg aria-hidden="true"><use href="#close"/></svg></button></div>
+  <p class="dialog-intro" id="deviceExplain"></p>
+  <form class="pin-form" id="deviceForm">
+    <input id="devicePin" class="pin-input" type="password" inputmode="numeric" autocomplete="off" data-i-aria-label="currentPin" data-i-placeholder="currentPin" pattern="[0-9]{4,8}" minlength="4" maxlength="8" required autofocus>
+    <button id="deviceConfirm" class="primary-button" type="submit" data-i="confirmPin">PIN bestätigen</button>
+    <p id="deviceError" class="error-text" role="alert"></p>
+  </form>
+</dialog>
+<dialog id="lockDialog" class="lock-dialog" aria-labelledby="lockTitle" aria-describedby="lockIntro"><div class="lock-body"><div class="empty-icon lock-icon" aria-hidden="true"><svg><use href="#film"/></svg></div><h2 id="lockTitle" data-i="unlockLibrary">Mediathek entsperren</h2><p id="lockIntro" data-i="enter">Gib deine PIN ein.</p><button type="button" id="deviceUnlock" class="device-unlock" hidden><svg aria-hidden="true"><use href="#faceGlyph"/></svg><span data-i="faceUnlock">Mit Face ID entsperren</span></button><form id="unlockForm"><label class="sr-only" for="unlockPin">PIN</label><input id="unlockPin" aria-describedby="unlockError" class="pin-input" autofocus type="password" inputmode="numeric" autocomplete="off" pattern="[0-9]{4,8}" minlength="4" maxlength="8" required><button class="primary-button" type="submit" data-i="unlock">Entsperren</button></form><p id="unlockError" class="error-text" role="alert"></p></div></dialog>
 <script src="./languages.js"></script>
 <script type="module" src="./app.js"></script>
 <script defer src="./offline.js"></script>

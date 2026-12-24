@@ -9,9 +9,9 @@
       note.hidden=false;
       if(ok)setTimeout(()=>{note.hidden=true;},9000);
     }
-    if(ok)try{sessionStorage.setItem('mediathek.ready.163','yes');}catch{}
+    if(ok)try{sessionStorage.setItem('mediathek.ready.170','yes');}catch{}
   };
-  function sessionStorageRead(){try{return sessionStorage.getItem('mediathek.ready.163');}catch{return false;}}
+  function sessionStorageRead(){try{return sessionStorage.getItem('mediathek.ready.170');}catch{return false;}}
   const unavailable=tr('offlineFail');
   async function check(){
     if(!window.isSecureContext || !('serviceWorker' in navigator))return show(unavailable);
@@ -30,10 +30,10 @@
       channel.port1.onmessage=e=>{
         clearTimeout(timer);
         channel.port1.close();
-        if(e.data!=='mediathek-ready-163')return show(unavailable);
+        if(e.data!=='mediathek-ready-170')return show(unavailable);
         show(appMode?tr(location.hostname==='127.0.0.1'||location.hostname==='localhost'?'ready':'webReady'):tr('safariReady'),true);
       };
-      worker.controller.postMessage('check-163',[channel.port2]);
+      worker.controller.postMessage('check-170',[channel.port2]);
     }catch{clearTimeout(timer);show(unavailable);}
   }
   window.addEventListener?.("languagechange",check);

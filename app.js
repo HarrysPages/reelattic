@@ -71,6 +71,8 @@ const toast = msg => {const t=$('toast');t.textContent=msg;t.hidden=false;clearT
 const showDialog = d => {if (!d.open) d.showModal();};
 const closeDialog = d => {if (d.open) d.close();};
 function installSettings() {
+  state.sort=store.get('sort')==='date'?'date':'name';
+  closeSort();syncSort();
   state.theme=['system','light','dark'].includes(store.get('theme','system'))?store.get('theme','system'):'system';
   state.view=['grid','list'].includes(store.get('view','grid'))?store.get('view','grid'):'grid';
   state.size=['small','medium','large'].includes(store.get('size','medium'))?store.get('size','medium'):'medium';
@@ -392,8 +394,71 @@ async function chooseFolder(){
 let folderSort=new Intl.Collator(locale,{numeric:true,sensitivity:'base'});
 // Only rebuild on catalogue mutations or a locale change. Keep metadata out of the index.
 let catalogIndex=null,renderedIndex=null,renderedRoot,renderedFolder;
+function videoTime(x){return Number.isFinite(x.lastModified) && x.lastModified>0 ? x.lastModified : -Infinity;}
+function compareVideos(a,b){
+  if(state.sort==='date'){
+    const left=videoTime(a),right=videoTime(b);
+    if(left!==right)return left>right?-1:1;
+  }
+  return folderSort.compare(a.name,b.name) || folderSort.compare(a.folder,b.folder) ||
+    folderSort.compare(a.fileName,b.fileName);
+}
+function syncSort(){
+  $('sortName').setAttribute('aria-checked',String(state.sort==='name'));
+  $('sortDate').setAttribute('aria-checked',String(state.sort==='date'));
+}
+function closeSort(refocus=false){
+  $('sortMenu').hidden=true;
+  $('sortButton').setAttribute('aria-expanded','false');
+  if(refocus)$('sortButton').focus({preventScroll:true});
+}
+function openSort(){
+  toggleLibraryMenu(false);
+  syncSort();
+  $('sortMenu').hidden=false;
+  $('sortButton').setAttribute('aria-expanded','true');
+  $(state.sort==='date'?'sortDate':'sortName').focus({preventScroll:true});
+}
+function setSort(order){
+  closeSort(true);
+  if(order===state.sort)return;
+  state.sort=order;
+  if(!store.set('sort',order))toast(tr('sortTemporary'));
+  syncSort();
+  // Only rebuild the sorted copies. Keep the original import order and all filter nodes.
+  if(catalogIndex)catalogIndex.order=null;
+  render(null,pageRange);
+}
+$('sortButton').onclick=()=>$('sortMenu').hidden?openSort():closeSort(true);
+$('sortName').onclick=()=>setSort('name');
+$('sortDate').onclick=()=>setSort('date');
+$('sortButton').addEventListener('keydown',e=>{
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();openSort();}
+});
+$('sortMenu').addEventListener('keydown',e=>{
+  if(e.key==='Tab'){closeSort(true);return;}
+  if(e.key==='Escape'){e.preventDefault();closeSort(true);return;}
+  if(!['ArrowDown','ArrowUp','Home','End'].includes(e.key))return;
+  e.preventDefault();
+  const first=e.key==='Home'||(e.key!=='End'&&e.target===$('sortDate'));
+  $(first?'sortName':'sortDate').focus();
+});
+function outsideSort(e){
+  if(!$('sortMenu').hidden && !e.target.closest?.('#sortButton,#sortMenu'))closeSort();
+}
+document.addEventListener('pointerdown',outsideSort);
+document.addEventListener('focusin',outsideSort);
+
+function orderIndex(data){
+  if(data.order!==state.sort){
+    for(const videos of data.grouped.values())videos.sort(compareVideos);
+    data.searchOrder=null;
+    data.order=state.sort;
+  }
+  return data;
+}
 function libraryIndex(){
-  if(catalogIndex)return catalogIndex;
+  if(catalogIndex)return orderIndex(catalogIndex);
   const grouped=new Map(),roots=new Set();
   let offline=false,lacksPaths=false;
   for(const item of state.items){
@@ -408,7 +473,7 @@ function libraryIndex(){
   const paths=new Set(folders.map(f=>f.path));
   const sections=[...grouped.keys()].sort(folderSort.compare);
   catalogIndex={grouped,roots:[...roots].sort(folderSort.compare),folders,sections,paths,offline,lacksPaths};
-  return catalogIndex;
+  return orderIndex(catalogIndex);
 }
 function refreshFolder(entries,handleName=''){
   if(!entries.length && !handleName){toast(tr('none'));return;}
@@ -516,7 +581,7 @@ function render(targetItem=null,range=null){
   else if(has)syncOverviewChip();
   renderedIndex=data;renderedRoot=state.root;renderedFolder=state.folder;
   if(!has){$('catalog').replaceChildren();$('chips').replaceChildren();state.cards.clear();return;}
-  const matching=state.query ? matchItems(state.items,state.root,state.folder,state.query)
+  const matching=state.query ? matchItems(data.searchOrder ??= state.items.slice().sort(compareVideos),state.root,state.folder,state.query)
     : state.folder ? (data.grouped.get(state.folder)||[]) : state.items;
   const catalog=$('catalog');catalog.replaceChildren();state.cards.clear();
   $('noResults').hidden=matching.length>0 || (!state.query && !state.folder);
@@ -1049,11 +1114,30 @@ $('emptyAdd').onclick=presentAdd;$('addButton').onclick=presentAdd;$('chooseFold
 $('chooseFiles').onclick=()=>{closeDialog($('addDialog'));$('filesInput').value='';$('filesInput').click();};
 $('filesInput').addEventListener('change',e=>pickFiles(e,files=>addFiles(files)));
 $('folderInput').addEventListener('change',e=>pickFiles(e,files=>addFiles(files,'',true)));
+// The native modal blocks underlying controls until the final click is consumed.
+const settingsPanel=$('settingsDialog');
+function outsideSettings(e){
+  if(e.target!==settingsPanel || !settingsPanel.open || state.locked || $('deviceDialog').open)return false;
+  const r=settingsPanel.getBoundingClientRect();
+  return e.clientX<r.left || e.clientX>=r.right || e.clientY<r.top || e.clientY>=r.bottom;
+}
+let backdropStart=false;
+settingsPanel.addEventListener('pointerdown',e=>{backdropStart=e.button===0 && outsideSettings(e);});
+settingsPanel.addEventListener('pointercancel',()=>{backdropStart=false;});
+settingsPanel.addEventListener('click',e=>{
+  const dismiss=backdropStart && outsideSettings(e);
+  backdropStart=false;
+  if(!dismiss)return;
+  e.stopPropagation();e.preventDefault();closeDialog(settingsPanel);
+});
+settingsPanel.addEventListener('close',()=>{
+  if(!settingsPanel.open){backdropStart=false;$('pinState').replaceChildren();}
+});
 $('settingsButton').onclick=()=>{renderPinSettings();showDialog($('settingsDialog'));};$('back').onclick=goBack;
 let searchTimer,pendingSearch=false;
 $('searchInput').addEventListener('input',e=>{state.query=e.target.value;clearTimeout(searchTimer);pendingSearch=true;searchTimer=setTimeout(()=>{if(!actions.open)render();},120);});
 $('viewButton').onclick=()=>setView(state.view==='grid'?'list':'grid');
-$('libraryButton').onclick=e=>{e.stopPropagation();toggleLibraryMenu($('libraryMenu').hidden);};
+$('libraryButton').onclick=e=>{e.stopPropagation();closeSort();toggleLibraryMenu($('libraryMenu').hidden);};
 document.addEventListener('click',e=>{if(!e.target.closest('.menu-wrap'))toggleLibraryMenu(false);});
 document.querySelectorAll('[data-close]').forEach(button=>button.onclick=()=>closeDialog($(button.dataset.close)));
 $('themeControl').onclick=e=>{const b=e.target.closest('[data-theme]');if(!b)return;state.theme=b.dataset.theme;store.set('theme',state.theme);applySettings();};
@@ -1081,7 +1165,201 @@ async function derivePin(pin,salt){
 }
 async function checkPin(pin){const config=loadPin();if(!config)return false;const hash=await derivePin(pin,config.salt);if(hash.length!==config.hash.length)return false;let diff=0;for(let i=0;i<hash.length;i++)diff|=hash[i]^config.hash[i];return diff===0;}
 function pinInput(label){const input=el('input','pin-input');input.type='password';input.inputMode='numeric';input.autocomplete='off';input.placeholder=label;input.setAttribute('aria-label',label);input.minLength=4;input.maxLength=8;input.required=true;input.pattern='[0-9]{4,8}';return input;}
+// Device unlock is a local screen lock. No server, PIN, filename or library ID is sent to WebAuthn.
+const deviceAuth=(()=>{
+  const bytes=b=>new Uint8Array(b);
+  const encode=b=>btoa(String.fromCharCode(...bytes(b))).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
+  const decode=s=>Uint8Array.from(atob(s.replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0));
+  const random=()=>crypto.getRandomValues(new Uint8Array(32));
+  const hash=b=>crypto.subtle.digest('SHA-256',b);
+  const keyFor=spki=>crypto.subtle.importKey('spki',spki,{name:'ECDSA',namedCurve:'P-256'},false,['verify']);
+  function requireValid(ok){if(!ok)throw new Error('Invalid passkey response');}
+  async function supported(){
+    try{
+      const api=window.PublicKeyCredential,proto=window.AuthenticatorAttestationResponse?.prototype;
+      if(!window.isSecureContext || !window.crypto?.subtle || !location.hostname || window.top!==window.self ||
+         !navigator.credentials?.create || !navigator.credentials?.get || !proto?.getPublicKey ||
+         !proto.getPublicKeyAlgorithm || !proto.getAuthenticatorData)return false;
+      return (await api.isUserVerifyingPlatformAuthenticatorAvailable())===true;
+    }catch{return false;}
+  }
+  async function validate(credential,challenge,type){
+    requireValid(credential?.type==='public-key' && credential.rawId?.byteLength>0 &&
+      credential.rawId.byteLength<=1023 && credential.authenticatorAttachment!=='cross-platform');
+    const response=credential.response;
+    const client=JSON.parse(new TextDecoder().decode(response.clientDataJSON));
+    requireValid(client.type===type && client.origin===location.origin && !client.crossOrigin &&
+      (!client.topOrigin || client.topOrigin===location.origin) && client.challenge===encode(challenge));
+    const create=type==='webauthn.create';
+    const data=bytes(create?response.getAuthenticatorData():response.authenticatorData);
+    const rp=bytes(await hash(new TextEncoder().encode(location.hostname)));
+    requireValid(data.length>=37 && rp.every((b,i)=>data[i]===b) && (data[32]&5)===5);
+    if(create){
+      const size=data[53]*256+data[54];
+      requireValid((data[32]&64)!==0 && size===credential.rawId.byteLength && data.length>55+size &&
+        encode(data.slice(55,55+size))===encode(credential.rawId));
+    }
+    return data;
+  }
+  // An ES256 authenticator supplies DER integers. Web Crypto expects two padded 32-byte values.
+  function signatureBytes(input){
+    const src=bytes(input),out=new Uint8Array(64);
+    requireValid(src.length>=8 && src.length<=72 && src[0]===48 && src[1]===src.length-2);
+    let pos=2;
+    for(const offset of [0,32]){
+      requireValid(src[pos++]===2);
+      let n=src[pos++];
+      requireValid(n>=1 && n<=33 && pos+n<=src.length && src[pos]<128);
+      if(src[pos]===0 && n>1){requireValid(src[pos+1]>=128);n--;pos++;}
+      requireValid(n<=32);out.set(src.subarray(pos,pos+n),offset+32-n);pos+=n;
+    }
+    requireValid(pos===src.length);
+    return out;
+  }
+  async function enroll(signal){
+    const challenge=random(),id=random();
+    const credential=await navigator.credentials.create({signal,publicKey:{
+      rp:{id:location.hostname,name:'ReelAttic'},
+      user:{id,name:'ReelAttic '+encode(id).slice(0,6),displayName:'ReelAttic'},
+      challenge,pubKeyCredParams:[{type:'public-key',alg:-7}],timeout:60000,attestation:'none',
+      authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'required',requireResidentKey:true}
+    }});
+    await validate(credential,challenge,'webauthn.create');
+    const key=credential.response.getPublicKey();
+    requireValid(credential.response.getPublicKeyAlgorithm()===-7 && key?.byteLength);
+    await keyFor(key);
+    return {id:encode(credential.rawId),user:encode(id),key:encode(key)};
+  }
+  async function verify(record,signal){
+    const challenge=random();
+    const credential=await navigator.credentials.get({signal,publicKey:{
+      challenge,rpId:location.hostname,userVerification:'required',timeout:60000,
+      allowCredentials:[{type:'public-key',id:decode(record.id),transports:['internal']}]
+    }});
+    const data=await validate(credential,challenge,'webauthn.get');
+    const r=credential.response;
+    requireValid(encode(credential.rawId)===record.id && (r.userHandle==null || encode(r.userHandle)===record.user));
+    const signed=new Uint8Array(data.length+32);
+    signed.set(data);signed.set(bytes(await hash(r.clientDataJSON)),data.length);
+    const key=await keyFor(decode(record.key));
+    return crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},key,signatureBytes(r.signature),signed);
+  }
+  return {supported,enroll,verify};
+})();
+
+let deviceAvailable=false,deviceProbe=0,deviceRequest=null,setup=null;
+function savedDevice(){
+  const config=loadPin();
+  return config?.device?.id && config.device.key && config.device.user ? config.device : null;
+}
+function displayDevice(checking=false){
+  const on=!!savedDevice(),pin=!!loadPin();
+  const toggle=$('deviceToggle');
+  toggle.setAttribute('aria-checked',String(on));
+  // A registered key can still be disconnected using the PIN if device support changes.
+  toggle.disabled=!pin || (!deviceAvailable && !on);
+  const hint=!deviceAvailable?'faceUnsupported':pin?'faceHelp':'faceNeedsPin';
+  $('deviceHint').textContent=tr(checking?'faceWait':hint);
+  $('deviceUnlock').hidden=!(deviceAvailable && on);
+}
+async function probeDevice(){
+  const n=++deviceProbe;
+  displayDevice(true);
+  const supported=await deviceAuth.supported();
+  if(n!==deviceProbe)return;
+  deviceAvailable=supported;
+  displayDevice();
+}
+function cancelDevice(){
+  deviceRequest?.abort();deviceRequest=null;
+  $('deviceUnlock').disabled=false;
+  if(setup)clearTimeout(setup.timeout);
+  setup=null;$('devicePin').value='';
+  closeDialog($('deviceDialog'));
+}
+function pinBlocked(){return Date.now()<Number(store.get('pinDelay','0'));}
+function recordBadPin(){
+  const attempts=Number(store.get('pinFailures','0'))+1;
+  if(attempts>=5){
+    store.set('pinDelay',String(Date.now()+30000));store.set('pinFailures','0');
+    return tr('tooMany');
+  }
+  store.set('pinFailures',String(attempts));return tr('incorrect');
+}
+function resetAttempts(){store.del('pinFailures');store.del('pinDelay');}
+function unlockApp(){
+  cancelDevice();resetAttempts();
+  state.locked=false;
+  delete document.documentElement.dataset.locked;
+  $('unlockPin').value='';$('unlockError').textContent='';
+  closeDialog($('lockDialog'));runPosterQueue();
+}
+$('deviceToggle').onclick=()=>{
+  if(state.locked || !$('settingsDialog').open || !loadPin() || $('deviceToggle').disabled)return;
+  const remove=!!savedDevice();
+  setup={remove,visit:lockVisit,config:store.get('pin'),verified:false};
+  $('deviceTitle').textContent=tr(remove?'faceDisable':'faceEnable');
+  $('deviceExplain').textContent=tr(remove?'faceRemove':'faceSetup');
+  $('deviceConfirm').textContent=tr('confirmPin');$('deviceConfirm').disabled=false;
+  $('devicePin').value='';$('devicePin').hidden=false;$('devicePin').disabled=false;
+  $('deviceError').textContent='';
+  showDialog($('deviceDialog'));
+};
+$('deviceCancel').onclick=cancelDevice;
+$('deviceDialog').addEventListener('cancel',e=>{e.preventDefault();cancelDevice();});
+$('deviceForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const session=setup,button=$('deviceConfirm'),input=$('devicePin'),error=$('deviceError');
+  const active=()=>session && setup===session && session.visit===lockVisit && !state.locked &&
+    $('deviceDialog').open && $('settingsDialog').open && document.visibilityState!=='hidden' &&
+    store.get('pin')===session.config;
+  if(!active() || button.disabled)return;
+  button.disabled=true;error.textContent='';
+  try{
+    if(!session.verified){
+      if(pinBlocked()){error.textContent=tr('wait');return;}
+      const pin=input.value;input.value='';
+      const ok=await checkPin(pin);
+      if(!active())return;
+      if(!ok){error.textContent=recordBadPin();input.focus();return;}
+      resetAttempts();session.verified=true;
+      session.timeout=setTimeout(()=>{if(setup===session)cancelDevice();},120000);
+      if(!session.remove){
+        // Keep the WebAuthn call directly on a fresh user gesture in Safari.
+        input.hidden=true;input.disabled=true;
+        $('deviceExplain').textContent=tr('faceReady');
+        button.textContent=tr('faceCreate');button.disabled=false;button.focus();return;
+      }
+    }
+    const config=JSON.parse(session.config);
+    if(session.remove)delete config.device;
+    else{
+      deviceRequest=new AbortController();
+      config.device=await deviceAuth.enroll(deviceRequest.signal);
+    }
+    if(!active())return;
+    if(!store.set('pin',JSON.stringify(config)))throw Error();
+    cancelDevice();displayDevice();$('deviceToggle').focus();
+  }catch{if(active())error.textContent=tr(session.remove?'pinFail':'faceFailed');}
+  finally{if(setup===session){deviceRequest=null;button.disabled=false;}}
+});
+$('deviceUnlock').onclick=async()=>{
+  const record=savedDevice(),visit=lockVisit,original=store.get('pin');
+  if(!record || !deviceAvailable || !state.locked || deviceRequest || document.visibilityState==='hidden')return;
+  const request=deviceRequest=new AbortController();
+  $('deviceUnlock').disabled=true;$('unlockError').textContent='';
+  const active=()=>request===deviceRequest && visit===lockVisit && state.locked && $('lockDialog').open &&
+    document.visibilityState!=='hidden' && store.get('pin')===original;
+  try{
+    const ok=await deviceAuth.verify(record,request.signal);
+    if(!active())return;
+    if(ok===true)unlockApp();else throw Error();
+  }catch{if(active())$('unlockError').textContent=tr('faceRetry');}
+  finally{if(request===deviceRequest){deviceRequest=null;$('deviceUnlock').disabled=false;}}
+};
+
 function renderPinSettings(){
+  probeDevice();
   const container=$('pinState');container.replaceChildren();
   if(!window.isSecureContext || !window.crypto?.subtle){container.append(el('p','muted',tr('noPin')));return;}
   const config=loadPin();const form=el('form','pin-form');const first=pinInput(config?tr('currentPin'):tr('newPin'));form.append(first);
@@ -1092,8 +1370,22 @@ function renderPinSettings(){
   const note=el('p','muted',config?tr('forgot'):tr('pinHelp'));note.classList.add('pin-note');container.append(note);
   form.addEventListener('submit',async e=>{e.preventDefault();error.textContent='';if(!/^[0-9]{4,8}$/.test(first.value)){error.textContent=tr('digits');return;}button.disabled=true;
     try{
-      if(config){if(!(await checkPin(first.value))){error.textContent=tr('incorrect');return;}if(state.locked)return;store.del('pin');renderPinSettings();toast(tr('disabled'));}
-      else{if(first.value!==second.value){error.textContent=tr('different');return;}const salt=[...crypto.getRandomValues(new Uint8Array(16))];const hash=await derivePin(first.value,salt);if(!store.set('pin',JSON.stringify({version:1,salt,hash})))throw new Error('Speichern nicht möglich');renderPinSettings();toast(tr('enabled'));}
+      if(config){
+        if(pinBlocked()){error.textContent=tr('wait');return;}
+        const visit=lockVisit,original=store.get('pin');
+        const ok=await checkPin(first.value);
+        if(visit!==lockVisit || state.locked || setup || !settingsPanel.open || store.get('pin')!==original)return;
+        if(!ok){error.textContent=recordBadPin();return;}
+        resetAttempts();store.del('pin');if(loadPin())throw Error();renderPinSettings();toast(tr('disabled'));}
+      else{
+        if(first.value!==second.value){error.textContent=tr('different');return;}
+        const salt=[...crypto.getRandomValues(new Uint8Array(16))];
+        const hash=await derivePin(first.value,salt);
+        if(loadPin() || state.locked)return;
+        if(!store.set('pin',JSON.stringify({version:1,salt,hash})))throw Error();
+        if(document.visibilityState==='hidden'){lockApp();return;}
+        renderPinSettings();toast(tr('enabled'));
+      }
     }catch{error.textContent=tr('pinFail');}finally{button.disabled=false;}
   });
 }
@@ -1102,46 +1394,35 @@ let lockVisit=0;
 function lockApp(){
   if(!loadPin() || state.locked)return;
   state.locked=true;
+  cancelDevice();displayDevice();
   document.documentElement.dataset.locked='true';
-  toggleLibraryMenu(false);$('toast').hidden=true;
+  closeSort();toggleLibraryMenu(false);$('toast').hidden=true;
   cancelImport();stopInfoProbe();pausePosters();
   stopInlinePreview();
   if(state.currentVideo)closePlayer();
   dismissActions();actionRevision++;
   for(const id of ['addDialog','settingsDialog','copyDialog','infoDialog'])closeDialog($(id));
-  $('unlockPin').value='';$('unlockError').textContent='';showDialog($('lockDialog'));
+  $('unlockPin').value='';$('unlockError').textContent='';showDialog($('lockDialog'));probeDevice();
 }
 $('lockDialog').addEventListener('cancel',e=>e.preventDefault());
 $('unlockForm').addEventListener('submit',async e=>{e.preventDefault();const pin=$('unlockPin').value;const error=$('unlockError');error.textContent='';
-  const until=Number(store.get('pinDelay','0'));if(Date.now()<until){error.textContent=tr('wait');return;}
-  const visit=lockVisit;
+  if(pinBlocked()){error.textContent=tr('wait');return;}
+  const visit=lockVisit,original=store.get('pin');
   try{
     const valid=await checkPin(pin);
-    if(visit!==lockVisit || !state.locked || document.visibilityState==='hidden')return;
+    if(visit!==lockVisit || !state.locked || document.visibilityState==='hidden' || original!==store.get('pin'))return;
     $('unlockPin').value='';
-    if(valid){
-      store.del('pinFailures');store.del('pinDelay');
-      state.locked=false;
-      delete document.documentElement.dataset.locked;
-      closeDialog($('lockDialog'));runPosterQueue();
-      return;
-    }
-    const attempts=Number(store.get('pinFailures','0'))+1;
-    if(attempts>=5){
-      store.set('pinDelay',String(Date.now()+30000));store.set('pinFailures','0');
-      error.textContent=tr('tooMany');
-    }else{
-      store.set('pinFailures',String(attempts));error.textContent=tr('incorrect');
-    }
+    if(valid){unlockApp();return;}
+    error.textContent=recordBadPin();
   }catch{if(visit===lockVisit && state.locked)error.textContent=tr('unlockFail');}
 });
 document.addEventListener('visibilitychange',()=>{
   if(document.visibilityState==='hidden'){
-    lockVisit++;
+    lockVisit++;cancelDevice();closeSort();
     pausePosters();stopInlinePreview();$('unlockPin').value='';
     if(loadPin())lockApp();
     else if(state.currentVideo)cinemaPlayer.suspend();
-  }else runPosterQueue();
+  }else {if(state.locked)probeDevice();runPosterQueue();}
 });
 async function restoreCatalog(){
   const records=await persistence.load();
@@ -1157,7 +1438,7 @@ async function restoreCatalog(){
   render();
 }
 function canSwipe(){
-  return !pendingImport && !actions.open && !$('infoDialog').open && !$('copyDialog').open && !$('back').hidden && !state.locked && !state.currentVideo && $('libraryMenu').hidden &&
+  return $('sortMenu').hidden && !pendingImport && !actions.open && !$('infoDialog').open && !$('copyDialog').open && !$('back').hidden && !state.locked && !state.currentVideo && $('libraryMenu').hidden &&
     !$('settingsDialog').open && !$('addDialog').open;
 }
 let drag=null;
@@ -1192,6 +1473,7 @@ window.addEventListener?.('languagechange',()=>{
   applySettings();render(null,pageRange);
   cinemaPlayer.localize();
   if(pendingImport)presentConflict(pendingImport.question);
+  if(setup)cancelDevice();
   if($('settingsDialog').open)renderPinSettings();
 
   $('unlockError').textContent='';$('toast').hidden=true;
