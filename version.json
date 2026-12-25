@@ -1,5 +1,5 @@
 {
-  "version": "1.9.2",
+  "version": "1.9.3",
   "files": {
     "app.css": "8a036933e15bba648a0dad9be14e130025d7357c84c2f610fda4afc9d2381f28",
     "app.js": "51e66deedc3f9151762b823de7f8d962e79e8f3d20f037ba5d8ab88f9c43101b",
@@ -7,10 +7,10 @@
     "icon-180.png": "f27bba048dc4258b79e1e3b489844c40e77d6bdf28e1af8ce24a0c1f2bc53e0f",
     "icon-192.png": "5a02abc5d8e41f3f08d1c99ae72c0288e38821eb55e9f4c0fe95c08d91ec836c",
     "icon-512.png": "da2af8a70752c4175e47856cce1a8a89427b6c0eb8fc077db7a434036cd7f13f",
-    "index.html": "1edb85f856b80644aa9a9bfb23af0051fe05a95e6e6112bf9ac775b5dc003823",
+    "index.html": "49b6eb5e4e09647876ba6d76e30cba30701b7e7a6d5514b93c650f239d8c1a8a",
     "languages.js": "84e5e2cc62edeaa81b9573325bd8201f71f6f6720b91b7e3e58e347ffce191fa",
     "manifest.webmanifest": "2bcb7b5f546c25537d6cbcb577ded096e15181f75632a9ae6993ead123817366",
     "offline.js": "5abb2de366e70209337969b4405139ddd15a77a813f428257ccbaa99a5d35c01",
-    "reel-player.js": "e56e1e0187199b457adb94b1348146ae553d9d101bfbcd757a133ee518a558cd"
+    "reel-player.js": "647ce7bc1a28cf5bb30cc301069da89b4a835878f82d82bf976afb6d422748d0"
   }
 }

@@ -246,21 +246,27 @@ export function createReelPlayer({$,icon,tr,store,formatTime,showDialog,closeDia
   });
   pad.addEventListener('pointercancel',()=>{press=null;cancelTap();});
   pad.addEventListener('contextmenu',e=>e.preventDefault());
-  screen.addEventListener('pointermove',e=>{if(e.pointerType==='mouse' && !drag)reveal();});
+  screen.addEventListener('pointermove',e=>{
+    // A click may synthesize a mouse move before hit-testing, also on touch devices.
+    if(e.pointerType==='mouse' && !drag && screen.dataset.quiet!=='true')reveal();
+  });
   screen.addEventListener('focusin',reveal);
   // Ignore a drag that began on a control. Only the video surface owns dismissal.
-  let centerPress=null,skipClick=false;
+  let centerPress=null,skipClick=false,buttonPress=false;
   play.addEventListener('pointerdown',e=>{
+    buttonPress=e.button!==2 && e.isPrimary!==false && screen.dataset.quiet!=='true';
     centerPress={x:e.clientX,y:e.clientY};skipClick=screen.dataset.quiet==='true';
   });
-  play.addEventListener('pointercancel',()=>{centerPress=null;skipClick=false;});
+  play.addEventListener('pointercancel',()=>{centerPress=null;skipClick=false;buttonPress=false;});
   play.addEventListener('pointerup',e=>{
     if(centerPress && Math.hypot(e.clientX-centerPress.x,e.clientY-centerPress.y)>15)skipClick=true;
     centerPress=null;
   });
   play.onclick=e=>{
     cancelTap();
-    if(screen.dataset.quiet==='true' || (skipClick && e?.detail!==0)){
+    const ownPress=buttonPress;buttonPress=false;
+    // Keyboard and accessibility activation have click detail zero.
+    if(screen.dataset.quiet==='true' || (e?.detail>0 && !ownPress) || (skipClick && e?.detail!==0)){
       skipClick=false;reveal();return;
     }
     skipClick=false;toggle();
@@ -500,7 +506,7 @@ export function createReelPlayer({$,icon,tr,store,formatTime,showDialog,closeDia
   }
   function stop(){
     if(!item)return;
-    session++;centerPress=null;skipClick=false;systemPress=null;resetBackground();bindPip(false);
+    session++;centerPress=null;skipClick=false;buttonPress=false;systemPress=null;resetBackground();bindPip(false);
     try{exitPip()?.catch(()=>{});}catch{}
     clearTimeout(pipWatch);floating=false;pendingPip=false;suspend();
     const movie=item;item=null;ready=false;screen.dataset.pip='false';
