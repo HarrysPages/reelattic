@@ -416,3 +416,23 @@ html:has(#libraryContent:not([hidden])){scrollbar-gutter:stable}
 :root[data-pin-layout=small] #demoDock #coach{padding:4px 8px;gap:2px}
 :root[data-demo] .artwork{-webkit-touch-callout:none}
 :root[data-demo] .inline-preview{pointer-events:none}
+
+/* Wide layouts have room for a dedicated coach column alongside the three clips.
+   On rotation or when the keyboard shrinks the viewport, revert to the lower dock. */
+@media(min-width:1060px) and (min-height:570px){
+  :root[data-demo][data-pin-layout=full]:not([data-demo=loading],[data-demo=error]){
+    --coach-width:clamp(340px,29vw,402px);
+    scroll-padding-bottom:16px
+  }
+  :root[data-demo][data-pin-layout=full] #catalog{margin-inline-end:calc(var(--coach-width) + 32px)}
+  :root[data-demo][data-pin-layout=full] .content-shell{padding-bottom:60px}
+  :root[data-demo][data-pin-layout=full]:not([data-demo=loading],[data-demo=error]) #demoDock #coach{
+    width:var(--coach-width);left:auto;right:max(32px,calc((100vw - 1800px)/2 + 32px));
+    bottom:max(30px,env(safe-area-inset-bottom));align-items:stretch;flex-direction:column;
+    padding:19px 20px;gap:14px
+  }
+  #demoDock .coach-actions{max-width:none;justify-content:flex-end}
+  #demoDock #leaveDemo{margin-right:auto}
+  #demoDock #demoNext{max-width:54%}
+  #demoDock #coachTitle{margin-block:6px}
+}
