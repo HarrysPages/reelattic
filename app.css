@@ -374,3 +374,45 @@ body:has(.panel-dialog[open]){overflow:hidden}
 #cinema[data-quiet=false] .movie-center{transition:none}
 html:has(#libraryContent:not([hidden])){scrollbar-gutter:stable}
 #catalog{overflow-anchor:none}
+
+/* The tutorial lives outside the media controls, including inside the modal. */
+#demoStart{margin-top:20px;font-size:17px;font-weight:600}
+:root[data-demo] :is(#emptyState,#storageWarning,#installNote,#selectionHint,#playerShare){display:none!important}
+:root[data-demo] .content-shell{padding-bottom:calc(var(--coach-h,170px) + 52px + env(safe-area-inset-bottom))}
+:root[data-demo]{scroll-padding-bottom:calc(var(--coach-h,170px) + 42px)}
+:root[data-demo="5"] #addButton{box-shadow:inset 0 0 0 2px var(--link);color:var(--link)}
+:root[data-demo] .toast{top:calc(var(--bar-height,74px) + 8px);bottom:auto;pointer-events:none}
+#coach{display:flex;align-items:center;gap:12px 20px;width:min(760px,calc(100% - 32px));margin:auto;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:22px;box-shadow:0 6px 32px #0002;padding:14px 18px;font-size:15px;line-height:1.35;overflow-wrap:anywhere}
+#demoDock #coach{position:fixed;z-index:4;inset:auto 0 calc(100% - var(--pin-height,100dvh) - var(--pin-top,0px) + max(14px,env(safe-area-inset-bottom)))}
+:root:is([data-demo=loading],[data-demo=error]) #demoDock #coach{top:var(--bar-height,74px);bottom:0;height:fit-content}
+.coach-copy{min-width:0;flex:1;max-height:calc(var(--pin-height,100dvh)*.25);overflow:auto;overscroll-behavior:contain}
+#coachStep{color:var(--link);font-size:13px;font-weight:650;letter-spacing:.015em}
+#coachTitle{font-size:18px;line-height:1.18;letter-spacing:-.02em;margin:4px 0}
+#coach p{margin:0}
+#coach #coachTip{font-size:14px;color:var(--muted);margin-top:5px}
+.coach-actions{display:flex;align-items:center;gap:6px;max-width:48%}
+#leaveDemo{font-weight:550;padding:4px;text-align:center}
+#demoPrev{flex:none}
+#demoNext{padding:7px 17px;min-height:44px;font-size:15px;flex-shrink:1;line-height:1.25}
+:root[data-demo] #playerDialog[open]{display:flex;flex-direction:column}
+:root[data-demo] #cinema{flex:1;min-height:0;height:auto}
+#playerDialog #coach{flex:none;box-shadow:none;background:#1c1c1e;color:white;--link:#91c4ff;--muted:#c5c5ce;--text:white;margin:6px auto max(8px,env(safe-area-inset-bottom));padding:10px 16px}
+#playerDialog .coach-copy{max-height:17dvh}
+@media(max-width:740px){
+ #coach{width:calc(100% - 20px);padding:12px 14px;flex-direction:column;gap:6px;align-items:stretch}
+ .coach-actions{max-width:none;justify-content:flex-end}
+ #leaveDemo{margin-right:auto}
+ #coach .coach-copy{flex:auto;max-height:calc(var(--pin-height,100dvh)*.2)}
+ #demoNext{max-width:56%}
+}
+@media(max-height:520px) and (min-width:540px){
+ #coach,#playerDialog #coach{flex-direction:row;padding:6px 10px;gap:6px;align-items:center;font-size:14px}
+ .coach-actions{max-width:50%}
+ #coach .coach-copy{flex:1;max-height:19dvh}
+ #coachTitle{font-size:16px}
+ #coachStep,#coachTitle{display:inline;margin-right:6px}
+}
+:root[data-pin-layout=small] #demoDock .coach-copy{max-height:48px}
+:root[data-pin-layout=small] #demoDock #coach{padding:4px 8px;gap:2px}
+:root[data-demo] .artwork{-webkit-touch-callout:none}
+:root[data-demo] .inline-preview{pointer-events:none}

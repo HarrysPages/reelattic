@@ -106,7 +106,8 @@
     await cache.put(pointer,new Response(next));
   }
   async function run(apply=false){
-    if(busy)return;
+    if(busy || document.documentElement?.dataset?.demo)return;
+    if(apply)window.installingReelAttic=true;
     busy=true;lastCheck=Date.now();key=apply?'doingUpdate':'checkingUpdate';display();
     const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),apply?60000:12000);
     try{
@@ -123,7 +124,7 @@
       }
       key=available?'':'noUpdate';
     }catch{abort.abort();key=apply?'installError':'updateError';}
-    finally{clearTimeout(timer);}
+    finally{clearTimeout(timer);if(apply)window.installingReelAttic=false;}
     busy=false;display();
   }
   button.onclick=()=>run();install.onclick=()=>run(true);
@@ -133,4 +134,50 @@
   window.addEventListener('online',()=>run());
   window.setInterval(resume,1800000);
   run();
+})();
+
+// Demo media are optional. Only these nine named assets can enter this cache.
+// Never pass a filename or URL from a personal library to the network.
+(()=>{
+const demoMedia = [
+  {"asset": "demo-01.mp4", "folder": "Namibia", "name": "Deadvlei", "duration": 12, "date": "2026-01-25T00:00:00+00:00", "hash": "218cee8f1d5335ccd6b733e39d4cc4c3fb06dedc29c2346c80e9838a31134fb2"},
+  {"asset": "demo-02.mp4", "folder": "Namibia", "name": "Etosha", "duration": 15, "date": "2026-01-08T00:00:00+00:00", "hash": "d93f0bc511dc827a71d020b4162f51a5d2823e8504b27a11b89ce59e79bd538e"},
+  {"asset": "demo-03.mp4", "folder": "Namibia", "name": "Sossusvlei", "duration": 18, "date": "2026-01-17T00:00:00+00:00", "hash": "a684cd899491bdd703b80774a4b013f5f571db39ec77249d0bd0801ef03cb0fc"},
+  {"asset": "demo-04.mp4", "folder": "Natur", "name": "Küste", "duration": 18, "date": "2026-01-15T00:00:00+00:00", "hash": "f37af646a2f48e95fd6e2bc8d02f60d91c38af6a103e0bdcea6ec0caf8696ff6"},
+  {"asset": "demo-05.mp4", "folder": "Natur", "name": "Wald", "duration": 12, "date": "2026-01-23T00:00:00+00:00", "hash": "c81cbf18da93f2c062a98f51b9f7fb027e6766c31e87bc5905108a69e5ecc962"},
+  {"asset": "demo-06.mp4", "folder": "Natur", "name": "Wasserfall", "duration": 15, "date": "2026-01-06T00:00:00+00:00", "hash": "6eead1a9cdc9392382ab6a49513fa0917b5e034bc8c28fcddbe438bdd64bdbf9"},
+  {"asset": "demo-07.mp4", "folder": "Südtirol", "name": "Karersee", "duration": 18, "date": "2026-01-18T00:00:00+00:00", "hash": "8a266d3b92431ab803f2045e33231908befb0a863683e46cbf1fc890b6a60807"},
+  {"asset": "demo-08.mp4", "folder": "Südtirol", "name": "Seceda", "duration": 15, "date": "2026-01-09T00:00:00+00:00", "hash": "49129c9b5bcf0b8204e567f3ac1e8544807029c009722cff99c0ce20aba0577b"},
+  {"asset": "demo-09.mp4", "folder": "Südtirol", "name": "Seiser Alm", "duration": 12, "date": "2026-01-26T00:00:00+00:00", "hash": "feea6412f979d9b5108454ff23ed2b96af7a5004a83b705f3ff5a5d94a5b8e5a"}
+];
+  async function verified(response,hash){
+    if(!response?.ok)return null;
+    const bytes=await response.arrayBuffer();
+    const sum=await crypto.subtle.digest('SHA-256',bytes);
+    const hex=Array.from(new Uint8Array(sum),n=>n.toString(16).padStart(2,'0')).join('');
+    return hex===hash?bytes:null;
+  }
+  window.loadDemoMovies=async signal=>{
+    const scope=new URL('./',location.href).href;
+    let cache;
+    try{cache=await caches.open('reelattic-demo-v1:'+scope);}catch{}
+    return Promise.all(demoMedia.map(async ({asset,folder,name,duration,date,hash})=>{
+      const url=scope+asset;
+      let bytes;
+      try{bytes=await verified(await cache?.match(url),hash);}catch{}
+      if(!bytes){
+        const res=await fetch(url,{signal,credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer'});
+        bytes=await verified(res,hash);
+        if(!bytes)throw Error('Incomplete demo asset');
+        if(!signal.aborted && cache){
+          try{await cache.put(url,new Response(bytes,{headers:{'Content-Type':'video/mp4'}}));}catch{}
+        }
+      }
+      const file=new File([bytes],name+'.mp4',{type:'video/mp4',lastModified:Date.parse(date)});
+      return {demo:true,id:asset,key:'demo:'+asset,file,url:null,sourceId:'demo:'+folder,
+        sourceName:folder,root:folder,folder,folderName:folder,fromFolder:true,name,
+        fileName:file.name,size:file.size,lastModified:file.lastModified,duration,
+        poster:'',position:0,previewRequested:false};
+    }));
+  };
 })();

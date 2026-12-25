@@ -2,7 +2,7 @@ import {createReelPlayer} from './reel-player.js';
 import {isVideo, pathParts, stamp, collectFolders, matchItems, searchText, formatTime, makePreviewSegments, catalogKey, catalogRecord, restoreRecord} from './catalog-model.js';
 
 const $ = id => document.getElementById(id);
-const state = {items:[],root:null,folder:null,query:'',history:[],view:'grid',size:'medium',theme:'system',batches:0,serial:0,posterQueue:[],posterRunning:0,cards:new Map(),currentVideo:null,toastTimer:null,locked:false,storageAvailable:null,restoring:true};
+const state = {demo:null,items:[],root:null,folder:null,query:'',history:[],view:'grid',size:'medium',theme:'system',batches:0,serial:0,posterQueue:[],posterRunning:0,cards:new Map(),currentVideo:null,toastTimer:null,locked:false,storageAvailable:null,restoring:true};
 const store = {
   get(key,fallback='') { try { return localStorage.getItem('mediathek.'+key) ?? fallback; } catch { return fallback; } },
   set(key,value) { try { localStorage.setItem('mediathek.'+key,value);return true; } catch { return false; } },
@@ -44,7 +44,7 @@ const persistence = (() => {
     });
   }
   function saveMany(items,removed=[],markers=[]) {
-    items=items.filter(i=>!i.detached);
+    items=items.filter(i=>!i.detached && !i.demo);
     const records=items.map(catalogRecord).concat(markers);
     writes=writes.then(async()=>{
       const db=await open();if(!db){state.storageAvailable=false;return false;}
@@ -121,8 +121,8 @@ function applySettings() {
   $('viewButton').setAttribute('aria-label',state.view==='grid'?tr('listView'):tr('gridView'));
   $('viewButton').replaceChildren(icon(state.view==='grid'?'list':'grid'));
 }
-function setView(value) {state.view=value;store.set('view',value);applySettings();render();}
-function presentAdd() { if(state.restoring){toast(tr('loading'));return;}showDialog($('addDialog')); }
+function setView(value) {state.view=value;if(!state.demo)store.set('view',value);applySettings();render();}
+function presentAdd() {if(state.demo)return demoNotice(); if(state.restoring){toast(tr('loading'));return;}showDialog($('addDialog')); }
 // Display roots are unique local labels. Only the source ID and the path within
 // that source identify a movie. Never infer the parent path from a folder name.
 let sourceSerial=0,pendingImport=null;
@@ -337,6 +337,7 @@ function* planImport(entries,fallbackRoot,fromDirectory,refreshName,handle,known
     selected:loose.size>0 || folders.size>0};
 }
 function addFiles(entries,fallbackRoot='',fromDirectory=false,refreshName=null,handle=null,knownId=null,relink=null){
+  if(state.demo)return;
   if(state.locked || pendingImport || state.currentVideo || state.restoring)return;
   continueImport(planImport(entries,fallbackRoot,fromDirectory,refreshName,handle,knownId,relink));
 }
@@ -441,7 +442,7 @@ async function readFolderHandle(handle, prefix=handle.name, output=[]) {
   }
   return output;
 }
-async function chooseFolder(){
+async function chooseFolder(){if(state.demo)return demoNotice();
   closeDialog($('addDialog'));
   if(typeof window.showDirectoryPicker==='function') {
     try {const handle=await window.showDirectoryPicker({mode:'read'});const entries=await readFolderHandle(handle);addFiles(entries,handle.name,true,null,handle);}
@@ -487,7 +488,7 @@ function setSort(order){
   closeSort(keyboardNavigation);
   if(order===state.sort)return;
   state.sort=order;
-  if(!store.set('sort',order))toast(tr('sortTemporary'));
+  if(!state.demo && !store.set('sort',order))toast(tr('sortTemporary'));
   syncSort();
   // Only rebuild the sorted copies. Keep the original import order and all filter nodes.
   if(catalogIndex)catalogIndex.order=null;
@@ -636,13 +637,13 @@ function showConnection(force=false){
   secondary.hidden=connecting || !folders || !files;
   secondary.onclick=()=>pickOriginals();
 }
-function pickOriginals(target=null){
+function pickOriginals(target=null){if(state.demo)return demoNotice();
   if(state.locked || connecting || state.currentVideo || pendingImport)return;
   const input=$('filesInput');input.relink={target};input.value='';input.click();
 }
 // Reopen only known catalogue paths. No permissions prompt, source guessing or deletion.
 async function autoConnect(){
-  if(connecting || !autoReconnect || !storedFolders.size || state.locked || document.visibilityState==='hidden')return;
+  if(state.demo || connecting || !autoReconnect || !storedFolders.size || state.locked || document.visibilityState==='hidden')return;
   const visit=lockVisit;
   const valid=()=>autoReconnect && visit===lockVisit && !state.locked && !pendingImport && !state.currentVideo && !state.scanning;
   if(!valid())return;
@@ -698,7 +699,7 @@ async function autoConnect(){
   }
 }
 
-async function requestRefresh(pickOnly=false,connectOnly=false,target=null){
+async function requestRefresh(pickOnly=false,connectOnly=false,target=null){if(state.demo)return demoNotice();
   const relink=connectOnly?{target}:null;
   if(state.restoring || state.scanning || state.locked || pendingImport)return;
   if(connecting){toast(tr('autoBusy'));return;}
@@ -805,7 +806,7 @@ const exclusionKey=id=>'excluded:'+id;
 function isExcluded(sourceId,path){
   return excluded.get(sourceId)?.some(prefix=>path.startsWith(prefix+'/'));
 }
-function showSources(){
+function showSources(){if(state.demo)return demoNotice();
   if(state.restoring || state.locked || state.scanning || pendingImport)return;
   toggleLibraryMenu(false);
   const list=$('sourcesList');list.replaceChildren();
@@ -857,6 +858,7 @@ $('manageSettings').onclick=()=>{
 };
 $('manageAdd').onclick=()=>{closeDialog($('manageDialog'));presentAdd();};
 function removeAssignment({root,path}){
+  if(state.demo)return;
   if(state.locked || state.currentVideo || state.scanning || pendingImport || !$('removeDialog').open)return;
   closeDialog($('removeDialog'));closeDialog($('manageDialog'));
   const inside=p=>p===path || p?.startsWith(path+'/');
@@ -897,14 +899,16 @@ function removeAssignment({root,path}){
 }
 function buildMenu(){
   const label=$('libraryLabel'),button=$('libraryButton');
-  const name=state.root?folderLabel(state.root):tr('all');
+  const all=tr(state.demo?'demoLibrary':'all');
+  const name=state.root?folderLabel(state.root):all;
   label.hidden=!state.items.length;
   label.textContent=label.hidden?'':name;
   button.title=label.hidden?tr('library'):name;
   button.setAttribute('aria-label',label.hidden?tr('library'):name+' · '+tr('library'));
   const menu=$('libraryMenu');menu.replaceChildren();
-  const options=[{name:tr('all'),root:null},...libraryIndex().roots.map(name=>({name,root:name}))];
+  const options=[{name:all,root:null},...libraryIndex().roots.map(name=>({name,root:name}))];
   for(const opt of options){const b=el('button',state.root===opt.root?'active':'',opt.root?folderLabel(opt.name):opt.name);b.type='button';b.setAttribute('role','menuitemradio');b.setAttribute('aria-checked',String(state.root===opt.root));b.addEventListener('click',()=>{selectRoot(opt.root);toggleLibraryMenu(false);});menu.append(b);}
+  if(state.demo)return;
   const manage=el('button','manage-option',tr('manage'));
   manage.setAttribute('role','menuitem');manage.onclick=showSources;menu.append(manage);
 }
@@ -1092,6 +1096,7 @@ function runPosterQueue(){
   }
 }
 function saveArtwork(item){
+  if(item.demo)return;
   persistence.save(item).then(ok=>{
     if(!ok && !state.storageWarningShown){state.storageWarningShown=true;toast(tr('saveFail'));}
   });
@@ -1217,7 +1222,10 @@ function makeCard(item,card=el('article','video-card')){
   let timer=null,held=false,startX=0,startY=0;
   image.addEventListener('pointerdown',e=>{if(e.button!==0)return;held=false;startX=e.clientX;startY=e.clientY;timer=setTimeout(()=>{held=true;startInlinePreview(item,image);},550);});
   image.addEventListener('pointermove',e=>{if(Math.hypot(e.clientX-startX,e.clientY-startY)>12){clearTimeout(timer);timer=null;}});
-  for(const evt of ['pointerup','pointercancel','pointerleave'])image.addEventListener(evt,()=>{clearTimeout(timer);timer=null;});
+  for(const evt of ['pointerup','pointercancel','pointerleave'])image.addEventListener(evt,()=>{
+    clearTimeout(timer);timer=null;
+    if(item.demo && inlinePreview?.image===image)stopInlinePreview();
+  });
   image.addEventListener('contextmenu',e=>{e.preventDefault();if(!held){held=true;startInlinePreview(item,image);setTimeout(()=>{held=false;},700);}});
   image.addEventListener('click',()=>{if(held){held=false;return;}openPlayer(item);});
   const meta=el('div','video-meta'),wrap=el('div','title-wrap'),title=el('button','video-title',item.name);title.type='button';title.onclick=()=>openPlayer(item);
@@ -1231,7 +1239,7 @@ function makeCard(item,card=el('article','video-card')){
   more.setAttribute('aria-label',tr('actions',item.name));more.setAttribute('aria-haspopup','dialog');
   more.setAttribute('aria-expanded','false');more.setAttribute('aria-controls','movieActions');
   more.append(icon('dotsGlyph'));more.onclick=()=>showActions(item,more);
-  meta.append(wrap,more);card.append(image,meta);
+  meta.append(wrap);if(!item.demo)meta.append(more);card.append(image,meta);
   if(!state.cards.has(item.id))state.cards.set(item.id,[]);state.cards.get(item.id).push({image,duration});
   if(item.poster && item.verified)updateCards(item);else watchArtwork(image,item);
   return card;
@@ -1243,7 +1251,7 @@ function stopInlinePreview(){
   URL.revokeObjectURL(url);runPosterQueue();
 }
 function startInlinePreview(item,image){
-  if(state.currentVideo || state.locked || actions.open || !image.isConnected)return;
+  if(!!state.demo!==!!item.demo || state.currentVideo || state.locked || actions.open || !image.isConnected)return;
   if(!item.file){presentAdd();return;}
   stopInlinePreview();
   const video=document.createElement('video');
@@ -1482,15 +1490,19 @@ function restorePosition(pos){
   window.requestAnimationFrame?.(()=>{apply();window.requestAnimationFrame?.(apply);});
 }
 function openPlayer(item){
+  if(!!state.demo!==!!item.demo)return;
   if(state.locked || state.currentVideo)return;
   if(!item.file){if(connecting){toast(tr('autoBusy'));return;}if(!hasFolder(item))pickOriginals(item);else requestRefresh(true,true,item);return;}
   playerOrigin=capturePosition(item);state.currentVideo=item;
   stopInlinePreview();pausePosters();
+  if(state.demo)$('playerDialog').append(coach);
   cinemaPlayer.open(item,folderLabel(item.folder));
+  if(state.demo)paintCoach();
 }
 function closePlayer(){
   cinemaPlayer.stop();
   state.currentVideo=null;
+  if(state.demo){$('demoDock').append(coach);paintCoach();}
   const pos=playerOrigin;playerOrigin=null;restorePosition(pos);
   runPosterQueue();
 }
@@ -1528,7 +1540,7 @@ function allowBackdrop(panel){
   });
 }
 for(const panel of [settingsPanel,$('addDialog'),$('manageDialog')])allowBackdrop(panel);
-$('settingsButton').onclick=()=>{renderPinSettings();showDialog($('settingsDialog'));$('settingsContent').scrollTop=0;};$('back').onclick=goBack;
+$('settingsButton').onclick=()=>{if(state.demo)return demoNotice();renderPinSettings();showDialog($('settingsDialog'));$('settingsContent').scrollTop=0;};$('back').onclick=goBack;
 let searchTimer,pendingSearch=false;
 $('searchInput').addEventListener('input',e=>{state.query=e.target.value;clearTimeout(searchTimer);pendingSearch=true;searchTimer=setTimeout(()=>{if(!actions.open)render();},120);});
 $('viewButton').onclick=()=>setView(state.view==='grid'?'list':'grid');
@@ -1546,6 +1558,7 @@ $('clearLibrary').onclick=async()=>{
   showDialog($('removeDialog'));
 };
 async function clearConfirmed(){
+  if(state.demo)return;
   if(state.locked || state.scanning || !$('manageDialog').open || !$('removeDialog').open)return;
   closeDialog($('removeDialog'));closeDialog($('manageDialog'));
   for(const item of state.items)item.detached=true;
@@ -1880,6 +1893,7 @@ function lockApp(keepMovie=false){
   state.locked=true;resetPull();$('reconnectBar').hidden=true;
   cancelDevice();displayDevice();
   document.documentElement.dataset.locked='true';
+  if(state.demo)endDemo();
   closeSort();toggleLibraryMenu(false);$('toast').hidden=true;
   cancelImport();stopInfoProbe();pausePosters();
   stopInlinePreview();
@@ -1909,7 +1923,8 @@ document.addEventListener('visibilitychange',()=>{
   if(document.visibilityState==='hidden'){
     lockVisit++;cancelDevice();closeSort();
     pausePosters();stopInlinePreview();$('unlockPin').value='';
-    const keepMovie=state.currentVideo && cinemaPlayer.background();
+    if(state.demo && state.currentVideo)cinemaPlayer.suspend();
+    const keepMovie=!state.demo && state.currentVideo && cinemaPlayer.background();
     if(loadPin())lockApp(keepMovie);
   }else {cinemaPlayer.foreground();if(state.locked)probeDevice();else void autoConnect();runPosterQueue();}
 });
@@ -1945,7 +1960,7 @@ if(topbar){
 }
 let pull=null;
 function canPull(){
-  return (window.scrollY||0)<=0 && !!state.items.length && !state.locked && !state.currentVideo &&
+  return !state.demo && (window.scrollY||0)<=0 && !!state.items.length && !state.locked && !state.currentVideo &&
     !state.restoring && !state.scanning && !pendingImport && $('libraryMenu').hidden &&
     $('sortMenu').hidden && !document.querySelector?.('dialog[open]');
 }
@@ -2010,7 +2025,7 @@ window.addEventListener?.('languagechange',()=>{
   syncReconnect();
   catalogIndex=null;folderSort=new Intl.Collator(locale,{numeric:true,sensitivity:'base'});
   applySettings();render();
-  cinemaPlayer.localize();
+  cinemaPlayer.localize();paintCoach();
   if(pendingImport)presentConflict(pendingImport.question);
   if(setup)cancelDevice();
   if($('settingsDialog').open)renderPinSettings();
@@ -2020,5 +2035,121 @@ window.addEventListener?.('languagechange',()=>{
 });
 
 window.matchMedia?.('(prefers-color-scheme: dark)')?.addEventListener?.('change',applySettings);
+// The demo has its own catalogue and history. No imports, storage writes,
+// or persistent view preferences are needed to try the real UI.
+const coach=$('coach');
+function demoNotice(){
+  toast(tr('demoOnly'));
+}
+function measureCoach(){
+  if(!state.demo)return;
+  document.documentElement.style?.setProperty?.('--coach-h',Math.ceil(coach.offsetHeight)+'px');
+}
+if(window.ResizeObserver)new ResizeObserver(measureCoach).observe(coach);
+function paintCoach(){
+  const d=state.demo;
+  if(!d)return;
+  const n=d.step, ready=d.phase==='ready', failed=d.phase==='error';
+  const root=document.documentElement;
+  root.dataset.demo=ready?String(n):d.phase;
+  coach.hidden=false;
+  $('coachStep').textContent=ready?tr('demoStep',n):tr('demoLibrary');
+  $('coachTitle').textContent=tr(ready?'lesson'+n:failed?'demoFail':'demoWait');
+  $('coachText').textContent=tr(ready?'task'+n:failed?'demoOffline':'demoIntro');
+  let tip='';
+  if(ready && n===1)tip=tr('demoIntro');
+  if(ready && n===2)tip=tr('demoExample');
+  if(ready && n===4 && state.currentVideo && !$('pipToggle').hidden)tip=tr('demoPip');
+  if(ready && n===5)tip=tr('demoOptions');
+  $('coachTip').textContent=tip;
+  $('coachTip').hidden=!tip;
+  $('demoPrev').hidden=!ready || n===1;
+  $('demoNext').hidden=!ready && !failed;
+  $('demoNext').textContent=tr(failed?'demoRetry':n===5?'demoSetup':'demoNext');
+  measureCoach();
+}
+function resetDemoView(){
+  Object.assign(state,{root:null,folder:null,query:'',history:[]});
+  $('searchInput').value='';
+  render();$('chips').scrollLeft=0;
+  window.scrollTo({top:0,behavior:'instant'});
+}
+async function loadDemo(){
+  const d=state.demo;
+  if(!d || d.phase==='loading')return;
+  d.phase='loading';
+  paintCoach();
+  const controller=d.controller=new AbortController();
+  const fail=()=>{
+    if(state.demo!==d || d.controller!==controller || d.phase!=='loading')return;
+    controller.abort();d.phase='error';paintCoach();
+  };
+  const timer=setTimeout(fail,30000);
+  try{
+    const movies=await window.loadDemoMovies(controller.signal);
+    if(state.demo!==d || controller.signal.aborted || state.locked)return;
+    d.phase='ready';
+    state.items=movies;catalogIndex=null;
+    resetDemoView();paintCoach();
+  }catch{fail();}
+  finally{clearTimeout(timer);}
+}
+function beginDemo(){
+  if(state.demo || state.locked || state.currentVideo || pendingImport)return;
+  if(state.restoring || state.scanning || connecting){toast(tr('loading'));return;}
+  if(window.installingReelAttic){toast(tr('doingUpdate'));return;}
+  closeDialog($('settingsDialog'));closeSort();toggleLibraryMenu(false);
+  $('toast').hidden=true;
+  const {items,root,folder,query,history,view,sort}=state;
+  state.demo={saved:{items,root,folder,query,history,view,sort},position:capturePosition(null),step:1};
+  state.items=[];catalogIndex=null;state.sort='name';state.view='grid';
+  applySettings();syncSort();resetDemoView();fitPinViewport();
+  const task=loadDemo();
+  if(keyboardNavigation)$('coachTitle').focus({preventScroll:true});
+  return task;
+}
+function endDemo(){
+  const d=state.demo;
+  if(!d)return;
+  d.controller?.abort();
+  if(state.currentVideo)closePlayer();
+  closeSort();toggleLibraryMenu(false);stopInlinePreview();resetPosterQueue();
+  $('toast').hidden=true;coach.hidden=true;
+  delete document.documentElement.dataset.demo;
+  state.demo=null;
+  Object.assign(state,d.saved);
+  $('searchInput').value=state.query;catalogIndex=null;
+  applySettings();syncSort();render();
+  d.position.generation=++returnGeneration;
+  restorePosition(d.position);
+  if(keyboardNavigation && !state.locked)(state.items.length?$('settingsButton'):$('demoStart')).focus({preventScroll:true});
+}
+function changeLesson(delta){
+  const d=state.demo;
+  if(!d || state.locked)return;
+  if(d.phase==='error')return loadDemo();
+  if(d.phase!=='ready')return;
+  const next=d.step+delta;
+  if(next===6){endDemo();return chooseFolder();}
+  if(next<1 || next>5)return;
+  if(state.currentVideo)closePlayer();
+  closeSort();toggleLibraryMenu(false);stopInlinePreview();
+  d.step=next;
+  // Deadvlei must also be findable after opening a different folder.
+  if(next<=2 || next===5 || !state.cards.size){
+    ++returnGeneration;
+    if(next===1 || next===5){state.view='grid';applySettings();}
+    resetDemoView();
+  }
+  paintCoach();
+  if(keyboardNavigation)$('coachTitle').focus({preventScroll:true});
+}
+$('demoStart').onclick=beginDemo;
+$('demoSettings').onclick=beginDemo;
+$('demoPrev').onclick=()=>changeLesson(-1);
+$('demoNext').onclick=()=>changeLesson(1);
+$('leaveDemo').onclick=endDemo;
+window.addEventListener?.('pagehide',()=>{if(state.demo)endDemo();});
+
 installSettings();render();if(loadPin())lockApp();
 restoreCatalog();

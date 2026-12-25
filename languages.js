@@ -1593,6 +1593,190 @@ Object.assign(strings,{
     "Actualiza la carpeta principal con la flecha circular para volver a leer los vídeos."
   ]
 });
+Object.assign(strings, {
+  "demoHelp": [
+    "Hilfe",
+    "Help",
+    "Aide",
+    "Aiuto",
+    "Ayuda"
+  ],
+  "demoStart": [
+    "Demo starten",
+    "Start demo",
+    "Lancer la démo",
+    "Avvia demo",
+    "Iniciar demo"
+  ],
+  "demoExit": [
+    "Demo beenden",
+    "Exit demo",
+    "Quitter la démo",
+    "Esci dalla demo",
+    "Salir de la demo"
+  ],
+  "demoLibrary": [
+    "Demo-Mediathek",
+    "Demo library",
+    "Vidéothèque de démo",
+    "Libreria demo",
+    "Videoteca de demo"
+  ],
+  "demoStep": [
+    "Demo · {0} von 5",
+    "Demo · {0} of 5",
+    "Démo · {0} sur 5",
+    "Demo · {0} di 5",
+    "Demo · {0} de 5"
+  ],
+  "demoNext": [
+    "Weiter",
+    "Next",
+    "Suivant",
+    "Avanti",
+    "Siguiente"
+  ],
+  "demoRetry": [
+    "Erneut versuchen",
+    "Try again",
+    "Réessayer",
+    "Riprova",
+    "Reintentar"
+  ],
+  "demoSetup": [
+    "Eigene Mediathek einrichten",
+    "Set up my library",
+    "Configurer ma vidéothèque",
+    "Configura la mia libreria",
+    "Configurar mi videoteca"
+  ],
+  "demoWait": [
+    "Beispielvideos werden geladen …",
+    "Loading sample videos…",
+    "Chargement des vidéos…",
+    "Caricamento dei video…",
+    "Cargando vídeos…"
+  ],
+  "demoFail": [
+    "Beispielvideos nicht verfügbar",
+    "Sample videos unavailable",
+    "Vidéos indisponibles",
+    "Video non disponibili",
+    "Vídeos no disponibles"
+  ],
+  "demoOffline": [
+    "Prüfe deine Internetverbindung und versuche es erneut.",
+    "Check your connection and try again.",
+    "Vérifie ta connexion et réessaie.",
+    "Controlla la connessione e riprova.",
+    "Comprueba tu conexión e inténtalo de nuevo."
+  ],
+  "demoOnly": [
+    "Beende die Demo, um diese Funktion mit deiner Mediathek zu nutzen.",
+    "Exit the demo to use this feature with your library.",
+    "Quitte la démo pour utiliser cette fonction avec tes vidéos.",
+    "Esci dalla demo per usare questa funzione con i tuoi video.",
+    "Sal de la demo para usar esta función con tus vídeos."
+  ],
+  "demoIntro": [
+    "Entdecke ReelAttic mit Beispielvideos. Deine eigene Mediathek bleibt unverändert.",
+    "Explore ReelAttic with sample videos. Your library stays as it is.",
+    "Découvre ReelAttic avec des exemples. Ta vidéothèque reste intacte.",
+    "Scopri ReelAttic con video di esempio. La tua libreria resta invariata.",
+    "Descubre ReelAttic con vídeos de ejemplo. Tu videoteca no cambia."
+  ],
+  "lesson1": [
+    "Deine Videos nach Ordnern",
+    "Your videos by folder",
+    "Tes vidéos par dossier",
+    "I tuoi video per cartella",
+    "Tus vídeos por carpetas"
+  ],
+  "task1": [
+    "Wische durch ein Carousel oder tippe auf einen Ordnertitel.",
+    "Swipe through a row or tap a folder title.",
+    "Balaye une rangée ou touche le nom d’un dossier.",
+    "Scorri una riga o tocca il nome di una cartella.",
+    "Desliza por una fila o toca el nombre de una carpeta."
+  ],
+  "lesson2": [
+    "Finde jedes Video",
+    "Find any video",
+    "Retrouve chaque vidéo",
+    "Trova qualsiasi video",
+    "Encuentra cualquier vídeo"
+  ],
+  "task2": [
+    "Suche nach einem Titel oder ändere die Sortierung.",
+    "Search by title or change the sort order.",
+    "Cherche un titre ou change l’ordre de tri.",
+    "Cerca un titolo o cambia l’ordine.",
+    "Busca un título o cambia el orden."
+  ],
+  "demoExample": [
+    "Probiere „Deadvlei“ oder wechsle zur Liste.",
+    "Try “Deadvlei” or switch to list view.",
+    "Essaie « Deadvlei » ou passe en liste.",
+    "Prova “Deadvlei” o passa all’elenco.",
+    "Prueba con «Deadvlei» o cambia a la lista."
+  ],
+  "lesson3": [
+    "Kurz reinschauen",
+    "Take a quick look",
+    "Un aperçu rapide",
+    "Uno sguardo veloce",
+    "Echa un vistazo"
+  ],
+  "task3": [
+    "Halte ein Vorschaubild gedrückt, um eine kurze Vorschau zu sehen.",
+    "Press and hold a thumbnail for a short preview.",
+    "Maintiens une vignette pour voir un aperçu.",
+    "Tieni premuta una miniatura per un’anteprima.",
+    "Mantén pulsada una miniatura para ver un avance."
+  ],
+  "lesson4": [
+    "Dein ReelAttic-Player",
+    "Your ReelAttic player",
+    "Ton lecteur ReelAttic",
+    "Il tuo lettore ReelAttic",
+    "Tu reproductor ReelAttic"
+  ],
+  "task4": [
+    "Tippe zum Abspielen. Springe, spule oder schließe das Video durch Wischen nach unten.",
+    "Tap to play. Skip, scrub or swipe down to close the video.",
+    "Touche pour lire. Avance, recule ou balaie vers le bas pour fermer.",
+    "Tocca per riprodurre. Salta, scorri o trascina in basso per chiudere.",
+    "Toca para reproducir. Salta, avanza o desliza hacia abajo para cerrar."
+  ],
+  "demoPip": [
+    "Probiere Bild in Bild, wenn dein Gerät es unterstützt.",
+    "Try Picture in Picture if your device supports it.",
+    "Essaie l’image dans l’image si ton appareil le permet.",
+    "Prova Picture in Picture se il dispositivo lo supporta.",
+    "Prueba imagen dentro de imagen si tu dispositivo lo permite."
+  ],
+  "lesson5": [
+    "Jetzt sind deine Videos dran",
+    "Now try your own videos",
+    "À toi de jouer",
+    "Ora tocca ai tuoi video",
+    "Ahora te toca a ti"
+  ],
+  "task5": [
+    "Wähle einen Ordner aus der Dateien-App. Deine Originale bleiben dort.",
+    "Choose a folder in Files. Your originals stay there.",
+    "Choisis un dossier dans Fichiers. Tes originaux y restent.",
+    "Scegli una cartella in File. Gli originali restano lì.",
+    "Elige una carpeta en Archivos. Los originales se quedan allí."
+  ],
+  "demoOptions": [
+    "In den Einstellungen findest du Design, Bildgröße, PIN, Face ID und automatische Wiederverbindung.",
+    "Settings include appearance, thumbnail size, PIN, Face ID and automatic reconnection.",
+    "Dans Réglages, retrouve le thème, la taille des vignettes, le code PIN, Face ID et la reconnexion automatique.",
+    "Nelle impostazioni trovi tema, dimensione miniature, PIN, Face ID e riconnessione automatica.",
+    "En Ajustes tienes el tema, las miniaturas, el PIN, Face ID y la reconexión automática."
+  ]
+});
 const supported=['de','en','fr','it','es'];
 function preferredLanguage(nav){
   for(const entry of [...(nav.languages||[]),nav.language||'']){

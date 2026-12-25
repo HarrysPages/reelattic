@@ -5,6 +5,7 @@ export function createReelPlayer({$,icon,tr,store,formatTime,showDialog,closeDia
   const speed=$('speedMenu'),play=$('playToggle'),sound=$('sound'),expand=$('expand');
   const rates=[0.5,0.75,1,1.25,1.5,1.75,2];
   const clamp=(n,lo,hi)=>Math.min(hi,Math.max(lo,n));
+  let savedMode=false;
   let native=store.get('playerMode')==='native';
   let item=null,session=0,ready=false,rate=1,drag=null,press=null,tap=null;
   let hideTimer,jumpTimer,hintTimer,waitTimer,restartTimer,lastWritten=0;
@@ -485,14 +486,16 @@ export function createReelPlayer({$,icon,tr,store,formatTime,showDialog,closeDia
   $('skipBack').onclick=()=>{cancelTap();skip(-10);};
   $('skipAhead').onclick=()=>{cancelTap();skip(10);};
   function open(movie,folder){
+    savedMode=native;
+    if(movie.demo)native=false;
     session++;item=movie;ready=false;lastWritten=0;rate=1;
     screen.dataset.native=String(native);screen.dataset.scrub='false';
     $('playerTitle').textContent=movie.name;$('playerFolder').textContent=folder;
     for(const id of ['playerHint','restartMovie','jumpNote','buffering','seekPreview'])$(id).hidden=true;
-    expand.hidden=!(screen.requestFullscreen && document.fullscreenEnabled!==false) && !video.webkitEnterFullscreen;
+    expand.hidden=!!movie.demo || !(screen.requestFullscreen && document.fullscreenEnabled!==false) && !video.webkitEnterFullscreen;
     video.controls=native;
-    if('autoPictureInPicture' in video)video.autoPictureInPicture=true;
-    bindPip(true);updatePip();
+    if('autoPictureInPicture' in video)video.autoPictureInPicture=!movie.demo;
+    bindPip(!movie.demo);updatePip();
     video.muted=false;video.defaultPlaybackRate=1;
     if(movie.poster && movie.verified)video.poster=movie.poster;else video.removeAttribute('poster');
     movie.url=URL.createObjectURL(movie.file);
@@ -509,7 +512,7 @@ export function createReelPlayer({$,icon,tr,store,formatTime,showDialog,closeDia
     session++;centerPress=null;skipClick=false;buttonPress=false;systemPress=null;resetBackground();bindPip(false);
     try{exitPip()?.catch(()=>{});}catch{}
     clearTimeout(pipWatch);floating=false;pendingPip=false;suspend();
-    const movie=item;item=null;ready=false;screen.dataset.pip='false';
+    const movie=item;native=savedMode;item=null;ready=false;screen.dataset.pip='false';
     for(const timer of [hideTimer,jumpTimer,hintTimer,restartTimer,waitTimer])clearTimeout(timer);
     if(document.fullscreenElement===screen)document.exitFullscreen()?.catch(()=>{});
     if(video.webkitDisplayingFullscreen)try{video.webkitExitFullscreen();}catch{}

@@ -82,6 +82,7 @@
       <p data-i="intro">Wähle einen Ordner aus der Dateien-App.</p>
       <button class="primary-button" id="emptyAdd" data-i="addFolder">Ordner hinzufügen</button>
       <p class="empty-note" data-i="originalsKept">Deine Videos bleiben an ihrem Speicherort.</p>
+      <button id="demoStart" class="text-button" data-i="demoStart">Demo starten</button>
       <p id="storageWarning" class="storage-warning" hidden data-i="storageFail">Dieser lokale Browser kann den Katalog möglicherweise nicht dauerhaft speichern.</p>
     </div>
   </section>
@@ -94,6 +95,22 @@
     <div class="no-results" id="noResults" hidden><div class="small-empty-icon"><svg><use href="#search"/></svg></div><h2 data-i="noVideos">Keine Videos gefunden</h2><p data-i="tryAgain">Versuche einen anderen Suchbegriff oder wähle einen anderen Ordner.</p></div>
   </section>
 </main>
+<div id="demoDock">
+  <aside id="coach" hidden aria-labelledby="coachTitle">
+    <div class="coach-copy" aria-live="polite" aria-atomic="true">
+      <div id="coachStep"></div>
+      <h2 id="coachTitle" tabindex="-1"></h2>
+      <p id="coachText"></p>
+      <p id="coachTip"></p>
+    </div>
+    <div class="coach-actions">
+      <button id="leaveDemo" data-i="demoExit" class="text-button">Demo beenden</button>
+      <button id="demoPrev" data-i-aria-label="back" class="icon-button"><svg aria-hidden="true"><use href="#chevronLeft"/></svg></button>
+      <button id="demoNext" class="primary-button"></button>
+    </div>
+  </aside>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <input id="filesInput" type="file" accept="video/*,.mp4,.mov,.m4v,.mkv,.avi,.webm" multiple hidden>
 <input id="refreshInput" type="file" webkitdirectory multiple hidden>
@@ -149,7 +166,8 @@
     </button>
     <p class="muted" id="deviceHint"></p>
   </div>
-  <div class="settings-block" id="offlinePanel"><h3>WebApp · <span id="appVersion">1.9.3</span></h3><p class="muted" id="updateStatus" role="status"></p><button id="updateCheck" class="text-button" data-i="checkUpdate">Auf Updates prüfen</button><button id="updateApply" class="primary-button" data-i="applyUpdate" hidden>Jetzt aktualisieren</button><p class="muted" id="offlineStatus" data-i="checking">Offline-Start wird geprüft …</p></div>
+  <div class="settings-block" id="demoHelp"><h3 data-i="demoHelp">Hilfe</h3><button class="text-button" id="demoSettings" data-i="demoStart">Demo starten</button></div>
+  <div class="settings-block" id="offlinePanel"><h3>WebApp · <span id="appVersion">1.10.0</span></h3><p class="muted" id="updateStatus" role="status"></p><button id="updateCheck" class="text-button" data-i="checkUpdate">Auf Updates prüfen</button><button id="updateApply" class="primary-button" data-i="applyUpdate" hidden>Jetzt aktualisieren</button><p class="muted" id="offlineStatus" data-i="checking">Offline-Start wird geprüft …</p></div>
   </div>
 </dialog>
 <dialog id="movieActions" class="movie-actions" aria-label="Video">
