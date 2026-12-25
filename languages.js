@@ -1399,12 +1399,12 @@ Object.assign(strings,{
     "Picture in Picture",
     "Imagen dentro de imagen"
   ],
-  "pipFail": [
-    "Bild in Bild konnte nicht gestartet werden. Prüfe die Geräteeinstellungen.",
-    "Picture in Picture could not start. Check your device settings.",
-    "Impossible d’activer l’image dans l’image. Vérifiez les réglages.",
-    "Impossibile avviare Picture in Picture. Controlla le impostazioni.",
-    "No se pudo iniciar Imagen dentro de imagen. Revisa los ajustes."
+  "pipExit": [
+    "Schließe das kleine Fenster über seine Systemsteuerung.",
+    "Close the floating window with its system controls.",
+    "Utilisez les commandes de la fenêtre flottante pour la fermer.",
+    "Chiudi la finestra mobile con i suoi comandi.",
+    "Cierra la ventana flotante con sus controles."
   ],
   "faceUnavailable": [
     "Das Gerät hat den Passkey nicht zugelassen. Prüfe deine Passkey-Einstellungen und öffne ReelAttic direkt in Safari.",
@@ -1412,6 +1412,92 @@ Object.assign(strings,{
     "Clé d’accès indisponible. Vérifiez les réglages et ouvrez ReelAttic dans Safari.",
     "Passkey non disponibile. Controlla le impostazioni e apri ReelAttic in Safari.",
     "Llave de acceso no disponible. Revisa los ajustes y abre ReelAttic en Safari."
+  ]
+});
+Object.assign(strings,{
+  "autoConnectLabel": [
+    "Mediatheken automatisch erneut verbinden",
+    "Automatically reconnect libraries",
+    "Reconnecter automatiquement les bibliothèques",
+    "Riconnetti automaticamente le librerie",
+    "Volver a conectar bibliotecas automáticamente"
+  ],
+  "autoGranted": [
+    "Beim Start werden freigegebene Ordner nach dem Entsperren geöffnet. Dafür speichert ReelAttic lokale Ordnerverweise, keine Videokopien.",
+    "On startup, authorized folders reopen after unlocking. Only folder references are saved locally, never video copies.",
+    "Les dossiers autorisés se rouvrent après déverrouillage. Seules les références aux dossiers sont conservées, sans copie des vidéos.",
+    "Le cartelle autorizzate si riaprono dopo lo sblocco. Si salvano solo riferimenti locali, senza copiare i video.",
+    "Las carpetas autorizadas se abren al desbloquear. Solo se guardan referencias locales, sin copiar vídeos."
+  ],
+  "autoManual": [
+    "Dieser Browser erlaubt keinen dauerhaften Ordnerzugriff. Wähle nach einem Neustart jeden Hauptordner einmal aus. Die Unterordner werden mitverbunden.",
+    "This browser cannot retain folder access. Select each main folder once after restarting to reconnect its subfolders too.",
+    "Ce navigateur ne conserve pas l’accès. Après chaque redémarrage, sélectionnez chaque dossier principal une fois, sous-dossiers inclus.",
+    "Il browser non conserva l’accesso. Dopo il riavvio seleziona ogni cartella principale una volta per includere le sottocartelle.",
+    "Este navegador no conserva el acceso. Al reiniciar, selecciona cada carpeta principal una vez para incluir sus subcarpetas."
+  ],
+  "relinkFolder": [
+    "Wähle den ursprünglichen Hauptordner, um die Videos abzuspielen.",
+    "Select the original parent folder to play your videos.",
+    "Choisissez le dossier principal d’origine pour lire les vidéos.",
+    "Seleziona la cartella principale originale per riprodurre i video.",
+    "Selecciona la carpeta principal original para reproducir los vídeos."
+  ],
+  "linkLibrary": [
+    "Mediathek verbinden",
+    "Connect library",
+    "Reconnecter la bibliothèque",
+    "Connetti libreria",
+    "Conectar biblioteca"
+  ],
+  "relinkFiles": [
+    "Wähle die Originaldateien aus, um die Videos abzuspielen.",
+    "Select the original files to play your videos.",
+    "Sélectionnez les fichiers d’origine pour lire les vidéos.",
+    "Seleziona i file originali per riprodurre i video.",
+    "Selecciona los archivos originales para reproducir los vídeos."
+  ],
+  "linkFiles": [
+    "Videos verbinden",
+    "Reconnect videos",
+    "Reconnecter les vidéos",
+    "Riconnetti video",
+    "Reconectar vídeos"
+  ],
+  "autoBusy": [
+    "Mediatheken werden verbunden …",
+    "Connecting libraries…",
+    "Connexion des bibliothèques…",
+    "Connessione delle librerie…",
+    "Conectando bibliotecas…"
+  ],
+  "pipFull": [
+    "Beende zuerst das Vollbild und tippe dann auf „Bild in Bild“.",
+    "Leave full screen first, then tap Picture in Picture.",
+    "Quittez le plein écran avant de toucher Image dans l’image.",
+    "Esci da schermo intero prima di toccare Picture in Picture.",
+    "Sal de pantalla completa antes de activar Imagen dentro de imagen."
+  ],
+  "pipWait": [
+    "Starte den Film und tippe nach dem ersten Bild erneut auf „Bild in Bild“.",
+    "Play the video and tap Picture in Picture after the first frame.",
+    "Lancez la vidéo et réessayez après la première image.",
+    "Avvia il video e riprova dopo il primo fotogramma.",
+    "Reproduce el vídeo y vuelve a intentar después del primer fotograma."
+  ],
+  "pipUnsupported": [
+    "Bild in Bild ist hier gesperrt oder für dieses Video nicht verfügbar.",
+    "Picture in Picture is blocked or unavailable for this video.",
+    "L’image dans l’image est bloquée ou indisponible pour cette vidéo.",
+    "Picture in Picture è bloccato o non disponibile per questo video.",
+    "Imagen dentro de imagen está bloqueada o no disponible para este vídeo."
+  ],
+  "pipRetry": [
+    "Tippe während der Wiedergabe erneut auf „Bild in Bild“. Alternativ nutze die Taste im Systemplayer.",
+    "Tap Picture in Picture again during playback or try the system player control.",
+    "Réessayez pendant la lecture ou utilisez la commande du lecteur système.",
+    "Riprova durante la riproduzione o usa il comando del lettore di sistema.",
+    "Inténtalo durante la reproducción o usa el control del reproductor del sistema."
   ]
 });
 const supported=['de','en','fr','it','es'];

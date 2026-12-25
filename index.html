@@ -63,7 +63,7 @@
       <button class="icon-button" id="refreshButton" data-i-aria-label="refresh" aria-label="Aktualisieren" data-i-title="scan" title="Originalordner erneut einlesen"><svg><use href="#clockwise"/></svg></button>
       <button class="icon-button" id="addButton" data-i-aria-label="addItems" aria-label="Videos oder Ordner hinzufügen" data-i-title="add" title="Hinzufügen"><svg><use href="#folder"/></svg><span class="plus-mark">+</span></button>
       <button class="icon-button" id="settingsButton" data-i-aria-label="settings" aria-label="Einstellungen" data-i-title="settings" title="Einstellungen"><svg><use href="#settings"/></svg></button>
-      <div class="popover sort-menu" role="menu" id="sortMenu" aria-labelledby="sortTitle" hidden>
+      <div class="popover sort-menu" role="menu" id="sortMenu" tabindex="-1" aria-labelledby="sortTitle" hidden>
         <div class="sort-heading" id="sortTitle" data-i="sortBy">Sortieren nach</div>
         <button id="sortName" role="menuitemradio" aria-checked="true" tabindex="-1"><svg aria-hidden="true"><use href="#tickGlyph"/></svg><span data-i="sortAZ">Alphabetisch (A–Z)</span></button>
         <button id="sortReverse" role="menuitemradio" aria-checked="false" tabindex="-1"><svg aria-hidden="true"><use href="#tickGlyph"/></svg><span data-i="sortZA">Alphabetisch (Z–A)</span></button>
@@ -87,7 +87,7 @@
   </section>
   <section class="content-shell" id="libraryContent" hidden>
     <div class="section-top"><div id="chips" class="chips" role="group" data-i-aria-label="folder" aria-label="Ordner auswählen"></div></div>
-    <div id="reconnectBar" hidden><span data-i="reselectRoot">Zum erneuten Einlesen bitte den Originalordner auswählen.</span><button class="text-button" id="reconnectFolder" data-i="folder">Ordner auswählen</button></div>
+    <div id="reconnectBar" hidden><span id="reconnectMessage" role="status"></span><button class="text-button" id="reconnectFolder">Mediathek verbinden</button></div>
     <p class="selection-hint" id="selectionHint" hidden></p>
     <p class="usage-hint" data-i="gesture">Tippen zum Abspielen · Gedrückt halten für eine Vorschau</p>
     <div id="catalog" class="catalog"></div>
@@ -131,14 +131,20 @@
     <div class="segmented" id="playerChoice"><button id="useReel">ReelAttic</button><button id="useNative" data-i="systemPlayer">Systemplayer</button></div>
     <p class="muted" data-i="playerHelp"></p>
   </div>
+  <div class="settings-block">
+    <button id="autoReconnect" class="device-toggle" type="button" role="switch" aria-checked="true" aria-describedby="autoHint">
+      <svg aria-hidden="true"><use href="#folder"/></svg><span data-i="autoConnectLabel">Mediatheken automatisch erneut verbinden</span><span class="switch-track" aria-hidden="true"></span>
+    </button>
+    <p class="muted" id="autoHint"></p>
+  </div>
   <div class="settings-block pin-settings"><h3 data-i="lock">App-Sperre</h3><p class="muted" data-i="pinNote">Eine optionale PIN sperrt diese Ansicht auf diesem Gerät. Die Originaldateien bleiben in der Dateien-App zugänglich.</p><div id="pinState"></div>
     <button id="deviceToggle" class="device-toggle" type="button" role="switch" aria-checked="false" aria-describedby="deviceHint" disabled>
       <svg aria-hidden="true"><use href="#faceGlyph"/></svg><span data-i="faceEnable">Face ID aktivieren</span><span class="switch-track" aria-hidden="true"></span>
     </button>
     <p class="muted" id="deviceHint"></p>
   </div>
-  <div class="settings-block" id="offlinePanel"><h3>WebApp · <span id="appVersion">1.9.0</span></h3><p class="muted" id="updateStatus" role="status"></p><button id="updateCheck" class="text-button" data-i="checkUpdate">Auf Updates prüfen</button><button id="updateApply" class="primary-button" data-i="applyUpdate" hidden>Jetzt aktualisieren</button><p class="muted" id="offlineStatus" data-i="checking">Offline-Start wird geprüft …</p></div>
-  <div class="settings-block"><h3>ReelAttic · 1.9.0</h3><p class="muted" data-i="about">Mit dem Kreispfeil kannst du jeweils einen Originalordner erneut auswählen und aktualisieren. Der Katalog und Vorschaubilder werden, sofern möglich, lokal gespeichert. Nach einem Neustart kann es nötig sein, die Originalordner erneut auszuwählen. Es werden keine Videos in den Browser-Speicher kopiert. Umbenennen, Verschieben und Löschen erledigst du in der Dateien-App.</p><button id="clearLibrary" class="text-button" data-i="clear">Alle Mediatheken entfernen</button></div>
+  <div class="settings-block" id="offlinePanel"><h3>WebApp · <span id="appVersion">1.9.1</span></h3><p class="muted" id="updateStatus" role="status"></p><button id="updateCheck" class="text-button" data-i="checkUpdate">Auf Updates prüfen</button><button id="updateApply" class="primary-button" data-i="applyUpdate" hidden>Jetzt aktualisieren</button><p class="muted" id="offlineStatus" data-i="checking">Offline-Start wird geprüft …</p></div>
+  <div class="settings-block"><h3>ReelAttic · 1.9.1</h3><p class="muted" data-i="about">Mit dem Kreispfeil kannst du jeweils einen Originalordner erneut auswählen und aktualisieren. Der Katalog und Vorschaubilder werden, sofern möglich, lokal gespeichert. Nach einem Neustart kann es nötig sein, die Originalordner erneut auszuwählen. Es werden keine Videos in den Browser-Speicher kopiert. Umbenennen, Verschieben und Löschen erledigst du in der Dateien-App.</p><button id="clearLibrary" class="text-button" data-i="clear">Alle Mediatheken entfernen</button></div>
 </dialog>
 <dialog id="movieActions" class="movie-actions" aria-label="Video">
   <div class="action-list" tabindex="-1" autofocus>
@@ -165,7 +171,7 @@
   <input id="manualCopy" readonly data-i-aria-label="fileName" aria-label="Dateiname">
 </dialog>
 <dialog id="playerDialog" class="player-dialog" aria-labelledby="playerTitle">
-  <div id="cinema" data-native="false" data-quiet="false">
+  <div id="cinema" tabindex="-1" autofocus data-native="false" data-quiet="false">
     <video id="player" playsinline autopictureinpicture preload="metadata"></video>
     <div id="gesturePad" aria-hidden="true"></div>
     <header class="movie-top movie-chrome">
@@ -206,7 +212,7 @@
   </div>
 </dialog>
 <dialog id="deviceDialog" class="panel-dialog" aria-labelledby="deviceTitle" aria-describedby="deviceExplain">
-  <div class="dialog-header"><h2 id="deviceTitle"></h2><button class="icon-button" type="button" id="deviceCancel" data-i-aria-label="close" aria-label="Schließen"><svg aria-hidden="true"><use href="#close"/></svg></button></div>
+  <div class="dialog-header"><h2 id="deviceTitle" tabindex="-1"></h2><button class="icon-button" type="button" id="deviceCancel" data-i-aria-label="close" aria-label="Schließen"><svg aria-hidden="true"><use href="#close"/></svg></button></div>
   <p class="dialog-intro" id="deviceExplain"></p>
   <form class="pin-form" id="deviceForm">
     <input id="devicePin" class="pin-input" type="password" inputmode="numeric" autocomplete="off" data-i-aria-label="currentPin" data-i-placeholder="currentPin" pattern="[0-9]{4,8}" minlength="4" maxlength="8" required autofocus>

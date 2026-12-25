@@ -42,7 +42,7 @@ main{min-height:calc(100dvh - 74px - env(safe-area-inset-top))}.empty-state{min-
 .pin-note{margin-top:10px}
 /* An inline preview replaces only the artwork during a long press. */
 .inline-preview { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; background:#111; z-index:2; pointer-events:none; }
-.inline-preview-badge,.access-badge { position:absolute; left:8px; bottom:8px; z-index:3; padding:4px 8px; border-radius:7px; color:#fff; background:rgba(0,0,0,.7); font-size:12px; font-weight:650; }
+.inline-preview-badge { position:absolute; left:8px; bottom:8px; z-index:3; padding:4px 8px; border-radius:7px; color:#fff; background:rgba(0,0,0,.7); font-size:12px; font-weight:650; }
 .thumbnail-probe { position:fixed; left:-10000px; top:0; width:2px; height:2px; opacity:.01; pointer-events:none; }
 .more-videos,.secondary-list-button { min-height:44px; border:1px solid var(--line); border-radius:12px; background:var(--raised); color:var(--text); padding:0 16px; font-weight:600; }
 .carousel .more-videos { align-self:center; min-width:155px; }
@@ -101,7 +101,6 @@ body:has(.movie-actions[open]){overflow:hidden}
  .action-list button{min-height:50px}
 }
 .artwork .duration{position:absolute;bottom:7px;right:7px;z-index:3;pointer-events:none;background:rgba(0,0,0,.76);color:white;border-radius:6px;padding:2px 6px;font-size:12px;font-weight:600;line-height:1.4}
-.artwork .access-badge{top:7px;bottom:auto;max-width:calc(100% - 14px);padding:3px 6px;line-height:1.25}
 .artwork:has(.inline-preview) .duration{display:none}
 .video-meta{align-items:center;margin-top:5px}
 #infoDialog .icon-button,#copyDialog .icon-button{min-width:44px;min-height:44px}
@@ -301,3 +300,32 @@ body:has(.panel-dialog[open]){overflow:hidden}
 .pending-card:after{content:"";display:block;height:calc(44px + 1.45 * 13px)}
 .video-list .pending-card:before{width:calc(var(--tile) * .6);max-width:40%;flex:none}
 .video-list .pending-card:after{height:calc(39px + 1.45 * 13px)}
+
+#cinema:focus,#sortMenu:focus{outline:none}
+#autoReconnect{margin-top:0}
+#autoHint{margin:0}
+#reconnectMessage{text-align:center;color:var(--muted)}
+#lockDialog[open]{
+  inset:var(--pin-top,0px) auto auto var(--pin-left,0px);
+  width:var(--pin-width,100vw);height:var(--pin-height,100dvh);
+}
+:is(#deviceDialog,#settingsDialog)[open]{
+  position:fixed;inset:auto;margin:0;
+  top:calc(var(--pin-top,0px) + var(--pin-height,100dvh) / 2);
+  left:calc(var(--pin-left,0px) + var(--pin-width,100vw) / 2);
+  transform:translate(-50%,-50%);
+  max-width:calc(var(--pin-width,100vw) - 24px);
+  max-height:min(86dvh,850px,calc(var(--pin-height,100dvh) - 24px));
+  scroll-padding:16px;
+}
+#unlockError:empty{display:none}
+:root:not([data-pin-layout=full]) #lockDialog{padding-block:12px}
+:root:not([data-pin-layout=full]) :is(.lock-icon,#lockIntro){display:none}
+:root:not([data-pin-layout=full]) #deviceUnlock{margin:8px 0}
+:root:not([data-pin-layout=full]) #unlockForm{margin-top:8px;gap:8px}
+:root[data-pin-layout=small] #lockTitle{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+:root[data-pin-layout=small] #unlockForm{grid-template-columns:minmax(0,1fr) auto;align-items:center}
+:root[data-pin-layout=small] #unlockForm button{padding:8px 12px;font-size:16px;min-height:46px}
+:root[data-pin-layout=small] #deviceUnlock{margin:0;min-height:44px;padding:8px}
+:root[data-pin-layout=small] #deviceDialog{padding:12px}
+:root[data-pin-layout=small] #deviceDialog:has(#devicePin:not([hidden])) #deviceExplain{display:none}

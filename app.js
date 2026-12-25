@@ -8,7 +8,7 @@ const store = {
   set(key,value) { try { localStorage.setItem('mediathek.'+key,value);return true; } catch { return false; } },
   del(key) { try { localStorage.removeItem('mediathek.'+key); } catch {} }
 };
-// Only catalogue metadata, playback positions and small preview images are stored. Never store File or video bytes.
+// Catalogue data, thumbnails and optional directory references only. Never store File or video bytes.
 const persistence = (() => {
   let opening;
   let writes = Promise.resolve();
@@ -64,13 +64,44 @@ const persistence = (() => {
     });
     return writes;
   }
-  return {load,save,saveMany,clear};
+  // Some engines cannot clone directory handles. Keep them out of catalogue transactions.
+  function directory(id,handle){
+    writes=writes.then(async()=>{
+      const db=await open();if(!db)return false;
+      return new Promise(resolve=>{
+        try{
+          const tx=db.transaction('videos','readwrite');
+          tx.objectStore('videos').put({key:'directory:'+id,sourceId:id,handle});
+          tx.oncomplete=()=>resolve(true);tx.onerror=tx.onabort=()=>resolve(false);
+        }catch{resolve(false);}
+      });
+    });
+    return writes;
+  }
+  return {load,save,saveMany,clear,directory};
 })();
 const el = (tag,className,text) => {const e=document.createElement(tag);if(className)e.className=className;if(text!==undefined)e.textContent=text;return e;};
 const icon = (id,cls='') => {const e=document.createElementNS('http://www.w3.org/2000/svg','svg');if(cls)e.setAttribute('class',cls);e.setAttribute('aria-hidden','true');const use=document.createElementNS('http://www.w3.org/2000/svg','use');use.setAttribute('href','#'+id);e.append(use);return e;};
 const toast = msg => {const t=$('toast');t.textContent=msg;t.hidden=false;clearTimeout(state.toastTimer);state.toastTimer=setTimeout(()=>t.hidden=true,4500);};
-const showDialog = d => {if (!d.open) d.showModal();};
-const closeDialog = d => {if (d.open) d.close();};
+let keyboardNavigation=false;
+document.addEventListener('keydown',e=>{
+  if(['Tab','ArrowDown','ArrowUp','ArrowLeft','ArrowRight','Escape','Enter',' '].includes(e.key))keyboardNavigation=true;
+},true);
+function blurTap(){
+  const active=document.activeElement;
+  if(!keyboardNavigation && active?.tagName==='BUTTON')active.blur();
+}
+const showDialog = d => {
+  if(d.open)return;
+  blurTap();
+  d.showModal();
+  // Avoid the browser's default first-button focus, including on repeated opens.
+  const neutral=d.querySelector('[autofocus]');
+  if(neutral && !neutral.disabled && !neutral.hidden && document.activeElement!==neutral)
+    neutral.focus({preventScroll:true});
+  if(d.id==='lockDialog' || d.id==='deviceDialog' || d.id==='settingsDialog')schedulePinViewport();
+};
+const closeDialog = d => {if (d.open){d.close();blurTap();}};
 function installSettings() {
   const value=store.get('sort');state.sort=Object.hasOwn(sortModes,value)?value:'name';
   closeSort();syncSort();
@@ -306,11 +337,20 @@ function addFiles(entries,fallbackRoot='',fromDirectory=false,refreshName=null,h
   continueImport(planImport(entries,fallbackRoot,fromDirectory,refreshName,handle,knownId));
 }
 function commitImport({changes,removed,refreshRoot,batches,noPaths,selected,handle}){
-  if(handle && changes[0]?.source)sessionFolders.set(changes[0].source.sourceId,handle);
+  const sourceId=changes[0]?.source?.sourceId;
+  if(handle && sourceId)sessionFolders.set(sourceId,handle);
+  // A manual folder selection without a handle supersedes any previous reference.
+  const unlinked=new Set();
+  if(!handle)for(const {source,fromFolder} of changes){
+    if(fromFolder && source && (storedFolders.has(source.sourceId) || sessionFolders.has(source.sourceId) || refreshRoot)){
+      storedFolders.delete(source.sourceId);sessionFolders.delete(source.sourceId);
+      unlinked.add(directoryKey(source.sourceId));
+    }
+  }
   if(!changes.length && !removed.length){toast(tr(selected?'alreadyAdded':'none'));return;}
   stopInlinePreview();
   state.batches=batches;
-  const writes=[],deletedKeys=removed.map(i=>i.key);
+  const writes=[],deletedKeys=removed.map(i=>i.key).concat([...unlinked]);
   const promoted=[];
   if(removed.length){
     const remove=new Set(removed);
@@ -349,11 +389,18 @@ function commitImport({changes,removed,refreshRoot,batches,noPaths,selected,hand
       lastModified:file.lastModified,duration:NaN,poster:'',position:0,key,previewRequested:false};
     state.items.push(item);writes.push(item);added++;
   }
+  if(removed.length && !changes.length){
+    const id=removed[0].sourceId;
+    if(!state.items.some(i=>i.sourceId===id)){
+      sessionFolders.delete(id);storedFolders.delete(id);deletedKeys.push(directoryKey(id));
+    }
+  }
   catalogIndex=null;
   if(writes.length || deletedKeys.length){
     // Delete old keys and put the new folder records in one transaction.
     persistence.saveMany(writes,deletedKeys).then(ok=>{if(!ok)toast(tr('saveFail'));});
   }
+  if(handle && sourceId)rememberDirectory(sourceId,handle);
   if(refreshRoot || promoted.length){
     const {roots,paths}=libraryIndex();
     const valid=snap=>(!snap.root || roots.includes(snap.root)) && (!snap.folder || paths.has(snap.folder));
@@ -426,10 +473,10 @@ function openSort(){
   syncSort();
   $('sortMenu').hidden=false;
   $('sortButton').setAttribute('aria-expanded','true');
-  $(sortModes[state.sort]).focus({preventScroll:true});
+  $('sortMenu').focus({preventScroll:true});
 }
 function setSort(order){
-  closeSort(true);
+  closeSort(keyboardNavigation);
   if(order===state.sort)return;
   state.sort=order;
   if(!store.set('sort',order))toast(tr('sortTemporary'));
@@ -438,7 +485,7 @@ function setSort(order){
   if(catalogIndex)catalogIndex.order=null;
   render();
 }
-$('sortButton').onclick=()=>$('sortMenu').hidden?openSort():closeSort(true);
+$('sortButton').onclick=()=>$('sortMenu').hidden?openSort():closeSort(keyboardNavigation);
 for(const [key,id] of Object.entries(sortModes))$(id).onclick=()=>setSort(key);
 $('sortButton').addEventListener('keydown',e=>{
   if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();openSort();}
@@ -449,14 +496,47 @@ $('sortMenu').addEventListener('keydown',e=>{
   if(!['ArrowDown','ArrowUp','Home','End'].includes(e.key))return;
   e.preventDefault();
   const rows=Object.values(sortModes).map($),n=rows.length;
-  const next=(rows.indexOf(e.target)+(e.key==='ArrowDown'?1:-1)+n)%n;
+  const index=rows.indexOf(e.target);
+  const next=index<0?(e.key==='ArrowDown'?0:n-1):(index+(e.key==='ArrowDown'?1:-1)+n)%n;
   rows[e.key==='Home'?0:e.key==='End'?n-1:next].focus();
 });
 function outsideSort(e){
   if(!$('sortMenu').hidden && !e.target.closest?.('#sortButton,#sortMenu'))closeSort();
 }
-document.addEventListener('pointerdown',outsideSort);
-document.addEventListener('focusin',outsideSort);
+document.addEventListener('pointerdown',e=>{keyboardNavigation=false;outsideSort(e);},true);
+// Follow the visible portion of the page, including iPadOS keyboard panning.
+function fitPinViewport(){
+  const vp=window.visualViewport;
+  const height=Math.round(vp?.height || window.innerHeight);
+  const width=Math.round(vp?.width || window.innerWidth);
+  const top=Math.round(vp?.offsetTop || 0),left=Math.round(vp?.offsetLeft || 0);
+  const root=document.documentElement;
+  for(const [key,value] of Object.entries({height,width,top,left})){
+    root.style?.setProperty?.('--pin-'+key,value+'px');
+  }
+  root.dataset.pinLayout=height<310?'small':height<515?'compact':'full';
+  const field=document.activeElement;
+  if(!field?.matches?.('.pin-input'))return;
+  const panel=field.closest('dialog[open]');
+  if(!panel)return;
+  const box=panel.getBoundingClientRect();
+  const bounds=field.getBoundingClientRect();
+  const low=Math.max(top,box.top)+12,high=Math.min(top+height,box.bottom)-12;
+  if(bounds.bottom>high)panel.scrollTop+=bounds.bottom-high;
+  else if(bounds.top<low)panel.scrollTop-=low-bounds.top;
+}
+function schedulePinViewport(){
+  if(window.requestAnimationFrame)window.requestAnimationFrame(fitPinViewport);
+  else fitPinViewport();
+}
+for(const type of ['resize','scroll'])window.visualViewport?.addEventListener(type,schedulePinViewport);
+window.addEventListener?.('resize',schedulePinViewport);
+document.addEventListener('focusin',event=>{
+  outsideSort(event);
+  if(event.target.matches?.('.pin-input'))schedulePinViewport();
+});
+fitPinViewport();
+
 
 function orderIndex(data){
   if(data.order!==state.sort){
@@ -491,19 +571,116 @@ function refreshFolder(entries,handleName='',handle=null,knownId=null){
   if(!root || paths.some(p=>!p.startsWith(root+'/'))){
     toast(tr('badPath'));return;
   }
-  $('reconnectBar').hidden=true;
+  showConnection();
   addFiles(entries,'',true,root,handle,knownId);
 }
-$('reconnectFolder').onclick=()=>requestRefresh(true);
+const storedFolders=new Map();
+const directoryKey=id=>'directory:'+id;
+let autoReconnect=store.get('autoReconnect','on')!=='off',connecting=false;
+function syncReconnect(){
+  $('autoReconnect').setAttribute('aria-checked',String(autoReconnect));
+  $('autoHint').textContent=tr(typeof window.showDirectoryPicker==='function'?'autoGranted':'autoManual');
+}
+function rememberDirectory(id,handle){
+  storedFolders.delete(id);
+  if(!autoReconnect || handle?.kind!=='directory' || typeof handle.queryPermission!=='function')return;
+  persistence.directory(id,handle).then(ok=>{if(!ok)toast(tr('saveFail'));});
+}
+$('autoReconnect').onclick=()=>{
+  if(state.locked)return;
+  if(!store.set('autoReconnect',autoReconnect?'off':'on')){toast(tr('saveFail'));return;}
+  autoReconnect=!autoReconnect;
+  syncReconnect();
+  if(!autoReconnect){
+    storedFolders.clear();
+    const keys=[...new Set(state.items.map(i=>directoryKey(i.sourceId)))];
+    persistence.saveMany([],keys).then(ok=>{if(!ok)toast(tr('saveFail'));});
+  }else{
+    for(const [id,handle] of sessionFolders)rememberDirectory(id,handle);
+  }
+};
+syncReconnect();
+function showConnection(force=false){
+  const root=state.folder?.split('/')[0] || state.root;
+  const missing=state.items.filter(i=>!i.file && (!root || root===i.root));
+  const folder=force || missing.some(hasFolder);
+  $('reconnectBar').hidden=state.locked || (!force && !missing.length);
+  $('reconnectMessage').textContent=tr(connecting?'autoBusy':folder?'relinkFolder':'relinkFiles');
+  $('reconnectFolder').hidden=connecting;
+  $('reconnectFolder').textContent=tr(folder?'linkLibrary':'linkFiles');
+  $('reconnectFolder').onclick=()=>{
+    if(state.locked || connecting || state.currentVideo || pendingImport)return;
+    if(folder)return requestRefresh(true);
+    $('filesInput').value='';$('filesInput').click();
+  };
+}
+// Reopen only known catalogue paths. No permissions prompt, source guessing or deletion.
+async function autoConnect(){
+  if(connecting || !autoReconnect || !storedFolders.size || state.locked || document.visibilityState==='hidden')return;
+  const visit=lockVisit;
+  const valid=()=>autoReconnect && visit===lockVisit && !state.locked && !pendingImport && !state.currentVideo && !state.scanning;
+  if(!valid())return;
+  connecting=true;showConnection();
+  let changed=false;
+  try{
+    const groups=new Map();
+    for(const item of state.items){
+      if(item.file || !hasFolder(item) || !storedFolders.has(item.sourceId))continue;
+      if(!groups.has(item.sourceId))groups.set(item.sourceId,[]);
+      groups.get(item.sourceId).push(item);
+    }
+    for(const [id,items] of groups){
+      const handle=storedFolders.get(id);
+      const current=()=>valid() && !!handle && storedFolders.get(id)===handle;
+      if(!current())break;
+      try{
+        const permission=await handle.queryPermission({mode:'read'});
+        if(!current())break;
+        if(permission!=='granted'){storedFolders.delete(id);continue;}
+        const cache=new Map();
+        let cursor=0;
+        async function worker(){
+          while(current() && cursor<items.length){
+            const item=items[cursor++];
+            if(item.file || item.detached)continue;
+            try{
+              const parts=pathInSource(item).split('/'),name=parts.pop();
+              let dir=handle,path='';
+              for(const part of parts){
+                path+='/'+part;
+                if(!cache.has(path))cache.set(path,dir.getDirectoryHandle(part));
+                dir=await cache.get(path);
+                if(!current())return;
+              }
+              const file=await (await dir.getFileHandle(name)).getFile();
+              if(!current() || item.file || item.detached || stamp(file)!==stamp(item))continue;
+              item.file=file;item.failures=0;changed=true;catalogIndex=null;
+            }catch{/* Leave absent or unreadable originals disconnected. */}
+          }
+        }
+        await Promise.all(Array.from({length:Math.min(4,items.length)},worker));
+        if(!current())break;
+        sessionFolders.set(id,handle);
+      }catch{/* Revoked or unsupported handle. Keep the catalogue. */}
+      if(current())storedFolders.delete(id);
+    }
+  }finally{
+    connecting=false;
+    if(changed && !state.currentVideo)render();
+    else showConnection();
+    if(visit!==lockVisit && !state.locked)void autoConnect();
+  }
+}
+
 async function requestRefresh(pickOnly=false){
   if(state.restoring || state.scanning || state.locked || pendingImport)return;
+  if(connecting){toast(tr('autoBusy'));return;}
   if(!state.items.length || state.items.every(i=>!hasFolder(i))){presentAdd();return;}
   if(state.currentVideo || document.querySelector?.('dialog[open]'))return;
   const active=state.folder?.split('/')[0] || state.root;
   const sources=new Set(state.items.filter(i=>hasFolder(i) && (!active || active===i.root)).map(i=>i.sourceId));
   if(!sources.size){presentAdd();return;}
   const readable=[...sources].filter(id=>sessionFolders.has(id));
-  $('reconnectBar').hidden=true;
   if(pickOnly!==true && readable.length){
     const visit=lockVisit;
     state.scanning=true;$('refreshButton').disabled=true;
@@ -519,7 +696,7 @@ async function requestRefresh(pickOnly=false){
         refreshFolder(entries,folder.name,folder,id);
       }
       if(!state.locked && [...sources].some(id=>!sessionFolders.has(id))){
-        $('reconnectBar').hidden=false;toast(tr('reselectRoot'));
+        showConnection(true);
       }
     }catch{toast(tr('readFail'));}
     finally{state.scanning=false;$('refreshButton').disabled=false;$('pullHint').hidden=true;}
@@ -527,7 +704,7 @@ async function requestRefresh(pickOnly=false){
   }
   // A swipe may not provide transient activation for the system picker.
   // Leave a real tap target available if the browser blocks it silently.
-  $('reconnectBar').hidden=false;
+  showConnection(true);
   if(typeof window.showDirectoryPicker==='function'){
     try{
       const handle=await window.showDirectoryPicker({mode:'read'});
@@ -635,7 +812,7 @@ function removeAssignment({root,path}){
     paths.push(relative);excluded.set(sourceId,paths);
     markers.push({key:exclusionKey(sourceId),sourceId,excludedPaths:paths});
   }else{
-    sessionFolders.delete(sourceId);excluded.delete(sourceId);keys.push(exclusionKey(sourceId));
+    sessionFolders.delete(sourceId);storedFolders.delete(sourceId);excluded.delete(sourceId);keys.push(exclusionKey(sourceId),directoryKey(sourceId));
   }
   persistence.saveMany([],keys,markers).then(ok=>{if(!ok)toast(tr('saveFail'));});
   catalogIndex=null;
@@ -696,9 +873,10 @@ function render(targetItem=null){
     : state.folder ? (data.grouped.get(state.folder)||[]) : state.items;
   const catalog=$('catalog');catalog.replaceChildren();state.cards.clear();
   $('noResults').hidden=matching.length>0 || (!state.query && !state.folder);
-  const {offline,lacksPaths}=data;
-  $('selectionHint').hidden=!(offline || lacksPaths || state.storageAvailable===false);
-  $('selectionHint').textContent=state.storageAvailable===false?tr('storageFail'):offline?tr('reconnect'):lacksPaths?tr('noPaths'):'';
+  if(data.offline)showConnection();else $('reconnectBar').hidden=true;
+  const lacksPaths=!data.offline && data.lacksPaths;
+  $('selectionHint').hidden=!(lacksPaths || state.storageAvailable===false);
+  $('selectionHint').textContent=state.storageAvailable===false?tr('storageFail'):lacksPaths?tr('noPaths'):'';
   if(state.folder || state.query){
     if(state.query){const h=el('h2','results-title',tr('results'));catalog.append(h);}
     const container=el('div',state.view==='list'?'video-list':'video-grid');
@@ -976,7 +1154,6 @@ function makeCard(item,card=el('article','video-card')){
   const image=el('button','artwork');image.type='button';image.setAttribute('aria-label',tr('art',item.name));
   image.append(icon('film','placeholder'));
   const playOverlay=el('span','play-overlay');playOverlay.append(icon('play'));image.append(playOverlay);
-  if(!item.file){const badge=el('span','access-badge',tr('selectAgain'));image.append(badge);}
   let timer=null,held=false,startX=0,startY=0;
   image.addEventListener('pointerdown',e=>{if(e.button!==0)return;held=false;startX=e.clientX;startY=e.clientY;timer=setTimeout(()=>{held=true;startInlinePreview(item,image);},550);});
   image.addEventListener('pointermove',e=>{if(Math.hypot(e.clientX-startX,e.clientY-startY)>12){clearTimeout(timer);timer=null;}});
@@ -1089,7 +1266,7 @@ function dismissActions(){
   actionItem=null;actionAnchor=null;
   anchor?.setAttribute('aria-expanded','false');
   closeDialog(actions);
-  if(anchor?.isConnected)anchor.focus({preventScroll:true});
+  if(keyboardNavigation && anchor?.isConnected)anchor.focus({preventScroll:true});
   if(pendingSearch)queueMicrotask(()=>{
     if(pendingSearch && !actions.open)render();
   });
@@ -1114,9 +1291,7 @@ function showActions(item,anchor){
   $('shareReason').textContent=problem?tr(problem):'';
   $('actionJump').hidden=!hasFolder(item);
   $('actionFiles').hidden=!appleMobile() || !hasFolder(item);
-  const keyboard=anchor?.matches?.(':focus-visible');
   showDialog(actions);positionActions();actions.scrollTop=0;
-  if(keyboard)actions.querySelector('button:enabled:not([hidden])')?.focus({preventScroll:true});
 }
 actions.addEventListener('cancel',e=>{e.preventDefault();dismissActions();});
 actions.addEventListener('click',e=>{if(e.target===actions)dismissActions();});
@@ -1144,7 +1319,7 @@ function jumpToVideoFolder(item){
   const image=state.cards.get(item.id)?.[0]?.image;
   if(!image)return;
   image.scrollIntoView?.({block:'center',inline:'nearest',behavior:'auto'});
-  image.focus?.({preventScroll:true});
+  if(keyboardNavigation)image.focus?.({preventScroll:true});
   image.classList.add('jump-target');
   setTimeout(()=>image.classList.remove('jump-target'),1800);
 }
@@ -1221,7 +1396,7 @@ const cinemaPlayer=createReelPlayer({$,icon,tr,store,formatTime,showDialog,close
   save:saveArtwork,close:closePlayer,onMetadata:updateCards});
 function openPlayer(item){
   if(state.locked || state.currentVideo)return;
-  if(!item.file){if(!hasFolder(item))presentAdd();else requestRefresh();return;}
+  if(!item.file){if(connecting){toast(tr('autoBusy'));return;}if(!hasFolder(item))presentAdd();else requestRefresh(true);return;}
   state.currentVideo=item;
   stopInlinePreview();pausePosters();
   cinemaPlayer.open(item,displayFolder(item.folderName));
@@ -1279,7 +1454,7 @@ $('clearLibrary').onclick=async()=>{
   if(!state.items.length){toast(tr('none'));return;}
   if(!confirm(tr('clearAsk')))return;
   stopInlinePreview();closePlayer();for(const item of state.items)if(item.url)URL.revokeObjectURL(item.url);
-  excluded.clear();sessionFolders.clear();
+  excluded.clear();sessionFolders.clear();storedFolders.clear();
   catalogIndex=null;state.items=[];state.posterQueue=[];state.root=null;state.folder=null;state.query='';state.history=[];$('searchInput').value='';
   closeDialog($('settingsDialog'));render();
   store.del('folderLinks');
@@ -1474,7 +1649,7 @@ function unlockApp(){
   state.locked=false;
   delete document.documentElement.dataset.locked;
   $('unlockPin').value='';$('unlockError').textContent='';
-  closeDialog($('lockDialog'));runPosterQueue();
+  closeDialog($('lockDialog'));showConnection();void autoConnect();runPosterQueue();
 }
 $('deviceToggle').onclick=()=>{
   if(state.locked || !$('settingsDialog').open || !loadPin() || $('deviceToggle').disabled)return;
@@ -1511,7 +1686,7 @@ $('deviceForm').addEventListener('submit',async e=>{
         // Keep the WebAuthn call directly on a fresh user gesture in Safari.
         input.hidden=true;input.disabled=true;
         $('deviceExplain').textContent=tr('faceReady');
-        button.textContent=tr('faceCreate');button.disabled=false;button.focus();return;
+        button.textContent=tr('faceCreate');button.disabled=false;$('deviceTitle').focus({preventScroll:true});return;
       }
     }
     const config=JSON.parse(session.config);config.digits=session.digits;
@@ -1522,7 +1697,7 @@ $('deviceForm').addEventListener('submit',async e=>{
     }
     if(!active())return;
     if(!store.set('pin',JSON.stringify(config)))throw Error();
-    cancelDevice();displayDevice();$('deviceToggle').focus();
+    cancelDevice();displayDevice();
   }catch(err){
     if(active()){
       const hint=['NotSupportedError','SecurityError'].includes(err?.name)?'faceUnavailable':'faceFailed';
@@ -1637,11 +1812,13 @@ document.addEventListener('visibilitychange',()=>{
     pausePosters();stopInlinePreview();$('unlockPin').value='';
     const keepMovie=state.currentVideo && cinemaPlayer.background();
     if(loadPin())lockApp(keepMovie);
-  }else {cinemaPlayer.foreground();if(state.locked)probeDevice();runPosterQueue();}
+  }else {cinemaPlayer.foreground();if(state.locked)probeDevice();else void autoConnect();runPosterQueue();}
 });
 async function restoreCatalog(){
   const records=await persistence.load();
   for(const row of records){
+    if(autoReconnect && row?.handle?.kind==='directory' && row.key===directoryKey(row.sourceId))
+      storedFolders.set(row.sourceId,row.handle);
     if(row && row.key===exclusionKey(row.sourceId) && Array.isArray(row.excludedPaths))
       excluded.set(row.sourceId,row.excludedPaths.filter(p=>typeof p==='string' && p));
   }
@@ -1654,7 +1831,7 @@ async function restoreCatalog(){
     const match=/^Dateiauswahl (\d+)$/.exec(item.root);if(match)state.batches=Math.max(state.batches,Number(match[1]));
   }
   catalogIndex=null;state.restoring=false;
-  render();
+  render();await autoConnect();
 }
 function canSwipe(){
   return !$('manageDialog').open && !$('removeDialog').open && $('sortMenu').hidden && !pendingImport && !actions.open && !$('infoDialog').open && !$('copyDialog').open && !$('back').hidden && !state.locked && !state.currentVideo && $('libraryMenu').hidden &&
@@ -1731,6 +1908,7 @@ document.addEventListener('touchend',event=>{
   }
 },{passive:false});
 window.addEventListener?.('languagechange',()=>{
+  syncReconnect();
   catalogIndex=null;folderSort=new Intl.Collator(locale,{numeric:true,sensitivity:'base'});
   applySettings();render();
   cinemaPlayer.localize();

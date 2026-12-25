@@ -316,6 +316,7 @@ export function createReelPlayer({$,icon,tr,store,formatTime,showDialog,closeDia
     if(item && ready && !drag){paint();checkpoint();}
   });
   video.addEventListener('playing',()=>{
+    updatePip();
     if(!item)return;
     cancelWait();$('playerHint').hidden=true;updateButtons();reveal();
   });
@@ -329,7 +330,7 @@ export function createReelPlayer({$,icon,tr,store,formatTime,showDialog,closeDia
   });
   video.addEventListener('volumechange',updateButtons);
   video.addEventListener('waiting',wait);
-  video.addEventListener('canplay',cancelWait);
+  video.addEventListener('canplay',()=>{cancelWait();updatePip();});
   video.addEventListener('error',()=>{
     if(!item || !video.error)return;
     cancelWait();cancelTap();endDrag(false,false);reveal();notice('playFail',true);
@@ -356,6 +357,7 @@ export function createReelPlayer({$,icon,tr,store,formatTime,showDialog,closeDia
   function changedPip(on){
     if(!item)return;
     floating=on;
+    if(on){clearTimeout(pipWatch);pendingPip=false;$('playerHint').hidden=true;}
     if(on)resetBackground();
     else if(document.visibilityState==='hidden' || document.documentElement.dataset.locked==='true')suspend();
     updatePip();
@@ -364,26 +366,59 @@ export function createReelPlayer({$,icon,tr,store,formatTime,showDialog,closeDia
   video.addEventListener('leavepictureinpicture',()=>changedPip(false));
   video.addEventListener('webkitpresentationmodechanged',()=>changedPip(video.webkitPresentationMode==='picture-in-picture'));
   function exitPip(){
-    if(document.pictureInPictureElement===video)return document.exitPictureInPicture?.();
+    if(document.pictureInPictureElement===video && document.exitPictureInPicture)return document.exitPictureInPicture();
     if(video.webkitPresentationMode==='picture-in-picture')video.webkitSetPresentationMode('inline');
+  }
+  // Call the native video method inside the tap, before any asynchronous work.
+  let preferStandard=false,pipWatch;
+  function pipHint(error){
+    if(document.fullscreenElement || video.webkitDisplayingFullscreen ||
+        video.webkitPresentationMode==='fullscreen')return 'pipFull';
+    if(video.readyState<2 || video.ended || error?.name==='InvalidStateError')return 'pipWait';
+    if(error?.name==='SecurityError' || error?.name==='NotSupportedError')return 'pipUnsupported';
+    return 'pipRetry';
   }
   async function enterPip(manual){
     if(!item || pendingPip || !ready || drag || inPip())return;
     if(!manual && (video.paused || video.ended))return;
     const token=session;
+    if(manual && (video.readyState<2 || video.ended)){notice('pipWait');return;}
     pendingPip=true;updatePip();
-    try{
-      if(!manual && webkitPip())video.webkitSetPresentationMode('picture-in-picture');
-      else if(standardPip())await video.requestPictureInPicture();
-      else if(webkitPip())video.webkitSetPresentationMode('picture-in-picture');
-      else throw Error();
-    }catch{
-      if(manual && token===session)notice('pipFail');
-    }finally{if(token===session){pendingPip=false;updatePip();}}
+    clearTimeout(pipWatch);
+    const order=preferStandard?['standard','webkit']:['webkit','standard'];
+    let reason;
+    for(const method of order){
+      if(token!==session || !item || inPip())break;
+      try{
+        if(method==='webkit'){
+          if(!webkitPip())continue;
+          video.webkitSetPresentationMode('picture-in-picture');
+        }else{
+          if(!standardPip())continue;
+          await video.requestPictureInPicture();
+        }
+        if(token!==session)return;
+        if(!inPip()){
+          // WebKit can change presentation asynchronously or ignore a request.
+          pipWatch=setTimeout(()=>{
+            if(token!==session || !item)return;
+            if(inPip()){changedPip(true);return;}
+            preferStandard=method==='webkit' && standardPip();
+            pendingPip=false;updatePip();
+            if(manual)notice(pipHint());
+          },1200);
+          return;
+        }
+        break;
+      }catch(error){reason=error;}
+    }
+    if(token!==session)return;
+    pendingPip=false;updatePip();
+    if(manual && !inPip())notice(pipHint(reason));
   }
   pip.onclick=async()=>{
     if(!inPip())return enterPip(true);
-    try{await exitPip();}catch{notice('pipFail');}
+    try{await exitPip();updatePip();}catch{notice('pipExit');}
   };
   function bindPip(enabled){
     try{
@@ -453,7 +488,7 @@ export function createReelPlayer({$,icon,tr,store,formatTime,showDialog,closeDia
     if(!item)return;
     session++;centerPress=null;systemPress=null;resetBackground();bindPip(false);
     try{exitPip()?.catch(()=>{});}catch{}
-    floating=false;pendingPip=false;suspend();
+    clearTimeout(pipWatch);floating=false;pendingPip=false;suspend();
     const movie=item;item=null;ready=false;
     for(const timer of [hideTimer,jumpTimer,hintTimer,restartTimer,waitTimer])clearTimeout(timer);
     if(document.fullscreenElement===screen)document.exitFullscreen()?.catch(()=>{});
