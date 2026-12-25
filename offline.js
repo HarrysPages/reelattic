@@ -31,7 +31,7 @@
         clearTimeout(timer);
         channel.port1.close();
         if(e.data!=='mediathek-ready-180')return show(unavailable);
-        show(appMode?tr(location.hostname==='127.0.0.1'||location.hostname==='localhost'?'ready':'webReady'):tr('safariReady'),true);
+        show(appMode?tr(location.hostname==='127.0.0.1'||location.hostname==='localhost'?'ready':'webReady'):tr('browserReady'),true);
       };
       worker.controller.postMessage('check-180',[channel.port2]);
     }catch{clearTimeout(timer);show(unavailable);}

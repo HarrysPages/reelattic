@@ -44,7 +44,7 @@ export function createReelPlayer({$,icon,tr,store,formatTime,showDialog,closeDia
       const option=document.createElement('option');
       option.value=String(n);option.textContent=rateText(n);speed.append(option);
     }
-    syncRate();updateButtons();
+    syncRate();updateButtons();if(item)updatePip();
   }
   localize();
   function notice(key,permanent=false){
@@ -221,12 +221,14 @@ export function createReelPlayer({$,icon,tr,store,formatTime,showDialog,closeDia
     const bounds=pad.getBoundingClientRect();
     const x=(e.clientX-bounds.left)/Math.max(1,bounds.width);
     const side=x<.42?-1:x>.58?1:0;
-    if(!side){cancelTap();toggle();return;}
+    // Revealing the controls must never toggle playback, even after the double-tap window.
+    reveal();
+    if(!side){cancelTap();return;}
     if(tap && tap.side===side && Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<90){
       cancelTap();skip(10*side);return;
     }
     cancelTap();
-    tap={side,x:e.clientX,y:e.clientY,timer:setTimeout(()=>{tap=null;toggle();},265)};
+    tap={side,x:e.clientX,y:e.clientY,timer:setTimeout(()=>{tap=null;},265)};
   }
   pad.addEventListener('pointerdown',e=>{
     if(!item || native || drag || e.button!==0 || e.isPrimary===false){press=null;return;}
@@ -246,15 +248,23 @@ export function createReelPlayer({$,icon,tr,store,formatTime,showDialog,closeDia
   pad.addEventListener('contextmenu',e=>e.preventDefault());
   screen.addEventListener('pointermove',e=>{if(e.pointerType==='mouse' && !drag)reveal();});
   screen.addEventListener('focusin',reveal);
-  // A swipe may start directly over the play symbol while controls are visible.
-  let centerPress=null;
-  play.addEventListener('pointerdown',e=>{centerPress=e.isPrimary===false?null:e.clientY;});
-  play.addEventListener('pointercancel',()=>{centerPress=null;});
+  // Ignore a drag that began on a control. Only the video surface owns dismissal.
+  let centerPress=null,skipClick=false;
+  play.addEventListener('pointerdown',e=>{
+    centerPress={x:e.clientX,y:e.clientY};skipClick=screen.dataset.quiet==='true';
+  });
+  play.addEventListener('pointercancel',()=>{centerPress=null;skipClick=false;});
   play.addEventListener('pointerup',e=>{
-    if(centerPress!==null && e.clientY-centerPress>90)close();
+    if(centerPress && Math.hypot(e.clientX-centerPress.x,e.clientY-centerPress.y)>15)skipClick=true;
     centerPress=null;
   });
-  play.onclick=()=>{cancelTap();toggle();};
+  play.onclick=e=>{
+    cancelTap();
+    if(screen.dataset.quiet==='true' || (skipClick && e?.detail!==0)){
+      skipClick=false;reveal();return;
+    }
+    skipClick=false;toggle();
+  };
   sound.onclick=()=>{video.muted=!video.muted;updateButtons();reveal();};
   speed.addEventListener('change',()=>{
     const chosen=Number(speed.value);
@@ -273,7 +283,7 @@ export function createReelPlayer({$,icon,tr,store,formatTime,showDialog,closeDia
     if(e.key==='ArrowRight' || e.key==='ArrowLeft'){
       e.preventDefault();skip(e.key==='ArrowRight'?10:-10);
     }else if(e.key===' ' && e.target.tagName!=='BUTTON'){
-      e.preventDefault();if(!e.repeat)toggle();
+      e.preventDefault();if(!e.repeat){if(screen.dataset.quiet==='true')reveal();else toggle();}
     }
   });
   $('restartMovie').onclick=()=>{
@@ -349,14 +359,18 @@ export function createReelPlayer({$,icon,tr,store,formatTime,showDialog,closeDia
   function updatePip(){
     pip.hidden=!item || !(standardPip() || webkitPip());
     pip.disabled=!ready || pendingPip;
-    pip.setAttribute('aria-pressed',String(inPip()));
+    const active=!!item && inPip();
+    screen.dataset.pip=String(active);
+    pip.setAttribute('aria-pressed',String(active));
+    const label=tr(active?'pipReturn':'pipLabel');
+    pip.setAttribute('aria-label',label);pip.title=label;
   }
   function resetBackground(){
     clearTimeout(backgroundTimer);backgroundTimer=null;
   }
   function changedPip(on){
     if(!item)return;
-    floating=on;
+    floating=on;reveal();
     if(on){clearTimeout(pipWatch);pendingPip=false;$('playerHint').hidden=true;}
     if(on)resetBackground();
     else if(document.visibilityState==='hidden' || document.documentElement.dataset.locked==='true')suspend();
@@ -486,10 +500,10 @@ export function createReelPlayer({$,icon,tr,store,formatTime,showDialog,closeDia
   }
   function stop(){
     if(!item)return;
-    session++;centerPress=null;systemPress=null;resetBackground();bindPip(false);
+    session++;centerPress=null;skipClick=false;systemPress=null;resetBackground();bindPip(false);
     try{exitPip()?.catch(()=>{});}catch{}
     clearTimeout(pipWatch);floating=false;pendingPip=false;suspend();
-    const movie=item;item=null;ready=false;
+    const movie=item;item=null;ready=false;screen.dataset.pip='false';
     for(const timer of [hideTimer,jumpTimer,hintTimer,restartTimer,waitTimer])clearTimeout(timer);
     if(document.fullscreenElement===screen)document.exitFullscreen()?.catch(()=>{});
     if(video.webkitDisplayingFullscreen)try{video.webkitExitFullscreen();}catch{}

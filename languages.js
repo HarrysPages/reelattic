@@ -534,12 +534,12 @@ const strings={
   "Pulsa Reproducir."
  ],
  "clearAsk": [
-  "Alle Mediatheken und alle zugehörigen Einträge aus ReelAttic entfernen? Die Originaldateien bleiben in der Dateien-App erhalten.",
-  "Clear the library? Original files will be kept.",
-  "Vider la bibliothèque ? Les originaux seront conservés.",
-  "Svuotare la libreria? I file originali resteranno intatti.",
-  "¿Vaciar la biblioteca? Los archivos originales se conservarán."
- ],
+  "Alle Mediatheken samt Vorschaubildern und Wiedergabeständen aus ReelAttic entfernen?",
+  "Remove all libraries, thumbnails and playback positions from ReelAttic?",
+  "Retirer toutes les bibliothèques, miniatures et positions de lecture de ReelAttic ?",
+  "Rimuovere tutte le librerie, anteprime e posizioni di riproduzione da ReelAttic?",
+  "¿Quitar todas las bibliotecas, miniaturas y posiciones de reproducción de ReelAttic?"
+],
  "cleared": [
   "Auswahl entfernt. Die Dateien bleiben erhalten.",
   "Selection cleared. Files kept.",
@@ -688,19 +688,19 @@ const strings={
   "Lista sin conexión. Puedes detener el servidor local."
  ],
  "webReady": [
-  "Offline bereit.",
-  "Ready offline.",
-  "Disponible hors ligne.",
-  "Disponibile offline.",
-  "Disponible sin conexión."
- ],
- "safariReady": [
-  "Offline bereit in Safari. Öffne die App nach dem Hinzufügen einmal vom Home-Bildschirm, solange die Adresse erreichbar ist.",
-  "Ready offline in Safari. Launch once from the Home Screen while the address is reachable.",
-  "Prêt hors ligne dans Safari. Lancez l’app une fois depuis l’écran d’accueil tant que l’adresse est accessible.",
-  "Pronta offline in Safari. Aprila una volta dalla schermata Home finché l’indirizzo è accessibile.",
-  "Lista sin conexión en Safari. Ábrela una vez desde la pantalla de inicio mientras la dirección esté disponible."
- ]
+  "Offline bereit in dieser WebApp.",
+  "This web app is ready offline.",
+  "Cette application web est disponible hors ligne.",
+  "Questa app web è disponibile offline.",
+  "Esta aplicación web está disponible sin conexión."
+],
+ "browserReady": [
+  "Offline bereit in diesem Browser. Öffne die installierte WebApp einmal online.",
+  "Ready offline in this browser. Open the installed web app once while online.",
+  "Disponible hors ligne dans ce navigateur. Ouvrez l’app installée une fois en ligne.",
+  "Disponibile offline in questo browser. Apri una volta l’app installata mentre sei online.",
+  "Disponible sin conexión en este navegador. Abre la aplicación instalada una vez con conexión."
+]
 };
 Object.assign(strings,{
  "actions": [
@@ -830,12 +830,12 @@ Object.assign(strings,{
   "Compartir"
  ],
  "filesReason": [
-  "Safari kann diesen Ordner nicht direkt öffnen.",
-  "Safari can’t open this folder directly.",
-  "Safari ne peut pas ouvrir ce dossier directement.",
-  "Safari non può aprire direttamente questa cartella.",
-  "Safari no puede abrir esta carpeta directamente."
- ],
+  "Dieser Browser kann keine Ordner direkt in der Dateien-App öffnen.",
+  "This browser cannot open folders directly in Files.",
+  "Ce navigateur ne peut pas ouvrir de dossier directement dans Fichiers.",
+  "Questo browser non può aprire cartelle direttamente in File.",
+  "Este navegador no puede abrir carpetas directamente en Archivos."
+],
  "format": [
   "Format",
   "Format",
@@ -846,12 +846,12 @@ Object.assign(strings,{
 });
 Object.assign(strings,{
  "playerChoice": [
-  "Videoplayer",
-  "Video player",
-  "Lecteur vidéo",
-  "Lettore video",
-  "Reproductor de vídeo"
- ],
+  "Wiedergabe",
+  "Playback",
+  "Lecture",
+  "Riproduzione",
+  "Reproducción"
+],
  "systemPlayer": [
   "Systemplayer",
   "System player",
@@ -860,12 +860,12 @@ Object.assign(strings,{
   "Sistema"
  ],
  "playerHelp": [
-  "In ReelAttic tippst du zum Pausieren oder Abspielen auf das Bild. Doppeltippe links oder rechts für 10 Sekunden zurück oder vor. Ziehe am Zeitbalken für die Vorschau. Wische nach unten zum Schließen.",
-  "Tap the picture in ReelAttic to pause or play. Double-tap left or right to skip 10 seconds. Drag the timeline to preview. Swipe down to close.",
-  "Dans ReelAttic, touchez la vidéo pour lire ou mettre en pause. Touchez deux fois à gauche ou à droite pour sauter 10 secondes. Faites glisser la barre pour un aperçu. Balayez vers le bas pour fermer.",
-  "Tocca il video in ReelAttic per riprodurre o mettere in pausa. Tocca due volte a sinistra o a destra per saltare 10 secondi. Trascina la barra per l’anteprima. Scorri verso il basso per chiudere.",
-  "Toca la imagen en ReelAttic para reproducir o pausar. Toca dos veces a izquierda o derecha para saltar 10 segundos. Arrastra la barra para ver la vista previa. Desliza hacia abajo para cerrar."
- ],
+  "Tippe auf das Bild, um die Steuerung einzublenden. Die mittlere Taste pausiert den Film oder setzt ihn fort. Doppeltippe links oder rechts für 10 Sekunden zurück oder vor.",
+  "Tap the video to show controls. Use the center button to pause or resume. Double-tap left or right to skip 10 seconds.",
+  "Touchez la vidéo pour afficher les commandes. Le bouton central met en pause ou reprend la lecture. Touchez deux fois à gauche ou à droite pour sauter 10 secondes.",
+  "Tocca il video per mostrare i comandi e il tasto centrale per mettere in pausa o riprendere. Tocca due volte a sinistra o a destra per saltare 10 secondi.",
+  "Toca el vídeo para mostrar los controles y el botón central para pausar o continuar. Toca dos veces a la izquierda o derecha para saltar 10 segundos."
+],
  "playLabel": [
   "Abspielen",
   "Play",
@@ -1307,7 +1307,7 @@ Object.assign(strings,{
     "Suelta para actualizar"
   ],
   "refreshBusy": [
-    "Videos werden aktualisiert …",
+    "Mediathek wird aktualisiert …",
     "Refreshing videos…",
     "Actualisation des vidéos…",
     "Aggiornamento video…",
@@ -1423,12 +1423,12 @@ Object.assign(strings,{
     "Volver a conectar bibliotecas automáticamente"
   ],
   "autoGranted": [
-    "Beim Start werden freigegebene Ordner nach dem Entsperren geöffnet. Dafür speichert ReelAttic lokale Ordnerverweise, keine Videokopien.",
-    "On startup, authorized folders reopen after unlocking. Only folder references are saved locally, never video copies.",
-    "Les dossiers autorisés se rouvrent après déverrouillage. Seules les références aux dossiers sont conservées, sans copie des vidéos.",
-    "Le cartelle autorizzate si riaprono dopo lo sblocco. Si salvano solo riferimenti locali, senza copiare i video.",
-    "Las carpetas autorizadas se abren al desbloquear. Solo se guardan referencias locales, sin copiar vídeos."
-  ],
+  "Verbindet beim Start verfügbare Ordner. Je nach Browser kann eine erneute Auswahl nötig sein.",
+  "Reconnects available folders at startup. Your browser may ask you to select them again.",
+  "Reconnecte les dossiers disponibles au démarrage. Une nouvelle sélection peut être nécessaire.",
+  "Riconnette le cartelle disponibili all’avvio. Il browser potrebbe chiederti di riselezionarle.",
+  "Conecta las carpetas disponibles al iniciar. El navegador puede pedir que las elijas de nuevo."
+],
   "autoManual": [
     "Dieser Browser erlaubt keinen dauerhaften Ordnerzugriff. Wähle nach einem Neustart jeden Hauptordner einmal aus. Die Unterordner werden mitverbunden.",
     "This browser cannot retain folder access. Select each main folder once after restarting to reconnect its subfolders too.",
@@ -1437,12 +1437,12 @@ Object.assign(strings,{
     "Este navegador no conserva el acceso. Al reiniciar, selecciona cada carpeta principal una vez para incluir sus subcarpetas."
   ],
   "relinkFolder": [
-    "Wähle den ursprünglichen Hauptordner, um die Videos abzuspielen.",
-    "Select the original parent folder to play your videos.",
-    "Choisissez le dossier principal d’origine pour lire les vidéos.",
-    "Seleziona la cartella principale originale per riprodurre i video.",
-    "Selecciona la carpeta principal original para reproducir los vídeos."
-  ],
+  "Wähle den ursprünglichen Ordner erneut aus, um deine Videos abzuspielen.",
+  "Reselect the original folder to play your videos.",
+  "Sélectionnez à nouveau le dossier d’origine pour lire les vidéos.",
+  "Seleziona di nuovo la cartella originale per riprodurre i video.",
+  "Vuelve a elegir la carpeta original para reproducir los vídeos."
+],
   "linkLibrary": [
     "Mediathek verbinden",
     "Connect library",
@@ -1465,12 +1465,12 @@ Object.assign(strings,{
     "Reconectar vídeos"
   ],
   "autoBusy": [
-    "Mediatheken werden verbunden …",
-    "Connecting libraries…",
-    "Connexion des bibliothèques…",
-    "Connessione delle librerie…",
-    "Conectando bibliotecas…"
-  ],
+  "Mediathek wird verbunden …",
+  "Connecting library…",
+  "Connexion de la bibliothèque…",
+  "Connessione della libreria…",
+  "Conectando la biblioteca…"
+],
   "pipFull": [
     "Beende zuerst das Vollbild und tippe dann auf „Bild in Bild“.",
     "Leave full screen first, then tap Picture in Picture.",
@@ -1493,11 +1493,104 @@ Object.assign(strings,{
     "Imagen dentro de imagen está bloqueada o no disponible para este vídeo."
   ],
   "pipRetry": [
-    "Tippe während der Wiedergabe erneut auf „Bild in Bild“. Alternativ nutze die Taste im Systemplayer.",
-    "Tap Picture in Picture again during playback or try the system player control.",
-    "Réessayez pendant la lecture ou utilisez la commande du lecteur système.",
-    "Riprova durante la riproduzione o usa il comando del lettore di sistema.",
-    "Inténtalo durante la reproducción o usa el control del reproductor del sistema."
+  "Bild in Bild konnte nicht gestartet werden. Versuche es erneut.",
+  "Picture in Picture could not start. Try again.",
+  "Impossible de démarrer l’image dans l’image. Réessayez.",
+  "Impossibile avviare Picture in Picture. Riprova.",
+  "No se pudo iniciar Imagen dentro de imagen. Inténtalo de nuevo."
+]
+});
+Object.assign(strings,{
+  "relinkMixed": [
+    "Wähle die ursprünglichen Ordner oder einzeln hinzugefügten Videos erneut aus.",
+    "Select the original folders or individual videos again.",
+    "Sélectionnez à nouveau les dossiers ou les vidéos d’origine.",
+    "Seleziona di nuovo le cartelle originali o i singoli video.",
+    "Vuelve a elegir las carpetas originales o los vídeos individuales."
+  ],
+  "libraries": [
+    "Mediatheken",
+    "Libraries",
+    "Bibliothèques",
+    "Librerie",
+    "Bibliotecas"
+  ],
+  "pipHelp": [
+    "Bild in Bild kann auch bei gesperrter Mediathek sichtbar bleiben.",
+    "Picture in Picture can remain visible when the library is locked.",
+    "L’image dans l’image peut rester visible quand la bibliothèque est verrouillée.",
+    "Picture in Picture può restare visibile anche con la libreria bloccata.",
+    "Imagen dentro de imagen puede seguir visible con la biblioteca bloqueada."
+  ],
+  "pipReturn": [
+    "Zurück zum Player",
+    "Return to player",
+    "Revenir au lecteur",
+    "Torna al lettore",
+    "Volver al reproductor"
+  ],
+  "disconnected": [
+    "Mediathek nicht verbunden",
+    "Library disconnected",
+    "Bibliothèque déconnectée",
+    "Libreria non connessa",
+    "Biblioteca desconectada"
+  ],
+  "partialFolders": [
+    "Einige Ordner sind nicht verbunden",
+    "Some folders are disconnected",
+    "Certains dossiers sont déconnectés",
+    "Alcune cartelle non sono connesse",
+    "Algunas carpetas están desconectadas"
+  ],
+  "partialVideos": [
+    "Einige Videos sind nicht verbunden",
+    "Some videos are disconnected",
+    "Certaines vidéos sont déconnectées",
+    "Alcuni video non sono connessi",
+    "Algunos vídeos están desconectados"
+  ],
+  "linkWhich": [
+    "Welche Mediathek verbinden?",
+    "Which library do you want to reconnect?",
+    "Quelle bibliothèque reconnecter ?",
+    "Quale libreria vuoi riconnettere?",
+    "¿Qué biblioteca quieres conectar?"
+  ],
+  "noMatch": [
+    "Keine passenden Originale gefunden. Für neue oder geänderte Videos nutze „Aktualisieren“.",
+    "No matching originals found. Use Refresh for new or changed videos.",
+    "Aucun original correspondant. Actualisez pour les vidéos nouvelles ou modifiées.",
+    "Nessun originale corrispondente. Aggiorna per i video nuovi o modificati.",
+    "No se encontraron originales coincidentes. Actualiza para añadir vídeos nuevos o modificados."
+  ],
+  "linkedCount": [
+    "Videos verbunden · {0}",
+    "Reconnected videos · {0}",
+    "Vidéos reconnectées · {0}",
+    "Video riconnessi · {0}",
+    "Vídeos conectados · {0}"
+  ],
+  "excludedHeading": [
+    "Ausgeschlossene Unterordner",
+    "Excluded subfolders",
+    "Sous-dossiers exclus",
+    "Sottocartelle escluse",
+    "Subcarpetas excluidas"
+  ],
+  "includeAgain": [
+    "Wieder einbeziehen",
+    "Include again",
+    "Inclure à nouveau",
+    "Includi di nuovo",
+    "Volver a incluir"
+  ],
+  "refreshToInclude": [
+    "Aktualisiere den Hauptordner über den Kreispfeil, um die Videos wieder einzulesen.",
+    "Refresh the parent folder with the circular arrow to rescan these videos.",
+    "Actualisez le dossier principal avec la flèche circulaire pour retrouver les vidéos.",
+    "Aggiorna la cartella principale con la freccia circolare per rileggere i video.",
+    "Actualiza la carpeta principal con la flecha circular para volver a leer los vídeos."
   ]
 });
 const supported=['de','en','fr','it','es'];

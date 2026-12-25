@@ -329,3 +329,48 @@ body:has(.panel-dialog[open]){overflow:hidden}
 :root[data-pin-layout=small] #deviceUnlock{margin:0;min-height:44px;padding:8px}
 :root[data-pin-layout=small] #deviceDialog{padding:12px}
 :root[data-pin-layout=small] #deviceDialog:has(#devicePin:not([hidden])) #deviceExplain{display:none}
+
+/* The header never participates in scrolling or keyboard panning. */
+#settingsDialog[open]{display:flex;flex-direction:column;overflow:hidden;padding:0}
+#settingsDialog>.dialog-header{flex:none;padding:18px 22px 15px;border-bottom:1px solid var(--line);align-items:center}
+#settingsContent{overflow:auto;min-height:0;padding:0 22px 18px;overscroll-behavior:contain;scroll-padding:14px}
+#settingsContent h3{font-size:18px;letter-spacing:-.02em}
+#settingsContent h4{font-size:14px;font-weight:550;margin:16px 0 6px}
+#settingsContent .muted:last-child{margin-bottom:0}
+#settingsContent #manageSettings{margin:6px 0 0;font-weight:600}
+#settingsContent .segmented+ .muted{margin:10px 0 8px}
+#settingsContent:has(#useNative[aria-pressed=true]) [data-i=playerHelp]{display:none}
+#settingsContent #updateStatus:empty,.danger-zone:has([hidden]){display:none}
+.danger-zone{border-top:1px solid var(--line);margin-top:16px;padding-top:10px}
+#clearLibrary{color:var(--error);font-weight:600}
+#excludedList .text-button{flex:none;max-width:48%}
+#libraryMenu:focus,#lockTitle:focus{outline:none}
+#deviceUnlock{background:var(--blue);color:white;justify-content:center}
+#lockDialog #unlockForm button{margin:0}
+#lockDialog:has(#deviceUnlock:not([hidden])) #unlockForm button{color:var(--link);background:var(--raised)}
+:root[data-pin-layout=small] #lockDialog[open]{padding-block:6px}
+:root[data-pin-layout=small] #lockTitle{position:static;width:auto;height:auto;clip-path:none;font-size:18px;margin:0 0 5px}
+:root[data-pin-layout=small] #unlockError{margin-top:4px}
+:root[data-pin-layout=small] #settingsDialog>.dialog-header{padding:6px 14px}
+:root[data-pin-layout=small] #settingsDialog .eyebrow{display:none}
+:root[data-pin-layout=small] #settingsTitle{font-size:20px;margin:0}
+#reconnectBar{justify-content:flex-start;padding:12px 16px;gap:8px 16px}
+.connection-copy{flex:1 1 270px;min-width:0;overflow-wrap:anywhere}
+.connection-copy strong{display:block;font-weight:650}
+#reconnectMessage{font-size:14px;text-align:left}
+#reconnectBar .text-button{min-height:44px;font-weight:600;margin:0}
+#reconnectFolder{background:var(--blue);color:#fff;border-radius:22px;padding:8px 18px;text-align:center}
+@media(max-width:540px){
+ #reconnectBar .text-button{flex:auto;text-align:center}
+ #settingsContent{padding-inline:16px}
+ #settingsDialog>.dialog-header{padding:12px 16px}
+}
+#cinema[data-pip=true] #player{top:calc(82px + env(safe-area-inset-top));height:calc(100% - 82px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+#cinema[data-pip=true] .movie-top{background:#000;padding-bottom:8px;opacity:1;cursor:auto}
+#cinema[data-pip=true] .movie-top .movie-button{pointer-events:auto}
+#pipToggle[aria-pressed=true]{background:white;color:#000;position:relative}
+#pipToggle[aria-pressed=true]::after{content:"✓";position:absolute;right:-3px;bottom:-2px;border-radius:50%;width:19px;height:19px;background:#0058cd;color:white;border:2px solid #000;font:700 14px/19px system-ui}
+#cinema[data-quiet=true] .movie-center .movie-button{pointer-events:none}
+#cinema[data-quiet=false] .movie-center{transition:none}
+html:has(#libraryContent:not([hidden])){scrollbar-gutter:stable}
+#catalog{overflow-anchor:none}

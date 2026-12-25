@@ -52,7 +52,7 @@
     <button class="icon-button back-button" id="back" data-i-aria-label="back" aria-label="Zurück" hidden><svg><use href="#chevronLeft"/></svg></button>
     <div class="menu-wrap">
       <button class="icon-button library-button" id="libraryButton" data-i-aria-label="library" aria-label="Mediathek auswählen" aria-controls="libraryMenu" aria-haspopup="menu" aria-expanded="false"><svg aria-hidden="true"><use href="#layers"/></svg><span class="library-label" id="libraryLabel" hidden></span><span class="chevron" aria-hidden="true">⌄</span></button>
-      <div class="popover library-popover" id="libraryMenu" role="menu" hidden></div>
+      <div class="popover library-popover" id="libraryMenu" tabindex="-1" role="menu" hidden></div>
     </div>
   </div>
   <div class="toolbar-trailing">
@@ -87,7 +87,7 @@
   </section>
   <section class="content-shell" id="libraryContent" hidden>
     <div class="section-top"><div id="chips" class="chips" role="group" data-i-aria-label="folder" aria-label="Ordner auswählen"></div></div>
-    <div id="reconnectBar" hidden><span id="reconnectMessage" role="status"></span><button class="text-button" id="reconnectFolder">Mediathek verbinden</button></div>
+    <div id="reconnectBar" hidden><div class="connection-copy" role="status"><strong id="reconnectTitle"></strong><span id="reconnectMessage"></span></div><button class="text-button" id="reconnectFolder">Mediathek verbinden</button><button class="text-button" id="reconnectFiles" data-i="linkFiles" hidden>Videos verbinden</button></div>
     <p class="selection-hint" id="selectionHint" hidden></p>
     <p class="usage-hint" data-i="gesture">Tippen zum Abspielen · Gedrückt halten für eine Vorschau</p>
     <div id="catalog" class="catalog"></div>
@@ -115,7 +115,9 @@
 <dialog id="manageDialog" class="panel-dialog" aria-labelledby="manageTitle">
   <div class="dialog-header"><h2 id="manageTitle" data-i="manage" tabindex="-1" autofocus>Mediatheken verwalten</h2><button class="icon-button" data-close="manageDialog" data-i-aria-label="close" aria-label="Schließen"><svg aria-hidden="true"><use href="#close"/></svg></button></div>
   <div id="sourcesList"></div>
+  <div id="excludedList"></div>
   <button class="text-button" id="manageAdd" data-i="addSource">Ordner hinzufügen</button>
+  <div class="danger-zone"><button id="clearLibrary" class="text-button" data-i="clear">Alle Mediatheken entfernen</button></div>
 </dialog>
 <dialog id="removeDialog" class="panel-dialog" aria-labelledby="removeTitle" aria-describedby="removeHelp">
   <h2 tabindex="-1" autofocus id="removeTitle"></h2>
@@ -124,18 +126,22 @@
 </dialog>
 <dialog id="settingsDialog" class="panel-dialog" aria-labelledby="settingsTitle">
   <div class="dialog-header"><div><p class="eyebrow" data-i="custom">INDIVIDUELL</p><h2 id="settingsTitle" data-i="settings" tabindex="-1" autofocus>Einstellungen</h2></div><button class="icon-button" data-close="settingsDialog" data-i-aria-label="close" aria-label="Schließen"><svg><use href="#close"/></svg></button></div>
-  <div class="settings-block"><h3 data-i="appearance">Darstellung</h3><div class="segmented" id="themeControl"><button data-theme="system" data-i="system">System</button><button data-theme="light" data-i="light">Hell</button><button data-theme="dark" data-i="dark">Dunkel</button></div></div>
-  <div class="settings-block"><h3 data-i="layout">Ansicht</h3><div class="segmented" id="viewControl"><button data-view="grid" data-i="tiles">Kacheln</button><button data-view="list" data-i="list">Liste</button></div></div>
-  <div class="settings-block"><h3 data-i="thumbs">Größe der Vorschaubilder</h3><div class="segmented" id="sizeControl"><button data-size="small" data-i="small">Klein</button><button data-size="medium" data-i="medium">Mittel</button><button data-size="large" data-i="large">Groß</button></div></div>
-  <div class="settings-block"><h3 data-i="playerChoice">Videoplayer</h3>
+  <div id="settingsContent">
+  <div class="settings-block"><h3 data-i="appearance">Darstellung</h3><div class="segmented" id="themeControl"><button data-theme="system" data-i="system">System</button><button data-theme="light" data-i="light">Hell</button><button data-theme="dark" data-i="dark">Dunkel</button></div>
+    <h4 data-i="layout">Ansicht</h4><div class="segmented" id="viewControl"><button data-view="grid" data-i="tiles">Kacheln</button><button data-view="list" data-i="list">Liste</button></div>
+    <h4 data-i="thumbs">Größe der Vorschaubilder</h4><div class="segmented" id="sizeControl"><button data-size="small" data-i="small">Klein</button><button data-size="medium" data-i="medium">Mittel</button><button data-size="large" data-i="large">Groß</button></div></div>
+  <div class="settings-block"><h3 data-i="playerChoice">Wiedergabe</h3>
     <div class="segmented" id="playerChoice"><button id="useReel">ReelAttic</button><button id="useNative" data-i="systemPlayer">Systemplayer</button></div>
     <p class="muted" data-i="playerHelp"></p>
+    <p class="muted" data-i="pipHelp"></p>
   </div>
   <div class="settings-block">
+    <h3 data-i="libraries">Mediatheken</h3>
     <button id="autoReconnect" class="device-toggle" type="button" role="switch" aria-checked="true" aria-describedby="autoHint">
       <svg aria-hidden="true"><use href="#folder"/></svg><span data-i="autoConnectLabel">Mediatheken automatisch erneut verbinden</span><span class="switch-track" aria-hidden="true"></span>
     </button>
     <p class="muted" id="autoHint"></p>
+    <button class="text-button" id="manageSettings" data-i="manage">Mediatheken verwalten</button>
   </div>
   <div class="settings-block pin-settings"><h3 data-i="lock">App-Sperre</h3><p class="muted" data-i="pinNote">Eine optionale PIN sperrt diese Ansicht auf diesem Gerät. Die Originaldateien bleiben in der Dateien-App zugänglich.</p><div id="pinState"></div>
     <button id="deviceToggle" class="device-toggle" type="button" role="switch" aria-checked="false" aria-describedby="deviceHint" disabled>
@@ -143,14 +149,14 @@
     </button>
     <p class="muted" id="deviceHint"></p>
   </div>
-  <div class="settings-block" id="offlinePanel"><h3>WebApp · <span id="appVersion">1.9.1</span></h3><p class="muted" id="updateStatus" role="status"></p><button id="updateCheck" class="text-button" data-i="checkUpdate">Auf Updates prüfen</button><button id="updateApply" class="primary-button" data-i="applyUpdate" hidden>Jetzt aktualisieren</button><p class="muted" id="offlineStatus" data-i="checking">Offline-Start wird geprüft …</p></div>
-  <div class="settings-block"><h3>ReelAttic · 1.9.1</h3><p class="muted" data-i="about">Mit dem Kreispfeil kannst du jeweils einen Originalordner erneut auswählen und aktualisieren. Der Katalog und Vorschaubilder werden, sofern möglich, lokal gespeichert. Nach einem Neustart kann es nötig sein, die Originalordner erneut auszuwählen. Es werden keine Videos in den Browser-Speicher kopiert. Umbenennen, Verschieben und Löschen erledigst du in der Dateien-App.</p><button id="clearLibrary" class="text-button" data-i="clear">Alle Mediatheken entfernen</button></div>
+  <div class="settings-block" id="offlinePanel"><h3>WebApp · <span id="appVersion">1.9.2</span></h3><p class="muted" id="updateStatus" role="status"></p><button id="updateCheck" class="text-button" data-i="checkUpdate">Auf Updates prüfen</button><button id="updateApply" class="primary-button" data-i="applyUpdate" hidden>Jetzt aktualisieren</button><p class="muted" id="offlineStatus" data-i="checking">Offline-Start wird geprüft …</p></div>
+  </div>
 </dialog>
 <dialog id="movieActions" class="movie-actions" aria-label="Video">
   <div class="action-list" tabindex="-1" autofocus>
     <button id="actionShare"><svg aria-hidden="true"><use href="#shareGlyph"/></svg><span><span data-i="share">Teilen</span><small id="shareReason" hidden></small></span></button>
     <button id="actionJump"><svg aria-hidden="true"><use href="#folder"/></svg><span data-i="jump">Ordner in ReelAttic öffnen</span></button>
-    <button id="actionFiles" hidden disabled><svg aria-hidden="true"><use href="#launchGlyph"/></svg><span><span data-i="filesJump">Ordner in Dateien öffnen</span><small data-i="filesReason">Safari kann diesen Ordner nicht direkt öffnen.</small></span></button>
+    <button id="actionFiles" hidden disabled><svg aria-hidden="true"><use href="#launchGlyph"/></svg><span><span data-i="filesJump">Ordner in Dateien öffnen</span><small data-i="filesReason">Dieser Browser kann keine Ordner direkt in der Dateien-App öffnen.</small></span></button>
     <button id="actionCopy"><svg aria-hidden="true"><use href="#copyGlyph"/></svg><span data-i="copyName">Dateinamen kopieren</span></button>
     <button id="actionInfo" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#infoGlyph"/></svg><span data-i="info">Informationen</span></button>
   </div>
@@ -177,7 +183,7 @@
     <header class="movie-top movie-chrome">
       <button id="closePlayer" class="movie-button" data-i-aria-label="closePlayer"><svg aria-hidden="true"><use href="#close"/></svg></button>
       <div class="movie-head"><p id="playerFolder"></p><h2 id="playerTitle"></h2></div>
-      <button class="movie-button" id="pipToggle" hidden data-i-aria-label="pipLabel" data-i-title="pipLabel"><svg aria-hidden="true"><use href="#pipGlyph"/></svg></button>
+      <button class="movie-button" id="pipToggle" hidden aria-label="Bild in Bild"><svg aria-hidden="true"><use href="#pipGlyph"/></svg></button>
       <button class="movie-button" id="playerShare" data-i-aria-label="shareFile"><svg aria-hidden="true"><use href="#shareGlyph"/></svg></button>
     </header>
     <div class="movie-center movie-chrome">
@@ -220,7 +226,7 @@
     <p id="deviceError" class="error-text" role="alert"></p>
   </form>
 </dialog>
-<dialog id="lockDialog" class="lock-dialog" aria-labelledby="lockTitle" aria-describedby="lockIntro"><div class="lock-body"><div class="empty-icon lock-icon" aria-hidden="true"><svg><use href="#film"/></svg></div><h2 id="lockTitle" data-i="unlockLibrary">Mediathek entsperren</h2><p id="lockIntro" data-i="enter">Gib deine PIN ein.</p><button type="button" id="deviceUnlock" class="device-unlock" hidden><svg aria-hidden="true"><use href="#faceGlyph"/></svg><span data-i="faceUnlock">Mit Face ID entsperren</span></button><form id="unlockForm"><label class="sr-only" for="unlockPin">PIN</label><input id="unlockPin" aria-describedby="unlockError" class="pin-input" autofocus type="password" inputmode="numeric" autocomplete="off" pattern="[0-9]{4,8}" minlength="4" maxlength="8" required><button class="primary-button" type="submit" data-i="unlock">Entsperren</button></form><p id="unlockError" class="error-text" role="alert"></p></div></dialog>
+<dialog id="lockDialog" class="lock-dialog" aria-labelledby="lockTitle" aria-describedby="lockIntro"><div class="lock-body"><div class="empty-icon lock-icon" aria-hidden="true"><svg><use href="#film"/></svg></div><h2 id="lockTitle" data-i="unlockLibrary" tabindex="-1" autofocus>Mediathek entsperren</h2><p id="lockIntro" data-i="enter">Gib deine PIN ein.</p><button type="button" id="deviceUnlock" class="device-unlock" hidden><svg aria-hidden="true"><use href="#faceGlyph"/></svg><span data-i="faceUnlock">Mit Face ID entsperren</span></button><form id="unlockForm"><label class="sr-only" for="unlockPin">PIN</label><input id="unlockPin" aria-describedby="unlockError" class="pin-input" type="password" inputmode="numeric" autocomplete="off" pattern="[0-9]{4,8}" minlength="4" maxlength="8" required><button class="primary-button" type="submit" data-i="unlock">Entsperren</button></form><p id="unlockError" class="error-text" role="alert"></p></div></dialog>
 <script src="./languages.js"></script>
 <script type="module" src="./app.js"></script>
 <script defer src="./offline.js"></script>
