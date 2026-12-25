@@ -1,0 +1,9 @@
+# ReelAttic · Freigabeprüfung
+
+Vor jeder Änderung Verhalten und Prüfkriterien festhalten. Vor der Veröffentlichung folgende Prüfungen durchführen und die Ergebnisse einschließlich Fehlern, nicht ausgeführten Prüfungen und offenen iPad-Tests dokumentieren.
+
+- Den aktuellen Stand mit dem letzten Release vergleichen. Speicherzugriffe, Schlüssel, Datenbanken, Caches, Netzabrufe, Empfänger und rechtliche Hinweise abgleichen. Nur nötige Daten verwenden. Kein Tracking, Werbung, Cookies im App-Code, fremde Skripte oder externe Bibliotheken. Die lokale HTML-Ausgabe arbeitet ohne Netzabrufe. Die WebApp darf nur definierte App-Dateien, Updateinformationen und die aktiv angeforderten Demo-Clips vom eigenen Pfad beziehen. Keine privaten Daten in URLs, Protokollen oder Uploads.
+- Vor der Freigabe den Test unter qa/privacy.mjs mit Node.js ausführen. Netz und Speicher zusätzlich mit synthetischen Daten zur Laufzeit prüfen. Aktualisierung, Offline-Neustart, manuelles Teilen, App-Sperre, Rechtstexte, Datenlöschung und Abbruch in beiden Ausgaben prüfen. Bei unvollständiger Löschung keinen Erfolg melden. Originale und fremde Speichereinträge erhalten.
+- Vorgaben in DEMO_LICENSE.md beachten. Herkunft, Rechte und Prüfsummen jeder Änderung an Medien vor Freigabe belegen. Keine zusätzlichen Lizenzen ohne ausdrückliche Zustimmung. Private Belege im Projekt aufbewahren.
+- Git für dieses Repository mit der GitHub-Noreply-Adresse des verwendeten Kontos konfigurieren. Vor jedem Push Autor und Committer aller neuen Commits prüfen. Beide müssen die GitHub-Noreply-Adresse verwenden. Keine frühere Historie ohne Auftrag ändern.
+- Ergebnisse nach Umgebung trennen. Codeprüfung, simulierte Tests, Browser und reales iPad gesondert ausweisen. Keine erfolgreiche Prüfung aus einer bloßen Codekontrolle ableiten.

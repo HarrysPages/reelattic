@@ -1,0 +1,88 @@
+{
+  "name": "Demo-Mediathek",
+  "format": "MP4/H.264 Main, yuv420p, 640x360, 24 fps, no audio, faststart",
+  "origin": "Original KI-generierte Standbilder, drei Ansichten pro Film mit digitaler Kamerabewegung, keine Live-Aufnahmen",
+  "files": [
+    {
+      "folder": "Namibia",
+      "title": "Deadvlei",
+      "path": "Namibia/Deadvlei.mp4",
+      "durationSeconds": 12.0,
+      "modifiedAt": "2026-01-25T00:00:00+00:00",
+      "bytes": 384377,
+      "sha256": "218cee8f1d5335ccd6b733e39d4cc4c3fb06dedc29c2346c80e9838a31134fb2"
+    },
+    {
+      "folder": "Namibia",
+      "title": "Etosha",
+      "path": "Namibia/Etosha.mp4",
+      "durationSeconds": 15.0,
+      "modifiedAt": "2026-01-08T00:00:00+00:00",
+      "bytes": 711498,
+      "sha256": "d93f0bc511dc827a71d020b4162f51a5d2823e8504b27a11b89ce59e79bd538e"
+    },
+    {
+      "folder": "Namibia",
+      "title": "Sossusvlei",
+      "path": "Namibia/Sossusvlei.mp4",
+      "durationSeconds": 18.0,
+      "modifiedAt": "2026-01-17T00:00:00+00:00",
+      "bytes": 437894,
+      "sha256": "a684cd899491bdd703b80774a4b013f5f571db39ec77249d0bd0801ef03cb0fc"
+    },
+    {
+      "folder": "Natur",
+      "title": "Küste",
+      "path": "Natur/Küste.mp4",
+      "durationSeconds": 18.0,
+      "modifiedAt": "2026-01-15T00:00:00+00:00",
+      "bytes": 689383,
+      "sha256": "f37af646a2f48e95fd6e2bc8d02f60d91c38af6a103e0bdcea6ec0caf8696ff6"
+    },
+    {
+      "folder": "Natur",
+      "title": "Wald",
+      "path": "Natur/Wald.mp4",
+      "durationSeconds": 12.0,
+      "modifiedAt": "2026-01-23T00:00:00+00:00",
+      "bytes": 629337,
+      "sha256": "c81cbf18da93f2c062a98f51b9f7fb027e6766c31e87bc5905108a69e5ecc962"
+    },
+    {
+      "folder": "Natur",
+      "title": "Wasserfall",
+      "path": "Natur/Wasserfall.mp4",
+      "durationSeconds": 15.0,
+      "modifiedAt": "2026-01-06T00:00:00+00:00",
+      "bytes": 772427,
+      "sha256": "6eead1a9cdc9392382ab6a49513fa0917b5e034bc8c28fcddbe438bdd64bdbf9"
+    },
+    {
+      "folder": "Südtirol",
+      "title": "Karersee",
+      "path": "Südtirol/Karersee.mp4",
+      "durationSeconds": 18.0,
+      "modifiedAt": "2026-01-18T00:00:00+00:00",
+      "bytes": 779006,
+      "sha256": "8a266d3b92431ab803f2045e33231908befb0a863683e46cbf1fc890b6a60807"
+    },
+    {
+      "folder": "Südtirol",
+      "title": "Seceda",
+      "path": "Südtirol/Seceda.mp4",
+      "durationSeconds": 15.0,
+      "modifiedAt": "2026-01-09T00:00:00+00:00",
+      "bytes": 636991,
+      "sha256": "49129c9b5bcf0b8204e567f3ac1e8544807029c009722cff99c0ce20aba0577b"
+    },
+    {
+      "folder": "Südtirol",
+      "title": "Seiser Alm",
+      "path": "Südtirol/Seiser Alm.mp4",
+      "durationSeconds": 12.0,
+      "modifiedAt": "2026-01-26T00:00:00+00:00",
+      "bytes": 582328,
+      "sha256": "feea6412f979d9b5108454ff23ed2b96af7a5004a83b705f3ff5a5d94a5b8e5a"
+    }
+  ]
+}
