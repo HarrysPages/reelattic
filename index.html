@@ -82,7 +82,9 @@
       <p data-i="intro">Wähle einen Ordner aus der Dateien-App.</p>
       <button class="primary-button" id="emptyAdd" data-i="addFolder">Ordner hinzufügen</button>
       <p class="empty-note" data-i="originalsKept">Deine Videos bleiben an ihrem Speicherort.</p>
-      <button id="demoStart" class="text-button" data-i="demoStart">Demo starten</button>
+      <button id="demoStart" class="text-button" data-i="demoStart" aria-describedby="demoLabel">Demo starten</button>
+      <small id="demoLabel" data-i="aiDemo"></small>
+      <button id="welcomePrivacy" class="text-button" data-i="privacy">Datenschutz</button>
       <p id="storageWarning" class="storage-warning" hidden data-i="storageFail">Dieser lokale Browser kann den Katalog möglicherweise nicht dauerhaft speichern.</p>
     </div>
   </section>
@@ -102,6 +104,7 @@
       <h2 id="coachTitle" tabindex="-1"></h2>
       <p id="coachText"></p>
       <p id="coachTip"></p>
+      <p id="aiNotice" data-i="aiDemo"></p>
     </div>
     <div class="coach-actions">
       <button id="leaveDemo" data-i="demoExit" class="text-button">Demo beenden</button>
@@ -166,8 +169,15 @@
     </button>
     <p class="muted" id="deviceHint"></p>
   </div>
-  <div class="settings-block" id="demoHelp"><h3 data-i="demoHelp">Hilfe</h3><button class="text-button" id="demoSettings" data-i="demoStart">Demo starten</button></div>
-  <div class="settings-block" id="offlinePanel"><h3>WebApp · <span id="appVersion">1.10.1</span></h3><p class="muted" id="updateStatus" role="status"></p><button id="updateCheck" class="text-button" data-i="checkUpdate">Auf Updates prüfen</button><button id="updateApply" class="primary-button" data-i="applyUpdate" hidden>Jetzt aktualisieren</button><p class="muted" id="offlineStatus" data-i="checking">Offline-Start wird geprüft …</p></div>
+  <div class="settings-block" id="demoHelp"><h3 data-i="demoHelp">Hilfe</h3><button class="text-button" id="demoSettings" data-i="demoStart" aria-describedby="settingsAI">Demo starten</button><p class="muted" id="settingsAI" data-i="aiDemo"></p></div>
+  <div class="settings-block" id="legalSettings">
+    <h3 data-i="legal">Rechtliches</h3>
+    <button class="text-button" id="openNotice" data-i="notices">Rechtliche Hinweise</button>
+    <button class="text-button" id="openPrivacy" data-i="privacy">Datenschutz</button>
+    <button class="text-button" id="openLicence" data-i="licences">Lizenzen</button>
+    <button class="text-button" id="resetOpen" data-i="resetTitle">Alle ReelAttic-Daten löschen</button>
+  </div>
+  <div class="settings-block" id="offlinePanel"><h3>WebApp · <span id="appVersion">1.11.0</span></h3><p class="muted" id="updateStatus" role="status"></p><button id="updateCheck" class="text-button" data-i="checkUpdate">Auf Updates prüfen</button><button id="updateApply" class="primary-button" data-i="applyUpdate" hidden>Jetzt aktualisieren</button><p class="muted" id="offlineStatus" data-i="checking">Offline-Start wird geprüft …</p></div>
   </div>
 </dialog>
 <dialog id="movieActions" class="movie-actions" aria-label="Video">
@@ -244,7 +254,135 @@
     <p id="deviceError" class="error-text" role="alert"></p>
   </form>
 </dialog>
-<dialog id="lockDialog" class="lock-dialog" aria-labelledby="lockTitle" aria-describedby="lockIntro"><div class="lock-body"><div class="empty-icon lock-icon" aria-hidden="true"><svg><use href="#film"/></svg></div><h2 id="lockTitle" data-i="unlockLibrary" tabindex="-1" autofocus>Mediathek entsperren</h2><p id="lockIntro" data-i="enter">Gib deine PIN ein.</p><button type="button" id="deviceUnlock" class="device-unlock" hidden><svg aria-hidden="true"><use href="#faceGlyph"/></svg><span data-i="faceUnlock">Mit Face ID entsperren</span></button><form id="unlockForm"><label class="sr-only" for="unlockPin">PIN</label><input id="unlockPin" aria-describedby="unlockError" class="pin-input" type="password" inputmode="numeric" autocomplete="off" pattern="[0-9]{4,8}" minlength="4" maxlength="8" required><button class="primary-button" type="submit" data-i="unlock">Entsperren</button></form><p id="unlockError" class="error-text" role="alert"></p></div></dialog>
+<dialog id="lockDialog" class="lock-dialog" aria-labelledby="lockTitle" aria-describedby="lockIntro"><div class="lock-body"><div class="empty-icon lock-icon" aria-hidden="true"><svg><use href="#film"/></svg></div><h2 id="lockTitle" data-i="unlockLibrary" tabindex="-1" autofocus>Mediathek entsperren</h2><p id="lockIntro" data-i="enter">Gib deine PIN ein.</p><button type="button" id="deviceUnlock" class="device-unlock" hidden><svg aria-hidden="true"><use href="#faceGlyph"/></svg><span data-i="faceUnlock">Mit Face ID entsperren</span></button><form id="unlockForm"><label class="sr-only" for="unlockPin">PIN</label><input id="unlockPin" aria-describedby="unlockError" class="pin-input" type="password" inputmode="numeric" autocomplete="off" pattern="[0-9]{4,8}" minlength="4" maxlength="8" required><button class="primary-button" type="submit" data-i="unlock">Entsperren</button></form><p id="unlockError" class="error-text" role="alert"></p><button class="text-button" id="lockPrivacy" data-i="privacy">Datenschutz</button></div></dialog>
+<dialog id="legalDialog" class="panel-dialog" aria-labelledby="legalTitle">
+  <header class="dialog-header">
+    <div><p class="eyebrow" data-i="germanText">Deutsch</p><h2 id="legalTitle" data-i="legal" tabindex="-1" autofocus>Rechtliches</h2></div>
+    <button class="icon-button" data-close="legalDialog" data-i-aria-label="close" aria-label="Schließen"><svg aria-hidden="true"><use href="#close"/></svg></button>
+  </header>
+  <nav id="legalNav" data-i-aria-label="legal">
+    <button id="noticeTab" data-i="notices" aria-controls="noticePage">Rechtliche Hinweise</button>
+    <button id="privacyTab" data-i="privacy" aria-controls="privacyPage">Datenschutz</button>
+    <button id="licenceTab" data-i="licences" aria-controls="licencePage">Lizenzen</button>
+  </nav>
+  <div id="legalBody" tabindex="0">
+<article lang="de" id="noticePage" hidden>
+<h3>Rechtliche Hinweise</h3>
+<p>ReelAttic ist ein privates, nicht kommerzielles Softwareprojekt, das ausschließlich für den persönlichen Gebrauch des Entwicklers bestimmt ist.</p>
+<p>Die Anwendung richtet sich nicht an die Öffentlichkeit und wird nicht als Dienstleistung für Dritte angeboten.</p>
+<p>Kontakt: harri-mail(at)gmx.de</p>
+</article>
+<article lang="de" id="privacyPage" hidden>
+<h3>Datenschutzerklärung – ReelAttic</h3>
+<p>Stand: 25. Dezember 2026</p>
+<p>Geltungsbereich: ReelAttic 1.11.0 (WebApp über GitHub Pages und lokale HTML-Ausgabe)</p>
+<h4>1. Verantwortlicher und Kontakt</h4>
+<p>Verantwortlich für die Datenverarbeitung im Zusammenhang mit ReelAttic ist der unter <a href="#noticePage" data-notice>„Rechtliche Hinweise“</a> genannte Betreiber. Die Kontaktinformationen für Datenschutzanfragen und die Ausübung von Betroffenenrechten sind den <a href="#noticePage" data-notice>„Rechtlichen Hinweisen“</a> zu entnehmen.</p>
+<h4>2. Zweck und Nutzung</h4>
+<p>ReelAttic ist eine für den persönlichen Gebrauch entwickelte, nicht kommerzielle Anwendung zur Verwaltung, Vorschau und Wiedergabe eigener Videodateien. Die Anwendung benötigt kein Benutzerkonto. Der Betreiber stellt keine eigene serverseitige Benutzerverwaltung oder Cloud-Mediathek bereit.</p>
+<h4>3. Hosting und Zugriffsdaten</h4>
+<p>Die online erreichbare WebApp wird über GitHub Pages bereitgestellt. Empfänger technisch erforderlicher Verbindungsdaten ist GitHub (GitHub B.V., Prins Bernhardplein 200, 1097 JB Amsterdam, Niederlande, bzw. GitHub, Inc., 88 Colin P. Kelly Jr. St., San Francisco, CA 94107, USA, entsprechend der jeweils anwendbaren GitHub-Datenschutzerklärung).</p>
+<p>Damit die WebApp, ihre Dateien, Updates und optionalen Demoinhalte ausgeliefert werden können, werden bei Online-Aufrufen technisch notwendige Informationen an den Hostingdienst übertragen. Dazu zählen insbesondere die IP-Adresse, die angeforderten Ressourcen und gegebenenfalls weitere technisch übermittelte Browser- und Verbindungsinformationen. GitHub gibt ausdrücklich an, IP-Adressen von Besuchern von GitHub-Pages-Websites zu Sicherheitszwecken zu protokollieren und zu speichern, unabhängig von einer Anmeldung bei GitHub.</p>
+<p>Soweit der Betreiber für die Bereitstellung und die damit verbundene Verarbeitung verantwortlich ist, beruht diese auf Art. 6 Abs. 1 lit. f DSGVO. Das berechtigte Interesse besteht in der funktionsfähigen, sicheren und zuverlässigen Bereitstellung der WebApp. GitHub verarbeitet Zugriffsdaten auch für eigene Zwecke, insbesondere zur Sicherheit seiner Dienste. ReelAttic betreibt keine eigene serverseitige Zugriffsauswertung.</p>
+<p>Nach Angaben von GitHub richtet sich die Speicherdauer nach dem jeweiligen Verarbeitungszweck und gesetzlichen Pflichten. Eine konkrete Aufbewahrungsfrist für GitHub-Pages-Zugriffsprotokolle veröffentlicht GitHub in den hier verlinkten Informationen nicht.</p>
+<p>GitHub kann Daten auch in den USA und anderen Ländern verarbeiten. GitHub verweist in seiner Datenschutzerklärung auf seine Teilnahme am EU-US Data Privacy Framework sowie bei Übermittlungen in Länder ohne angemessenes Datenschutzniveau grundsätzlich auf die EU-Standardvertragsklauseln. Informationen zu den Garantien, zur jeweils zuständigen GitHub-Gesellschaft und zur Kontaktaufnahme sind dort verfügbar:</p>
+<ul>
+<li><a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Hinweise zu GitHub Pages und zur Datenerfassung</a></li>
+<li><a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Allgemeine Datenschutzerklärung von GitHub</a></li>
+<li><a href="https://www.dataprivacyframework.gov/" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Data Privacy Framework</a></li>
+</ul>
+<h4>4. Eigene Videos und lokale Mediathek</h4>
+<p>ReelAttic verarbeitet die Dateien und Ordner, die du über die Dateiauswahl oder eine entsprechende Ordnerfreigabe zur Verfügung stellst. Die App liest die für die Darstellung und Wiedergabe erforderlichen Informationen aus und erzeugt Vorschaubilder im Browser. Eigene Videodateien werden von ReelAttic weder auf GitHub Pages hochgeladen noch in eine eigene Cloud-Mediathek übertragen.</p>
+<p>Die Originaldateien bleiben an ihrem bisherigen Speicherort. Abhängig vom Browser und den Berechtigungen können lokal referenzierte Ordner erneut verbunden werden. Liegen die Originale beispielsweise bei einem in der Dateien-App eingebundenen Cloud-Speicheranbieter, erfolgt dessen gegebenenfalls notwendige Synchronisation oder Bereitstellung nach dessen eigenen Datenschutzbestimmungen.</p>
+<h4>5. Lokale Speicherung, Einstellungen und Offline-Nutzung</h4>
+<p>Die App verwendet browserseitige Speichertechnologien. Insbesondere können gespeichert werden:</p>
+<ul>
+<li>in IndexedDB: Dateinamen, Ordnerstruktur und -zuordnungen, lokale Kennungen, Dateigrößen, Änderungsdatum, Videolänge, Bildabmessungen, lokal erzeugte Vorschaubilder und letzte Wiedergabepositionen; bei unterstützten Browsern und aktiver Option zur automatischen Wiederverbindung auch Ordnerreferenzen; gegebenenfalls ausgeschlossene Unterordner;</li>
+<li>in Local Storage: Anzeige-, Sortier- und Wiedergabeeinstellungen, Option zur automatischen Wiederverbindung, verfügbare App-Version sowie die Daten der optionalen App-Sperre;</li>
+<li>im Session Storage: ein technischer Hinweisstatus zur Offline-Bereitschaft;</li>
+<li>im Cache Storage: App-Dateien für den Offline-Start und die Aktualisierung sowie separat die optional heruntergeladenen Demovideos.</li>
+</ul>
+<p>Nicht gespeichert werden Kopien eigener vollständiger Videodateien in der App-Datenbank. Suchbegriffe und der aktuelle Navigationszustand werden innerhalb der laufenden App-Sitzung verarbeitet. Die Suche erfolgt lokal.</p>
+<p>Die Speicherungen und Zugriffe dienen der von dir genutzten Mediathek, der Wiedergabe, der Wiederherstellung gewählter Einstellungen, der Zugriffssicherheit sowie der Offline- und Update-Funktion. Soweit diese Vorgänge für die ausdrücklich gewünschte Funktion unbedingt erforderlich sind, ist § 25 Abs. 2 Nr. 2 TDDDG einschlägig. Soweit dabei personenbezogene Daten in den Anwendungsbereich der DSGVO fallen, dient Art. 6 Abs. 1 lit. f DSGVO der funktionsfähigen, sicheren und datensparsamen Nutzung der Anwendung. Optionale, nicht unbedingt erforderliche Speicherzugriffe bedürfen, soweit gesetzlich erforderlich, der vorherigen Einwilligung nach § 25 Abs. 1 TDDDG; eine darauf gestützte weitergehende personenbezogene Verarbeitung bedarf einer entsprechenden DSGVO-Rechtsgrundlage.</p>
+<p>ReelAttic setzt im eigenen Anwendungscode keine Cookies ein und enthält keine integrierten Analyse-, Werbe- oder Trackingdienste. Diese Aussage betrifft nicht die eigenständige Verarbeitung durch Hostinganbieter, Browser, Betriebssystem oder andere von dir gewählte Dienste.</p>
+<h4>6. PIN und Geräteanmeldung</h4>
+<p>Die App bietet eine optionale lokale PIN-Sperre. Gespeichert werden ein mit zufälligem Salt und PBKDF2/SHA-256 abgeleiteter Prüfwert, Angaben zur PIN-Länge sowie gegebenenfalls Zähler und Zeitangaben für fehlgeschlagene Versuche. Die PIN wird nicht im Klartext dauerhaft gespeichert und nicht an einen ReelAttic-Server gesendet.</p>
+<p>Bei unterstützten Geräten kann zusätzlich die Geräteanmeldung (z. B. Face ID, Touch ID oder Gerätecode) über WebAuthn eingerichtet werden. Die Authentifizierung wird durch den Browser und den vom Betriebssystem bereitgestellten Authentifikator durchgeführt. ReelAttic erhält keine biometrischen Rohdaten. Zur lokalen Prüfung speichert die App die Kennung des Passkeys, eine zufällig erzeugte Benutzerkennung und den öffentlichen Schlüssel. Der private Schlüssel verbleibt im jeweiligen Passkey-System. Je nach Gerätekonfiguration und Credential-Anbieter können Passkeys über dessen Dienste synchronisiert werden, beispielsweise über den iCloud-Schlüsselbund.</p>
+<p>Die PIN- und Geräteanmeldung sperren die App-Oberfläche, nicht den Aufruf der öffentlich gehosteten WebApp oder die Originaldateien. Der lokal gespeicherte Katalog ist dadurch nicht zusätzlich verschlüsselt. Ein bereits gestartetes Bild-in-Bild-Systemfenster kann trotz App-Sperre sichtbar bleiben.</p>
+<h4>7. Demomodus und Updates</h4>
+<p>Der freiwillige Demomodus verwendet neun fest vorgegebene Beispielvideos. In der Online-WebApp werden diese bei Bedarf ausschließlich von ihrem GitHub-Pages-Verzeichnis abgerufen, auf Integrität geprüft und gegebenenfalls im Browsercache vorgehalten. Der Demokatalog und seine Wiedergabepositionen bleiben von der persönlichen Mediathek getrennt und werden beim Beenden der Demo verworfen. Bereits zwischengespeicherte Demovideos können im Cache verbleiben.</p>
+<p>Die Online-WebApp prüft beim Start sowie wiederkehrend während der Nutzung und bei Bedarf auf verfügbare Aktualisierungen. Dabei ruft sie Versionsinformationen und beim von dir ausgelösten Update die erforderlichen App-Dateien vom selben Hosting-Ursprung ab. Persönliche Dateinamen, Vorschaubilder, Suchbegriffe, PIN und Inhaltsdaten eigener Videos sind nicht Bestandteil dieser Update-Anfragen. Der Hostinganbieter erhält bei diesen Abrufen die technisch erforderlichen Zugriffsdaten nach Abschnitt 3.</p>
+<h4>8. Teilen und Zwischenablage</h4>
+<p>Wenn du die Funktion „Teilen“ auswählst, übergibt ReelAttic die ausgewählte Originaldatei an das System-Teilen-Menü. Ob und an wen die Datei anschließend weitergegeben oder hochgeladen wird, hängt von deiner Auswahl und dem jeweiligen Zielanbieter ab. Beim Kopieren eines Dateinamens wird dieser an die Systemzwischenablage übergeben, soweit der Browser dies unterstützt. Für die anschließende Verarbeitung durch andere Apps oder Dienste gelten deren eigene Datenschutzinformationen.</p>
+<h4>9. Lokale HTML-Ausgabe</h4>
+<p>Bei ausschließlicher Ausführung der dafür vorgesehenen lokalen HTML-Einzeldatei sind die Demovideos und die Anwendungsressourcen eingebettet. Diese Ausgabe enthält keine automatische Online-Update-Prüfung und keinen Service Worker; ausgehende Netzwerkverbindungen des App-Codes sind gesperrt. Der GitHub-Pages-Hostingabschnitt betrifft dann nicht den rein lokalen Betrieb dieser Datei.</p>
+<p>Bei Öffnung oder Speicherung über einen Drittanbieter wie Dropbox können dessen eigene Datei-, Synchronisations- und Zugriffsdatenverarbeitungen stattfinden. Die dauerhafte lokale Speicherung und Geräteanmeldung hängen von der jeweiligen Ausführungsumgebung ab.</p>
+<h4>10. Speicherdauer und Löschung</h4>
+<p>Der lokal gespeicherte Videokatalog, Vorschaubilder und Wiedergabepositionen bleiben grundsätzlich bis zur Entfernung der betroffenen Mediathek, zum Löschen der Browser-/WebApp-Daten oder einer Löschung durch den Browser erhalten. Das Entfernen aller Mediatheken in der App löscht den lokalen Katalog einschließlich gespeicherter Ordnerreferenzen und Ausschlüsse, soweit technisch erfolgreich. Es löscht keine Originalvideodateien und setzt nicht alle übrigen App-Einstellungen und Caches zurück.</p>
+<p>Die PIN und die Zuordnung zur Geräteanmeldung können in den Einstellungen deaktiviert werden. Einen im Passwortmanager registrierten Passkey musst du gegebenenfalls separat dort löschen. Weitere lokale Einstellungen und App-/Demo-Caches lassen sich über die Datenverwaltung des jeweiligen Browsers bzw. der WebApp entfernen. Dabei können der Offline-Start, alle lokalen Mediatheken und Einstellungen verloren gehen; auf einer gemeinsam genutzten Web-Origin können auch andere dort gespeicherte Webdaten betroffen sein. Die Aufbewahrung von Hostingdaten richtet sich nach Abschnitt 3.</p>
+<p>Über Einstellungen → Rechtliches → Alle ReelAttic-Daten löschen kannst du nach Bestätigung den lokalen Katalog, Ordnerreferenzen, Vorschaubilder, Wiedergabestände, Einstellungen, PIN und die lokale Passkey-Zuordnung dieser Ausgabe entfernen. Die WebApp entfernt auch ihre von ReelAttic verwalteten Offline- und Demo-Caches sowie ihre Service-Worker-Registrierung. Für den nächsten Online-Start werden App-Dateien neu geladen. Schließe vor der Löschung weitere ReelAttic-Fenster. Bei einem Fehler prüfe die Meldung in der App.</p>
+<p>Originalvideos, die lokale HTML-Datei samt eingebetteten Beispielen, andere Browserprofile, Systemfreigaben, der Passwortmanager und Daten bei externen Anbietern bleiben davon unberührt. Browser und Betriebssystem können eigene Zwischenspeicher führen.</p>
+<h4>11. Kontaktaufnahme</h4>
+<p>Wenn du über die unter <a href="#noticePage" data-notice>„Rechtliche Hinweise“</a> angegebene Kontaktmöglichkeit eine Anfrage sendest, werden die übermittelten Kontaktdaten und der Inhalt der Nachricht zur Bearbeitung der Anfrage verarbeitet. Rechtsgrundlage ist, soweit einschlägig, Art. 6 Abs. 1 lit. f DSGVO (Interesse an der Bearbeitung von Anfragen) oder Art. 6 Abs. 1 lit. c DSGVO bei Erfüllung gesetzlicher Datenschutzpflichten. Zur Bearbeitung der Nachricht wird der E-Mail-Dienst GMX genutzt. Die Daten werden gelöscht, sobald der Zweck der Anfragebearbeitung entfallen ist, sofern gesetzliche Pflichten oder die erforderliche Geltendmachung, Ausübung oder Verteidigung von Rechtsansprüchen keine weitere Aufbewahrung rechtfertigen.</p>
+<h4>12. Rechte betroffener Personen</h4>
+<p>Soweit die DSGVO Anwendung findet, bestehen unter den jeweiligen gesetzlichen Voraussetzungen insbesondere folgende Rechte:</p>
+<ul>
+<li>Auskunft (Art. 15 DSGVO), Berichtigung (Art. 16) und Löschung (Art. 17);</li>
+<li>Einschränkung der Verarbeitung (Art. 18);</li>
+<li>Datenübertragbarkeit (Art. 20), soweit deren Voraussetzungen vorliegen;</li>
+<li>Widerspruch gegen eine auf berechtigte Interessen gestützte Verarbeitung aus Gründen, die sich aus deiner besonderen Situation ergeben (Art. 21);</li>
+<li>jederzeitiger Widerruf einer gegebenenfalls erteilten Einwilligung mit Wirkung für die Zukunft (Art. 7 Abs. 3);</li>
+<li>Beschwerde bei einer Datenschutzaufsichtsbehörde (Art. 77), insbesondere am gewöhnlichen Aufenthaltsort, Arbeitsplatz oder Ort des mutmaßlichen Verstoßes.</li>
+</ul>
+<p>Eine Übersicht der <a href="https://www.datenschutzkonferenz-online.de/datenschutzaufsichtsbehoerden.html" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">deutschen Datenschutzaufsichtsbehörden</a> ist über die Datenschutzkonferenz abrufbar.</p>
+<p>Zur Wahrnehmung dieser Rechte kannst du die Kontaktdaten unter <a href="#noticePage" data-notice>„Rechtliche Hinweise“</a> nutzen. Für Verarbeitungen, für welche GitHub eigenständig verantwortlich ist, kannst du dich auch an die in dessen Datenschutzerklärung genannten Kontaktstellen wenden.</p>
+<h4>13. Bereitstellung von Daten und automatisierte Entscheidungen</h4>
+<p>Die Bereitstellung technischer Verbindungsdaten ist für die Auslieferung der Online-WebApp erforderlich. Die Freigabe eigener Videos sowie die Nutzung von Demomodus, Teilen und App-Sperre sind freiwillig; ohne Freigabe können die betreffenden eigenen Videos nicht angezeigt oder abgespielt werden. ReelAttic trifft keine automatisierten Entscheidungen mit rechtlicher oder vergleichbar erheblicher Wirkung im Sinne von Art. 22 DSGVO und betreibt kein Profiling.</p>
+</article>
+<article lang="de" id="licencePage" hidden>
+<h3>Lizenzen und Urheberrechte</h3>
+<p>Stand: 25. Dezember 2026 · ReelAttic 1.11.0</p>
+<h4>Über ReelAttic</h4>
+<p>ReelAttic ist ein unabhängiges, nicht kommerzielles Softwareprojekt für die persönliche Verwaltung und Wiedergabe eigener Videos.</p>
+<p>Für den projektspezifischen Programmcode, die Gestaltung und die Projektinhalte wird keine allgemeine Open-Source-Lizenz eingeräumt. Soweit Rechte daran bestehen, bleiben diese den jeweiligen Rechteinhabern vorbehalten. Gesetzlich zulässige Nutzungen und die für die auf GitHub öffentlich bereitgestellten Inhalte geltenden GitHub-Nutzungsbedingungen bleiben unberührt.</p>
+<h4>Software und Schriftarten</h4>
+<p>ReelAttic verwendet HTML, CSS, JavaScript und die Funktionen des jeweiligen Browsers und Betriebssystems. In Version 1.11.0 sind keine separat eingebundenen Drittanbieter-Softwarebibliotheken oder mitgelieferten Schriftdateien identifiziert. Die Darstellung verwendet die auf dem Gerät verfügbaren Systemschriften.</p>
+<p>Die Rechte an Browsern, Betriebssystemen, Systemschriften und deren Bestandteilen verbleiben bei den jeweiligen Rechteinhabern.</p>
+<h4>Symbole und Gestaltung</h4>
+<p>Die Benutzeroberfläche verwendet lokal definierte SVG-Symbole sowie das ReelAttic-Filmstreifenmotiv als App-Symbol. Die Rechte an geschützten Gestaltungselementen verbleiben bei den jeweiligen Rechteinhabern.</p>
+<h4>Beispielvideos und KI-generierte Inhalte</h4>
+<p>Die Demo-Mediathek enthält neun zu Demonstrationszwecken erstellte Beispielvideos:</p>
+<ul>
+<li>Namibia: Deadvlei, Etosha, Sossusvlei</li>
+<li>Natur: Küste, Wald, Wasserfall</li>
+<li>Südtirol: Karersee, Seceda, Seiser Alm</li>
+</ul>
+<p>Die Bildmotive wurden mit KI erzeugt und anschließend durch digitale Kamerabewegungen und Schnitt animiert. Es handelt sich nicht um authentische Reiseaufnahmen. Die Motive können von tatsächlichen Landschaften und Orten abweichen. Die Vorschaubilder stammen aus den jeweiligen Videos. Alle neun Demovideos sind ohne Audiospur; sie enthalten weder Musik noch Sprachaufnahmen.</p>
+<p>Der Einsatz der Beispielmedien dient ausschließlich der Erläuterung der Funktionen von ReelAttic. Eine darüber hinausgehende Lizenz zur Nutzung geschützter Projektinhalte wird hierdurch nicht eingeräumt.</p>
+<h4>Eigene Videos</h4>
+<p>Die Rechte an importierten Videos und den daraus erzeugten Vorschaubildern bleiben bei den jeweiligen Rechteinhabern. ReelAttic erwirbt daran keine Rechte. Für die rechtmäßige Nutzung und eine gegebenenfalls erfolgende Weitergabe eigener Medien ist der jeweilige Nutzer verantwortlich.</p>
+<h4>Marken und Dienste Dritter</h4>
+<p>Apple, iPad, Face ID und Touch ID sind Marken von Apple Inc. Andere verwendete Produkt- und Dienstnamen können Marken ihrer jeweiligen Inhaber sein. Sie werden zur sachlichen Beschreibung der Kompatibilität, Gerätefunktionen oder verwendeten Dienste genannt.</p>
+<p>ReelAttic ist ein unabhängiges Projekt und steht in keiner offiziellen Verbindung zu Apple, GitHub oder Dropbox. Eine Unterstützung oder Genehmigung durch diese Unternehmen wird nicht behauptet.</p>
+<h4>Kontakt</h4>
+<p>Hinweise zu möglichen Rechteverletzungen können über die unter <a href="#noticePage" data-notice>„Rechtliche Hinweise“</a> angegebenen Kontaktmöglichkeiten mitgeteilt werden.</p>
+</article>
+  </div>
+</dialog>
+<dialog class="panel-dialog" id="resetDialog" data-web="yes" aria-labelledby="resetHeading" aria-describedby="resetWhat resetKeep">
+  <h2 tabindex="-1" id="resetHeading" autofocus data-i="resetAsk">Alle lokalen App-Daten löschen?</h2>
+  <div id="resetDetails">
+    <p id="resetWhat" data-i="resetWhat"></p>
+    <p id="resetCache" data-i="resetCache"></p>
+    <p id="resetKeep" data-i="resetKeep"></p>
+  </div>
+  <p id="resetStatus" role="status" aria-live="polite"></p>
+  <div class="remove-buttons">
+    <button class="text-button" id="resetCancel" data-i="resetCancel">Abbrechen</button>
+    <button class="text-button" id="resetConfirm" data-i="resetDelete">Endgültig löschen</button>
+    <button class="primary-button" id="resetRestart" data-i="restartApp" hidden>App neu starten</button>
+  </div>
+</dialog>
 <script src="./languages.js"></script>
 <script type="module" src="./app.js"></script>
 <script defer src="./offline.js"></script>

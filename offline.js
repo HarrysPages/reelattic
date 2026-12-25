@@ -3,6 +3,7 @@
   const appMode=navigator.standalone===true || window.matchMedia('(display-mode: standalone)').matches;
   const note=document.getElementById('installNote');
   const show=(msg,ok=false)=>{
+    if(window.reelErasing)return;
     panel.textContent=msg;
     if(!ok || !sessionStorageRead()){
       note.textContent=msg;
@@ -14,14 +15,17 @@
   function sessionStorageRead(){try{return sessionStorage.getItem('mediathek.ready.180');}catch{return false;}}
   const unavailable=tr('offlineFail');
   async function check(){
+    if(window.reelErasing)return;
     if(!window.isSecureContext || !('serviceWorker' in navigator))return show(unavailable);
     const worker=navigator.serviceWorker;
     let timer=setTimeout(()=>show(unavailable),12000);
     try{
       const path=new URL('sw.js',location.href).href;
       let registration=await worker.getRegistration('./');
+      if(window.reelErasing)return;
       if(!registration || registration.active?.scriptURL!==path){
-        registration=await worker.register('./sw.js',{scope:'./',updateViaCache:'none'});
+        window.reelRegistration=worker.register('./sw.js',{scope:'./',updateViaCache:'none'});
+        registration=await window.reelRegistration;
       }
       await worker.ready;
       if(!worker.controller)await new Promise(resolve=>worker.addEventListener('controllerchange',resolve,{once:true}));
@@ -106,12 +110,13 @@
     await cache.put(pointer,new Response(next));
   }
   async function run(apply=false){
-    if(busy || document.documentElement?.dataset?.demo)return;
+    if(window.reelErasing || busy || document.documentElement?.dataset?.demo)return;
     if(apply)window.installingReelAttic=true;
     busy=true;lastCheck=Date.now();key=apply?'doingUpdate':'checkingUpdate';display();
     const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),apply?60000:12000);
     try{
       const info=await fetchRelease(abort.signal);
+      if(window.reelErasing)return;
       if(available && newer(available,info.version))throw Error();
       if(newer(info.version,current)){
         available=info.version;
@@ -157,6 +162,7 @@ const demoMedia = [
     const hex=Array.from(new Uint8Array(sum),n=>n.toString(16).padStart(2,'0')).join('');
     return hex===hash?bytes:null;
   }
+  window.reelDemoWrites=new Set();
   window.loadDemoMovies=async signal=>{
     const scope=new URL('./',location.href).href;
     let cache;
@@ -170,7 +176,11 @@ const demoMedia = [
         bytes=await verified(res,hash);
         if(!bytes)throw Error('Incomplete demo asset');
         if(!signal.aborted && cache){
-          try{await cache.put(url,new Response(bytes,{headers:{'Content-Type':'video/mp4'}}));}catch{}
+          let write;
+          try{
+            write=cache.put(url,new Response(bytes,{headers:{'Content-Type':'video/mp4'}}));
+            window.reelDemoWrites.add(write);await write;
+          }catch{}finally{window.reelDemoWrites.delete(write);}
         }
       }
       const file=new File([bytes],name+'.mp4',{type:'video/mp4',lastModified:Date.parse(date)});
@@ -181,3 +191,44 @@ const demoMedia = [
     }));
   };
 })();
+
+// Restrict the reset to this installation. Other sites on the same origin keep their data.
+window.eraseOfflineData=async()=>{
+  const scope=new URL('./',location.href).href;
+  const key='reelattic.available:'+scope;
+  let failed=false;
+  try{localStorage.removeItem(key);if(localStorage.getItem(key)!==null)failed=true;}catch{failed=true;}
+  try{
+    await window.reelRegistration;
+    if('serviceWorker' in navigator){
+      const worker=await navigator.serviceWorker.getRegistration(scope);
+      if(worker?.scope===scope && [worker.active,worker.waiting,worker.installing].some(x=>x?.scriptURL===scope+'sw.js')){
+        if(!await worker.unregister())failed=true;
+      }
+    }
+  }catch{failed=true;}
+  try{
+    if('caches' in window){
+      await Promise.allSettled([...window.reelDemoWrites]);
+      const versions=['12','13','14','15','16','161','162','163','170','180'];
+      const shells=versions.map(tag=>'mediathek-ipad-shell-'+tag);
+      const bundle='reelattic-bundle:'+scope;
+      for(const name of await caches.keys()){
+        if(shells.includes(name)){
+          const cache=await caches.open(name);
+          for(const req of await cache.keys()){
+            const url=new URL(req.url);
+            if(url.href.startsWith(scope) && /^(index\.html|\.installed-shell|icon-(180|192|512)\.png|manifest\.webmanifest|app\.css|(app|catalog-model|reel-player|offline|languages)\.js)$/.test(url.href.slice(scope.length))){
+              if(!await cache.delete(req))failed=true;
+            }
+          }
+          if(!(await cache.keys()).length)await caches.delete(name);
+        }else if(name==='reelattic-demo-v1:'+scope ||
+          (name.startsWith(bundle) && /^\d+\.\d+\.\d+$/.test(name.slice(bundle.length)))){
+          if(!await caches.delete(name))failed=true;
+        }
+      }
+    }
+  }catch{failed=true;}
+  if(failed)throw Error('Could not clear offline storage');
+};

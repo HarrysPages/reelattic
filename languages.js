@@ -1777,6 +1777,134 @@ Object.assign(strings, {
     "En Ajustes tienes el tema, las miniaturas, el PIN, Face ID y la reconexión automática."
   ]
 });
+Object.assign(strings, {
+  "legal": [
+    "Rechtliches",
+    "Legal",
+    "Informations légales",
+    "Informazioni legali",
+    "Información legal"
+  ],
+  "notices": [
+    "Rechtliche Hinweise",
+    "Legal notice",
+    "Mentions légales",
+    "Note legali",
+    "Aviso legal"
+  ],
+  "privacy": [
+    "Datenschutz",
+    "Privacy",
+    "Confidentialité",
+    "Privacy",
+    "Privacidad"
+  ],
+  "licences": [
+    "Lizenzen",
+    "Licences",
+    "Licences",
+    "Licenze",
+    "Licencias"
+  ],
+  "germanText": [
+    "Deutsch",
+    "German",
+    "Allemand",
+    "Tedesco",
+    "Alemán"
+  ],
+  "aiDemo": [
+    "KI-generierte Beispielvideos. Keine realen Reiseaufnahmen.",
+    "AI-generated sample videos. No real travel footage.",
+    "Vidéos de démonstration générées par IA. Aucune prise de vue réelle.",
+    "Video di esempio generati con IA. Nessuna ripresa reale di viaggio.",
+    "Vídeos de ejemplo generados con IA. No son grabaciones reales de viajes."
+  ],
+  "resetTitle": [
+    "Alle ReelAttic-Daten löschen",
+    "Delete all ReelAttic data",
+    "Supprimer toutes les données ReelAttic",
+    "Elimina tutti i dati di ReelAttic",
+    "Eliminar todos los datos de ReelAttic"
+  ],
+  "resetAsk": [
+    "Alle lokalen App-Daten löschen?",
+    "Delete all local app data?",
+    "Supprimer toutes les données locales de l’appli ?",
+    "Eliminare tutti i dati locali dell’app?",
+    "¿Eliminar todos los datos locales de la app?"
+  ],
+  "resetWhat": [
+    "In dieser App werden Mediatheken, Ordnerverweise, Vorschaubilder, Wiedergabestände, Einstellungen, PIN und Geräteanmeldung unwiderruflich entfernt. Schließe vorher weitere ReelAttic-Fenster.",
+    "This permanently removes libraries, folder links, thumbnails, playback positions, preferences, PIN and device sign-in in this app. Close other ReelAttic windows first.",
+    "Les bibliothèques, accès aux dossiers, vignettes, positions, réglages, code PIN et connexion sur cet appareil seront effacés de l’appli. Ferme les autres fenêtres ReelAttic.",
+    "Verranno rimossi librerie, riferimenti, miniature, posizioni, impostazioni, PIN e accesso sul dispositivo. Chiudi le altre finestre di ReelAttic.",
+    "Se borrarán videotecas, referencias, miniaturas, posiciones, ajustes, PIN y acceso del dispositivo en esta app. Cierra las demás ventanas de ReelAttic."
+  ],
+  "resetKeep": [
+    "Deine Originalvideos und die HTML-Datei bleiben erhalten. Einen Passkey im Passwortmanager musst du dort separat löschen.",
+    "Your original videos and HTML file stay in place. Delete any passkey separately in your password manager.",
+    "Tes vidéos originales et le fichier HTML sont conservés. Supprime séparément la clé d’accès dans ton gestionnaire de mots de passe.",
+    "I video originali e il file HTML restano intatti. Elimina separatamente la passkey nel gestore delle password.",
+    "Los vídeos originales y el archivo HTML se conservan. Elimina la llave de acceso por separado en tu gestor de contraseñas."
+  ],
+  "resetCache": [
+    "Auch die Offline-App und der Demo-Cache werden entfernt. Für den nächsten Start brauchst du Internet.",
+    "Offline app files and cached demos will also be removed. The next launch needs internet access.",
+    "Les fichiers hors ligne et le cache de la démo seront effacés. Le prochain démarrage nécessite Internet.",
+    "Saranno rimossi anche i file offline e la cache demo. Il prossimo avvio richiede Internet.",
+    "También se eliminarán la caché sin conexión y los ejemplos guardados. Necesitarás internet para volver a abrir la app."
+  ],
+  "resetDelete": [
+    "Endgültig löschen",
+    "Delete permanently",
+    "Supprimer définitivement",
+    "Elimina definitivamente",
+    "Eliminar definitivamente"
+  ],
+  "resetCancel": [
+    "Abbrechen",
+    "Cancel",
+    "Annuler",
+    "Annulla",
+    "Cancelar"
+  ],
+  "resetWorking": [
+    "App-Daten werden gelöscht …",
+    "Deleting app data…",
+    "Suppression en cours…",
+    "Eliminazione in corso…",
+    "Eliminando datos…"
+  ],
+  "resetDone": [
+    "Lokale ReelAttic-Daten gelöscht.",
+    "Local ReelAttic data deleted.",
+    "Données locales de ReelAttic supprimées.",
+    "Dati locali di ReelAttic eliminati.",
+    "Datos locales de ReelAttic eliminados."
+  ],
+  "resetError": [
+    "Löschung unvollständig. Schließe alle ReelAttic-Fenster und versuche es erneut. Prüfe bei Bedarf die Websitedaten.",
+    "Deletion incomplete. Close all ReelAttic windows and try again. Check site data if needed.",
+    "Suppression incomplète. Ferme les fenêtres ReelAttic et réessaie. Vérifie les données du site si nécessaire.",
+    "Eliminazione incompleta. Chiudi le finestre di ReelAttic e riprova. Controlla i dati del sito.",
+    "Eliminación incompleta. Cierra las ventanas de ReelAttic e inténtalo de nuevo. Revisa los datos del sitio."
+  ],
+  "restartApp": [
+    "App neu starten",
+    "Restart app",
+    "Redémarrer",
+    "Riavvia app",
+    "Reiniciar app"
+  ],
+  "resetOther": [
+    "App-Daten wurden in einem anderen Fenster geändert. Starte die App neu.",
+    "App data changed in another window. Restart the app.",
+    "Les données ont changé dans une autre fenêtre. Redémarre l’appli.",
+    "Dati modificati in un’altra finestra. Riavvia l’app.",
+    "Los datos cambiaron en otra ventana. Reinicia la app."
+  ]
+});
 const supported=['de','en','fr','it','es'];
 function preferredLanguage(nav){
   for(const entry of [...(nav.languages||[]),nav.language||'']){

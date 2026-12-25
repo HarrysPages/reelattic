@@ -5,14 +5,15 @@ const $ = id => document.getElementById(id);
 const state = {demo:null,items:[],root:null,folder:null,query:'',history:[],view:'grid',size:'medium',theme:'system',batches:0,serial:0,posterQueue:[],posterRunning:0,cards:new Map(),currentVideo:null,toastTimer:null,locked:false,storageAvailable:null,restoring:true};
 const store = {
   get(key,fallback='') { try { return localStorage.getItem('mediathek.'+key) ?? fallback; } catch { return fallback; } },
-  set(key,value) { try { localStorage.setItem('mediathek.'+key,value);return true; } catch { return false; } },
-  del(key) { try { localStorage.removeItem('mediathek.'+key); } catch {} }
+  set(key,value) { if(window.reelErasing)return false;try { localStorage.setItem('mediathek.'+key,value);return true; } catch { return false; } },
+  del(key) { if(window.reelErasing)return;try { localStorage.removeItem('mediathek.'+key); } catch {} }
 };
 // Catalogue data, thumbnails and optional directory references only. Never store File or video bytes.
 const persistence = (() => {
   let opening;
   let writes = Promise.resolve();
   function open() {
+    if(window.reelErasing)return Promise.resolve(null);
     if (opening) return opening;
     opening = new Promise(resolve => {
       if (!('indexedDB' in window)) { resolve(null); return; }
@@ -25,7 +26,11 @@ const persistence = (() => {
       try { request = indexedDB.open('mediathek-lokal-katalog-v1', 1); }
       catch { finish(null); return; }
       request.onupgradeneeded = () => { const db=request.result; if (!db.objectStoreNames.contains('videos')) db.createObjectStore('videos',{keyPath:'key'}); };
-      request.onsuccess = () => finish(request.result);
+      request.onsuccess = () => {
+        const db=request.result;
+        db.onversionchange=()=>{db.close();otherWindowReset();};
+        finish(db);
+      };
       request.onerror = () => finish(null);
       request.onblocked = () => finish(null);
     });
@@ -78,7 +83,19 @@ const persistence = (() => {
     });
     return writes;
   }
-  return {load,save,saveMany,clear,directory};
+  async function destroy(){
+    await writes;
+    const db=await opening;
+    db?.close?.();
+    opening=null;
+    if(!('indexedDB' in window))return;
+    return new Promise((resolve,reject)=>{
+      const req=indexedDB.deleteDatabase('mediathek-lokal-katalog-v1');
+      req.onerror=req.onblocked=()=>reject(Error('Catalogue busy'));
+      req.onsuccess=()=>resolve();
+    });
+  }
+  return {load,save,saveMany,clear,directory,destroy};
 })();
 const el = (tag,className,text) => {const e=document.createElement(tag);if(className)e.className=className;if(text!==undefined)e.textContent=text;return e;};
 const icon = (id,cls='') => {const e=document.createElementNS('http://www.w3.org/2000/svg','svg');if(cls)e.setAttribute('class',cls);e.setAttribute('aria-hidden','true');const use=document.createElementNS('http://www.w3.org/2000/svg','use');use.setAttribute('href','#'+id);e.append(use);return e;};
@@ -337,7 +354,7 @@ function* planImport(entries,fallbackRoot,fromDirectory,refreshName,handle,known
     selected:loose.size>0 || folders.size>0};
 }
 function addFiles(entries,fallbackRoot='',fromDirectory=false,refreshName=null,handle=null,knownId=null,relink=null){
-  if(state.demo)return;
+  if(window.reelErasing || state.demo)return;
   if(state.locked || pendingImport || state.currentVideo || state.restoring)return;
   continueImport(planImport(entries,fallbackRoot,fromDirectory,refreshName,handle,knownId,relink));
 }
@@ -643,7 +660,7 @@ function pickOriginals(target=null){if(state.demo)return demoNotice();
 }
 // Reopen only known catalogue paths. No permissions prompt, source guessing or deletion.
 async function autoConnect(){
-  if(state.demo || connecting || !autoReconnect || !storedFolders.size || state.locked || document.visibilityState==='hidden')return;
+  if(window.reelErasing || state.demo || connecting || !autoReconnect || !storedFolders.size || state.locked || document.visibilityState==='hidden')return;
   const visit=lockVisit;
   const valid=()=>autoReconnect && visit===lockVisit && !state.locked && !pendingImport && !state.currentVideo && !state.scanning;
   if(!valid())return;
@@ -914,6 +931,7 @@ function buildMenu(){
 }
 function toggleLibraryMenu(open){$('libraryMenu').hidden=!open;if(open)$('libraryMenu').focus({preventScroll:true});$('libraryButton').setAttribute('aria-expanded',String(open));}
 function render(targetItem=null){
+  if(window.reelErasing)return;
   if(actions.open)dismissActions();
   actionRevision++;
   clearTimeout(searchTimer);pendingSearch=false;
@@ -1889,7 +1907,8 @@ function renderPinSettings(){
 // A PIN submitted before leaving the app must not unlock a later visit.
 let lockVisit=0;
 function lockApp(keepMovie=false){
-  if(!loadPin() || state.locked)return;
+  if(window.reelErasing || !loadPin() || state.locked)return;
+  closeDialog(legalPanel);closeDialog(resetPanel);
   state.locked=true;resetPull();$('reconnectBar').hidden=true;
   cancelDevice();displayDevice();
   document.documentElement.dataset.locked='true';
@@ -1920,6 +1939,7 @@ $('unlockForm').addEventListener('submit',async e=>{e.preventDefault();if(unlock
   finally{unlocking=false;$('unlockPin').readOnly=false;}
 });
 document.addEventListener('visibilitychange',()=>{
+  if(window.reelErasing)return;
   if(document.visibilityState==='hidden'){
     lockVisit++;cancelDevice();closeSort();
     pausePosters();stopInlinePreview();$('unlockPin').value='';
@@ -1930,6 +1950,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 async function restoreCatalog(){
   const records=await persistence.load();
+  if(window.reelErasing)return;
   for(const row of records){
     if(autoReconnect && row?.handle?.kind==='directory' && row.key===directoryKey(row.sourceId))
       storedFolders.set(row.sourceId,row.handle);
@@ -1948,7 +1969,7 @@ async function restoreCatalog(){
   render();await autoConnect();
 }
 function canSwipe(){
-  return !$('manageDialog').open && !$('removeDialog').open && $('sortMenu').hidden && !pendingImport && !actions.open && !$('infoDialog').open && !$('copyDialog').open && !$('back').hidden && !state.locked && !state.currentVideo && $('libraryMenu').hidden &&
+  return !legalPanel.open && !resetPanel.open && !$('manageDialog').open && !$('removeDialog').open && $('sortMenu').hidden && !pendingImport && !actions.open && !$('infoDialog').open && !$('copyDialog').open && !$('back').hidden && !state.locked && !state.currentVideo && $('libraryMenu').hidden &&
     !$('settingsDialog').open && !$('addDialog').open;
 }
 const topbar=document.querySelector?.('.topbar');
@@ -2022,6 +2043,7 @@ document.addEventListener('touchend',event=>{
   }
 },{passive:false});
 window.addEventListener?.('languagechange',()=>{
+  if(window.reelErasing)return;
   syncReconnect();
   catalogIndex=null;folderSort=new Intl.Collator(locale,{numeric:true,sensitivity:'base'});
   applySettings();render();
@@ -2150,6 +2172,118 @@ $('demoPrev').onclick=()=>changeLesson(-1);
 $('demoNext').onclick=()=>changeLesson(1);
 $('leaveDemo').onclick=endDemo;
 window.addEventListener?.('pagehide',()=>{if(state.demo)endDemo();});
+
+// The legal reader has no route into settings, even when opened above the lock.
+const legalPanel=$('legalDialog'),resetPanel=$('resetDialog');
+function displayLegal(page){
+  if(window.reelErasing || state.demo)return;
+  if(state.locked && !legalPanel.open){lockVisit++;cancelDevice();$('unlockPin').value='';}
+  for(const name of ['notice','privacy','licence']){
+    $(name+'Page').hidden=page!==name;
+    $(name+'Tab').setAttribute('aria-current',String(page===name));
+  }
+  showDialog(legalPanel);
+  $('legalBody').scrollTop=0;
+  $(page+'Tab').scrollIntoView?.({block:'nearest',inline:'nearest'});
+  schedulePinViewport();
+}
+for(const name of ['notice','privacy','licence']){
+  $(name+'Tab').onclick=()=>displayLegal(name);
+}
+$('openNotice').onclick=()=>displayLegal('notice');
+$('openLicence').onclick=()=>displayLegal('licence');
+for(const id of ['welcomePrivacy','lockPrivacy','openPrivacy'])$(id).onclick=()=>displayLegal('privacy');
+$('legalBody').addEventListener('click',event=>{
+  if(!event.target.closest('a[data-notice]'))return;
+  event.preventDefault();displayLegal('notice');$('legalBody').focus({preventScroll:true});
+});
+allowBackdrop(legalPanel);
+
+// Stop pending writes and invalidate all previously captured playback and import callbacks.
+// The final dialog cannot dismiss into a stale copy of the library.
+function retireSession(){
+  if(window.reelErasing)return;
+  window.reelErasing=true;lockVisit++;returnGeneration++;actionRevision++;
+  document.documentElement.dataset.retired='true';
+  delete document.documentElement.dataset.locked;
+  clearTimeout(searchTimer);clearTimeout(state.toastTimer);
+  for(const item of state.items)item.detached=true;
+  if(state.demo)state.demo.controller?.abort();
+  state.demo=null;
+  cancelDevice();cancelImport();stopInfoProbe();resetPosterQueue();
+  stopInlinePreview();if(state.currentVideo)closePlayer();
+  slotObserver?.disconnect();posterObserver?.disconnect();
+  for(const item of state.items){
+    if(item.url)URL.revokeObjectURL(item.url);
+    item.file=null;item.url=null;item.poster='';
+  }
+  excluded.clear();storedFolders.clear();sessionFolders.clear();
+  catalogIndex=renderedIndex=null;state.cards.clear();
+  Object.assign(state,{items:[],root:null,folder:null,query:'',history:[]});
+  for(const id of ['filesInput','refreshInput','folderInput','searchInput','unlockPin']){
+    $(id).value='';$(id).relink=null;
+  }
+  for(const id of ['catalog','chips','libraryMenu','pinState'])$(id).replaceChildren();
+  $('unlockError').textContent='';
+  closeDialog(legalPanel);
+  for(const panel of document.querySelectorAll('dialog[open]'))if(panel!==resetPanel)closeDialog(panel);
+  $('resetDetails').hidden=true;$('resetConfirm').hidden=true;$('resetCancel').hidden=true;
+  $('resetHeading').setAttribute('data-i','resetTitle');
+  $('resetHeading').textContent=tr('resetTitle');
+  $('resetRestart').hidden=true;
+  showDialog(resetPanel);
+}
+function reportReset(key){
+  $('resetStatus').textContent=tr(key);
+  $('resetRestart').hidden=key==='resetWorking';
+}
+function otherWindowReset(){
+  if(window.reelErasing)return;
+  retireSession();
+  try{sessionStorage.removeItem('mediathek.ready.180');}catch{}
+  reportReset('resetOther');
+}
+function clearKeys(storage,keys){
+  for(const key of keys){
+    storage.removeItem(key);
+    if(storage.getItem(key)!==null)throw Error('Storage not cleared');
+  }
+}
+async function wipeData(){
+  if(!resetPanel.open || !settingsPanel.open || state.locked || state.demo || window.reelErasing ||
+     state.restoring || pendingImport || state.scanning || window.installingReelAttic)return;
+  retireSession();reportReset('resetWorking');
+  let complete=true;
+  try{
+    // Do not remove the PIN if deleting the catalogue was blocked.
+    await persistence.destroy();
+  }catch{reportReset('resetError');return;}
+  try{
+    const names=['theme','view','size','sort','playerMode','autoReconnect','folderLinks','pinDelay','pinFailures','pin'];
+    clearKeys(localStorage,names.map(name=>'mediathek.'+name));
+  }catch{complete=false;}
+  try{
+    if('sessionStorage' in window)clearKeys(sessionStorage,
+      ['12','13','14','15','16','161','162','163','170','180'].map(tag=>'mediathek.ready.'+tag));
+  }catch{complete=false;}
+  try{
+    if(resetPanel.dataset.web==='yes'){
+      await window.eraseOfflineData();
+    }
+  }catch{complete=false;}
+  reportReset(complete?'resetDone':'resetError');
+}
+$('resetOpen').onclick=()=>{
+  if(!settingsPanel.open || state.locked || state.demo || window.reelErasing)return;
+  if(state.restoring || pendingImport || state.scanning || window.installingReelAttic){
+    toast(tr('loading'));return;
+  }
+  showDialog(resetPanel);schedulePinViewport();
+};
+$('resetCancel').onclick=()=>{if(!window.reelErasing)closeDialog(resetPanel);};
+resetPanel.addEventListener('cancel',e=>{if(window.reelErasing)e.preventDefault();});
+$('resetConfirm').onclick=wipeData;
+$('resetRestart').onclick=()=>location.reload();
 
 installSettings();render();if(loadPin())lockApp();
 restoreCatalog();

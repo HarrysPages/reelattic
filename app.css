@@ -22,7 +22,7 @@ main{min-height:calc(100dvh - 74px - env(safe-area-inset-top))}.empty-state{min-
 .dialog-header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}.dialog-header h2{font-size:27px;line-height:1.15;letter-spacing:-.03em;margin:4px 0 0}.eyebrow{font-size:11px;letter-spacing:.13em;font-weight:750;color:var(--muted);margin:0}.panel-dialog{border:1px solid var(--line);border-radius:24px;background:var(--surface);color:var(--text);box-shadow:var(--shadow);width:min(560px,calc(100vw - 32px));max-height:min(86dvh,850px);padding:25px;overflow:auto}.panel-dialog::backdrop{background:rgba(0,0,0,.6);backdrop-filter:blur(5px)}.dialog-intro{color:var(--muted);margin:18px 0 20px}.option-button{border:1px solid var(--line);width:100%;border-radius:15px;background:var(--raised);display:flex;align-items:center;gap:13px;text-align:left;color:var(--text);padding:14px;margin:9px 0}@media(hover:hover) and (pointer:fine){.option-button:hover,.popover button:hover{background:var(--soft)}}.option-icon{height:46px;width:46px;border-radius:12px;background:var(--surface);display:grid;place-items:center;flex:none}.option-button strong,.option-button small{display:block}.option-button small{font-size:13px;color:var(--muted);margin-top:3px}.option-tail{margin-left:auto;font-size:27px;color:var(--muted)}.note-box{background:var(--raised);border-radius:14px;padding:14px 15px;margin-top:20px;color:var(--muted);font-size:14px}.note-box strong{color:var(--text)}.note-box p{margin:5px 0 0}.settings-block{padding:21px 0;border-bottom:1px solid var(--line)}.settings-block:last-child{border:0;padding-bottom:0}.settings-block h3{margin:0 0 12px;font-size:16px}.segmented{display:flex;gap:4px;background:var(--raised);border-radius:13px;padding:4px}.segmented button{flex:1;min-width:44px;min-height:44px;border:0;border-radius:10px;background:transparent;color:var(--muted);font-size:14px;font-weight:600}.segmented button[aria-pressed="true"]{background:var(--surface);color:var(--text);box-shadow:0 1px 5px rgba(0,0,0,.13)}.muted{color:var(--muted);font-size:14px;margin:0 0 12px}.text-button{background:none;border:0;color:var(--link);padding:4px 0;text-align:left}.pin-form{display:grid;grid-template-columns:minmax(0,1fr);gap:9px}.pin-input{min-width:0;width:100%;height:46px;padding:0 13px;border:1px solid var(--line);border-radius:10px;color:var(--text);background:var(--raised);font-size:17px}.pin-form .primary-button{min-height:46px}.error-text,.lock-body .error-text{color:var(--error);font-size:14px;min-height:1em}
 /* The native modal retains focus. The page underneath is also concealed. */
 :root[data-locked="true"],:root[data-locked="true"] body{overflow:hidden}
-:root[data-locked="true"] body > :not(.lock-dialog):not(.svg-defs){visibility:hidden!important}
+:root[data-locked="true"] body > :not(.lock-dialog):not(.svg-defs):not(#legalDialog){visibility:hidden!important}
 .lock-dialog{
  position:fixed;inset:0;margin:0;border:0;border-radius:0;box-shadow:none;
  width:100%;height:100%;max-width:none;max-height:none;overflow:auto;
@@ -309,7 +309,7 @@ body:has(.panel-dialog[open]){overflow:hidden}
   inset:var(--pin-top,0px) auto auto var(--pin-left,0px);
   width:var(--pin-width,100vw);height:var(--pin-height,100dvh);
 }
-:is(#deviceDialog,#settingsDialog)[open]{
+:is(#deviceDialog,#settingsDialog,#legalDialog,#resetDialog)[open]{
   position:fixed;inset:auto;margin:0;
   top:calc(var(--pin-top,0px) + var(--pin-height,100dvh) / 2);
   left:calc(var(--pin-left,0px) + var(--pin-width,100vw) / 2);
@@ -436,3 +436,37 @@ html:has(#libraryContent:not([hidden])){scrollbar-gutter:stable}
   #demoDock #demoNext{max-width:54%}
   #demoDock #coachTitle{margin-block:6px}
 }
+
+/* Legal information remains part of the installed document, including the lock screen. */
+#legalDialog[open]{width:min(720px,94vw);display:flex;flex-direction:column;overflow:hidden;padding:0}
+#legalDialog .dialog-header{padding:14px 20px;align-items:center;gap:6px;border-bottom:1px solid var(--line)}
+#legalDialog h2{margin:0;font-size:21px}
+#legalNav{display:flex;gap:6px;overflow:auto;flex:none;padding:6px 16px;border-bottom:1px solid var(--line)}
+#legalNav button{white-space:nowrap;flex:none;border:0;border-radius:22px;background:transparent;color:var(--link);font-size:15px;padding-inline:12px}
+#legalNav button[aria-current=true]{background:var(--raised);font-weight:650;color:var(--text)}
+#legalBody{overflow:auto;overscroll-behavior:contain;min-height:0;padding:16px clamp(16px,4vw,36px) 32px;line-height:1.55;overflow-wrap:anywhere}
+#legalBody h3{margin:0 0 12px;font-size:22px;letter-spacing:-.02em}
+#legalBody h4{margin:22px 0 8px;line-height:1.3;font-size:18px}
+#legalBody p{margin:0 0 14px}
+#legalBody ul{padding-left:22px}
+#legalBody li{margin-bottom:7px}
+#legalBody a{color:var(--link)}
+#legalBody a[href^="https"]{display:inline-block;padding-block:5px}
+#legalSettings button{width:100%;display:flex;align-items:center;justify-content:space-between;font-weight:550}
+#legalSettings button:not(:last-child){border-bottom:1px solid var(--line)}
+#legalSettings button:not(:last-child):after{content:"›";font-size:22px;color:var(--muted)}
+#legalSettings #resetOpen{margin-top:12px}
+#resetOpen,#resetConfirm{color:var(--error)}
+#resetDialog{overscroll-behavior:contain;overflow:auto}
+#resetDialog h2{margin:0;font-size:22px}
+#resetDialog .remove-buttons{display:flex;gap:12px;flex-wrap:wrap}
+#resetDialog button{font-weight:600;min-height:44px}
+#resetStatus:empty{display:none}
+#lockPrivacy,#welcomePrivacy{font-size:15px;display:block;margin:4px auto 0}
+#demoLabel,#coach #aiNotice{font-size:13px;color:var(--muted);margin:4px 0;line-height:1.3}
+#coach #aiNotice{margin-top:6px}
+#demoStart{margin-top:10px}
+#demoLabel{max-width:38ch}
+#coach .coach-copy{scrollbar-width:thin}
+:root[data-retired=true] body > :not(#resetDialog):not(.svg-defs){visibility:hidden!important}
+:root[data-retired=true] #resetDialog::backdrop{background:var(--bg)}
