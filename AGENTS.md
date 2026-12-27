@@ -7,3 +7,9 @@ Vor jeder Änderung Verhalten und Prüfkriterien festhalten. Vor der Veröffentl
 - Vorgaben in DEMO_LICENSE.md beachten. Herkunft, Rechte und Prüfsummen jeder Änderung an Medien vor Freigabe belegen. Keine zusätzlichen Lizenzen ohne ausdrückliche Zustimmung. Private Belege im Projekt aufbewahren.
 - Git für dieses Repository mit der GitHub-Noreply-Adresse des verwendeten Kontos konfigurieren. Vor jedem Push Autor und Committer aller neuen Commits prüfen. Beide müssen die GitHub-Noreply-Adresse verwenden. Keine frühere Historie ohne Auftrag ändern.
 - Ergebnisse nach Umgebung trennen. Codeprüfung, simulierte Tests, Browser und reales iPad gesondert ausweisen. Keine erfolgreiche Prüfung aus einer bloßen Codekontrolle ableiten.
+
+## Demomodus ab 1.12.0
+
+- Auslieferungsstandard ist AUS. Nur auf ausdrückliche Anweisung des Eigentümers im Projektchat umschalten. Maßgeblich ist die einzelne Konstante DEMO_ENABLED in app.js. Keine URL-Parameter, benutzerseitigen Schalter, Chat-Schnittstellen oder Fernsteuerung einbauen.
+- Für „ReelAttic-Demo einschalten“ den Wert auf true setzen, für „ReelAttic-Demo ausschalten“ auf false. Aktuellen Stand zuvor lesen. Bei geändertem Wert die Version im Dokument erhöhen, beide Ausgaben neu bauen, testen und die aktualisierte WebApp auf GitHub Pages veröffentlichen. Die HTML-Datei separat bereitstellen. Wirksamen Wert, Version und erforderliches Update im Chat bestätigen. Ein früherer Download und alte Offline-Installationen ändern sich erst durch Austausch bzw. Update.
+- Im Repository mit Python 3.9 oder neuer `python3 tools/build.py` ausführen. Das Skript berechnet version.json und erstellt die HTML-Datei außerhalb des Repositorys. Beide Schalterstellungen in getrennten Testkopien prüfen. Die neun MP4-Dateien im Repository unverändert lassen. Nur bei EIN werden sie in die HTML-Ausgabe eingebettet und in der WebApp auf ausdrücklichen Demostart geladen. Die Abschaltung ist kein Zugriffsschutz.

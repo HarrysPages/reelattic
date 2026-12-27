@@ -808,13 +808,6 @@ Object.assign(strings,{
   "Apri cartella in ReelAttic",
   "Abrir carpeta en ReelAttic"
  ],
- "filesJump": [
-  "Ordner in Dateien öffnen",
-  "Open folder in Files",
-  "Ouvrir le dossier dans Fichiers",
-  "Apri cartella in File",
-  "Abrir carpeta en Archivos"
- ],
  "save": [
   "Speichern",
   "Save",
@@ -829,13 +822,6 @@ Object.assign(strings,{
   "Condividi",
   "Compartir"
  ],
- "filesReason": [
-  "Dieser Browser kann keine Ordner direkt in der Dateien-App öffnen.",
-  "This browser cannot open folders directly in Files.",
-  "Ce navigateur ne peut pas ouvrir de dossier directement dans Fichiers.",
-  "Questo browser non può aprire cartelle direttamente in File.",
-  "Este navegador no puede abrir carpetas directamente en Archivos."
-],
  "format": [
   "Format",
   "Format",

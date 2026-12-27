@@ -44,6 +44,11 @@ test('Legal pages, privacy on lock, demo disclosure and immutable hashes',()=>{
  assert.ok(legal(page).includes(version.version));
  assert.ok(page.split('<dialog id="lockDialog"')[1].split('</dialog>')[0].includes('lockPrivacy'));
  assert.ok(page.includes('id="aiNotice"'));
+ assert.doesNotMatch(app+page,/actionFiles|filesJump|filesReason|shareddocuments:/i);
+ assert.match(page,/id="actionJump"/);
+ for(const id of ['demoStart','demoHelp','demoDock','demoLabel'])assert.ok(page.includes('id="'+id+'" hidden'));
+ assert.match(app,/if\(!DEMO_ENABLED \|\| window.reelErasing\)return/);
+ assert.match(offline,/if\(window.reelDemoEnabled!==true \|\| signal.aborted\)/);
  assert.ok(app.includes('KI-generierte Beispielvideos. Keine realen Reiseaufnahmen.'));
  assert.equal(manifest.files.length,9);
  assert.equal(sha(file('DEMO_MANIFEST.json')),'4dace10bd49a0ea6affb937c891a75b9e0d7cb27110b1bff5c22e68e55d4f4ad');
@@ -55,12 +60,15 @@ test('Legal pages, privacy on lock, demo disclosure and immutable hashes',()=>{
    assert.equal(sha(file(asset)),m.sha256);assert.ok(src('DEMO_LICENSE.md').includes(m.path));
  });
 });
-if(process.argv[2])test('Local HTML has the same legal pages and example clips, without update checks',()=>{
+if(process.argv[2])test('Local HTML has the same legal pages and matches the release demo setting, without update checks',()=>{
  const html=readFileSync(process.argv[2],'utf8');
  assert.equal(legal(html),legal(page));assert.match(html,/connect-src 'none'/);
  assert.doesNotMatch(html,/\bfetch\s*\(|serviceWorker\.register|<script[^>]+src=|id="updateApply"|XMLHttpRequest|sendBeacon/);
  const clips=[...html.matchAll(/<template id="sample-demo-0(\d)\.mp4">([^<]+)<\/template>/g)];
- assert.equal(clips.length,9);
+ const flag=app.match(/^const DEMO_ENABLED = (true|false);$/m);
+ assert.ok(flag && html.includes(flag[0]));
+ assert.equal(clips.length,flag[1]==='true'?9:0);
+ if(flag[1]==='false')assert.doesNotMatch(html,/const localClips=|window.loadDemoMovies=async/);
  for(const [,n,encoded] of clips)assert.equal(sha(Buffer.from(encoded,'base64')),manifest.files[Number(n)-1].sha256);
 });
 test('Reset only removes cache entries and the worker for the current app scope, and reports errors',async()=>{

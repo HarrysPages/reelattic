@@ -1,16 +1,16 @@
 {
-  "version": "1.11.0",
+  "version": "1.12.0",
   "files": {
-    "app.css": "e213c66a918bc4302efad0609a9d2dd9967cd4a59753d97bf753212d183e2fbc",
-    "app.js": "397c51546ba9285006058189e35ecf05ca71ecb5969a2067f0d3d9415586f95e",
+    "app.css": "cd1080d7a4e3ecec89be99e638aab54141b0519965cccde577ce2a7ce08a2255",
+    "app.js": "8eca0a6e96a305b332cdbe6a486556dd38a8576ed3c6ba49e890e4ba85a11ce5",
     "catalog-model.js": "ea0dae6f09f2a11e02f42675b344c8189e05dc64fab973a5409ed24c5167a4a1",
     "icon-180.png": "f27bba048dc4258b79e1e3b489844c40e77d6bdf28e1af8ce24a0c1f2bc53e0f",
     "icon-192.png": "5a02abc5d8e41f3f08d1c99ae72c0288e38821eb55e9f4c0fe95c08d91ec836c",
     "icon-512.png": "da2af8a70752c4175e47856cce1a8a89427b6c0eb8fc077db7a434036cd7f13f",
-    "index.html": "ff115d0d17396349918f315787ee1ad30534f0eac035664ee2fabbec85c4e7df",
-    "languages.js": "9b71b55039a4d78bef8c704bb42a72779d52492976cbb7cbb3eb7fcf92acb642",
+    "index.html": "cbcca5eed4251d8b23c03f052a125b65e9270bfc3374530d496cffc529828ba7",
+    "languages.js": "f2b6589c31ab6ca34b6a9eaa2c1a489914ff2321adecef4ee745d31edfd52218",
     "manifest.webmanifest": "2bcb7b5f546c25537d6cbcb577ded096e15181f75632a9ae6993ead123817366",
-    "offline.js": "169cfe0c16ad870065410c01ad8e10fc5c9ba32f0d16acaccab06df0b29e2c0f",
-    "reel-player.js": "d7c51f35cc147acc57891a32087ee5a79cc24ecfb83bd441735072c8ec7444cc"
+    "offline.js": "2d242f1fdd407d51262d69abd1839c96c65c6aa93015855489fa52cb692835ce",
+    "reel-player.js": "6f9db56330a104c00dc1b6000a5438655e051ac0895853d3a751ebc9c270be5a"
   }
 }

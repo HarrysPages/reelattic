@@ -164,6 +164,7 @@ const demoMedia = [
   }
   window.reelDemoWrites=new Set();
   window.loadDemoMovies=async signal=>{
+    if(window.reelDemoEnabled!==true || signal.aborted)throw Error('Demo unavailable');
     const scope=new URL('./',location.href).href;
     let cache;
     try{cache=await caches.open('reelattic-demo-v1:'+scope);}catch{}

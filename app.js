@@ -130,7 +130,7 @@ function installSettings() {
 function applySettings() {
   document.documentElement.dataset.theme=state.theme;
   const dark=state.theme==='dark'||(state.theme==='system' && window.matchMedia?.('(prefers-color-scheme: dark)').matches);
-  document.querySelector?.('meta[name=theme-color]')?.setAttribute('content',dark?'#000000':'#f4f4f5');
+  document.querySelector?.('meta[name=theme-color]')?.setAttribute('content',state.currentVideo || dark?'#000000':'#f4f4f5');
   document.documentElement.dataset.size=state.size;
   document.querySelectorAll('[data-theme]').forEach(x=>{if(x.tagName==='BUTTON') x.setAttribute('aria-pressed',String(x.dataset.theme===state.theme));});
   document.querySelectorAll('[data-view]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.view===state.view)));
@@ -610,6 +610,7 @@ function syncReconnect(){
 function rememberDirectory(id,handle){
   storedFolders.delete(id);
   if(!autoReconnect || handle?.kind!=='directory' || typeof handle.queryPermission!=='function')return;
+  storedFolders.set(id,handle);
   persistence.directory(id,handle).then(ok=>{if(!ok)toast(tr('saveFail'));});
 }
 $('autoReconnect').onclick=()=>{
@@ -623,31 +624,34 @@ $('autoReconnect').onclick=()=>{
     persistence.saveMany([],keys).then(ok=>{if(!ok)toast(tr('saveFail'));});
   }else{
     for(const [id,handle] of sessionFolders)rememberDirectory(id,handle);
+    void autoConnect();
   }
 };
 syncReconnect();
-function showConnection(force=false){
+function showConnection(){
   const {root,folder:current,query}=state;
   const items=query?matchItems(state.items,root,current,query):
     current?(libraryIndex().grouped.get(current)||[]):root?state.items.filter(i=>i.root===root):state.items;
   const missing=items.filter(i=>!i.file);
   const folders=missing.some(hasFolder),files=missing.some(i=>!hasFolder(i));
-  const refresh=force && !missing.length;
+
   const partial=missing.length<items.length;
   const available=new Set(items.filter(i=>i.file).map(i=>i.sourceId));
   const partialSource=folders && missing.some(i=>available.has(i.sourceId));
   const bar=$('reconnectBar'),button=$('reconnectFolder');
-  bar.hidden=state.locked || (!force && !missing.length);
+  bar.hidden=state.locked || !missing.length;
   if(bar.hidden)return;
-  const title=connecting?'autoBusy':refresh?'reselectRoot':!partial?'disconnected':
+  const title=connecting?'autoBusy':!partial?'disconnected':
     folders && !files && !partialSource?'partialFolders':'partialVideos';
   $('reconnectTitle').textContent=tr(title);
-  $('reconnectMessage').textContent=connecting || refresh?'':tr(folders && files?'relinkMixed':folders?'relinkFolder':'relinkFiles');
+  const names=new Set(missing.map(i=>i.root));
+  $('reconnectMessage').textContent=!connecting && names.size===1 ? folderLabel(missing[0].root) : '';
+  button.title=tr(folders && files?'relinkMixed':folders?'relinkFolder':'relinkFiles');
   button.hidden=connecting;
-  button.textContent=tr(refresh?'folder':folders?'linkLibrary':'linkFiles');
+  button.textContent=tr(folders?'linkLibrary':'linkFiles');
   button.onclick=()=>{
     if(state.locked || connecting || state.currentVideo || pendingImport)return;
-    if(refresh || folders)return requestRefresh(true,!refresh);
+    if(folders)return requestRefresh(true,true);
     pickOriginals();
   };
   const secondary=$('reconnectFiles');
@@ -662,8 +666,9 @@ function pickOriginals(target=null){if(state.demo)return demoNotice();
 async function autoConnect(){
   if(window.reelErasing || state.demo || connecting || !autoReconnect || !storedFolders.size || state.locked || document.visibilityState==='hidden')return;
   const visit=lockVisit;
-  const valid=()=>autoReconnect && visit===lockVisit && !state.locked && !pendingImport && !state.currentVideo && !state.scanning;
+  const valid=()=>!window.reelErasing && !state.demo && document.visibilityState!=='hidden' && autoReconnect && visit===lockVisit && !state.locked && !pendingImport && !state.currentVideo && !state.scanning;
   if(!valid())return;
+  if(!state.items.some(i=>!i.file && storedFolders.has(i.sourceId)))return;
   connecting=true;showConnection();
   let changed=false;
   try{
@@ -680,7 +685,7 @@ async function autoConnect(){
       try{
         const permission=await handle.queryPermission({mode:'read'});
         if(!current())break;
-        if(permission!=='granted'){storedFolders.delete(id);continue;}
+        if(permission!=='granted'){sessionFolders.delete(id);continue;}
         const cache=new Map();
         let cursor=0;
         async function worker(){
@@ -706,11 +711,11 @@ async function autoConnect(){
         if(!current())break;
         sessionFolders.set(id,handle);
       }catch{/* Revoked or unsupported handle. Keep the catalogue. */}
-      if(current())storedFolders.delete(id);
+      // Keep the handle for a later foreground event, including after a permission change.
     }
   }finally{
     connecting=false;
-    if(changed && !state.currentVideo)render();
+    if(changed && !state.currentVideo && !state.demo)render();
     else showConnection();
     if(visit!==lockVisit && !state.locked)void autoConnect();
   }
@@ -720,13 +725,14 @@ async function requestRefresh(pickOnly=false,connectOnly=false,target=null){if(s
   const relink=connectOnly?{target}:null;
   if(state.restoring || state.scanning || state.locked || pendingImport)return;
   if(connecting){toast(tr('autoBusy'));return;}
-  if(!state.items.length || state.items.every(i=>!hasFolder(i))){if(pickOnly==='swipe')showConnection();else presentAdd();return;}
+  $('refreshChoice').hidden=true;
+  if(!state.items.length || state.items.every(i=>!hasFolder(i)))return presentAdd();
   if(state.currentVideo || document.querySelector?.('dialog[open]'))return;
   const active=state.folder?.split('/')[0] || state.root;
   const sources=new Set(state.items.filter(i=>hasFolder(i) && (!active || active===i.root)).map(i=>i.sourceId));
-  if(!sources.size){if(pickOnly==='swipe')showConnection();else presentAdd();return;}
+  if(!sources.size)return presentAdd();
   const readable=[...sources].filter(id=>sessionFolders.has(id));
-  if(pickOnly==='swipe' && !readable.length){showConnection(true);return;}
+
   if(pickOnly!==true && readable.length){
     const visit=lockVisit;
     state.scanning=true;$('refreshButton').disabled=true;
@@ -742,7 +748,8 @@ async function requestRefresh(pickOnly=false,connectOnly=false,target=null){if(s
         refreshFolder(entries,folder.name,folder,id);
       }
       if(!state.locked && [...sources].some(id=>!sessionFolders.has(id))){
-        showConnection(true);
+        showConnection();
+        $('refreshChoice').hidden=!$('reconnectBar').hidden;
       }
     }catch{toast(tr('readFail'));}
     finally{state.scanning=false;$('refreshButton').disabled=false;$('pullHint').hidden=true;}
@@ -750,19 +757,26 @@ async function requestRefresh(pickOnly=false,connectOnly=false,target=null){if(s
   }
   // A swipe may not provide transient activation for the system picker.
   // Leave a real tap target available if the browser blocks it silently.
-  showConnection(!connectOnly);
+  showConnection();
   if(typeof window.showDirectoryPicker==='function'){
     try{
       const handle=await window.showDirectoryPicker({mode:'read'});
       state.scanning=true;$('refreshButton').disabled=true;
       const entries=await readFolderHandle(handle);
       if(!state.locked && !document.querySelector?.('dialog[open]'))refreshFolder(entries,handle.name,handle,null,relink);
-    }catch(error){if(error.name!=='AbortError')toast(tr('readFail'));}
+    }catch(error){
+      if(error.name==='SecurityError' && !connectOnly && $('reconnectBar').hidden)$('refreshChoice').hidden=false;
+      if(error.name!=='AbortError')toast(tr(error.name==='SecurityError'?'reselectRoot':'readFail'));
+    }
     finally{state.scanning=false;$('refreshButton').disabled=state.restoring;}
   }else{
     const picker=$('refreshInput');
     if(!('webkitdirectory' in picker)){presentAdd();return;}
-    picker.relink=relink;picker.value='';picker.click();
+    picker.relink=relink;picker.value='';
+    if(!connectOnly && $('reconnectBar').hidden)$('refreshChoice').hidden=false;
+    try{
+      if(picker.showPicker)picker.showPicker();else picker.click();
+    }catch{toast(tr('reselectRoot'));}
   }
 }
 function remember(){
@@ -777,7 +791,7 @@ function selectRoot(root){
 function openFolder(folder){
   if(state.folder===folder && !state.query)return;
   remember();state.folder=folder;state.query='';$('searchInput').value='';
-  render();$('chips').scrollLeft=0;window.scrollTo({top:0,behavior:'auto'});
+  render();window.scrollTo({top:0,behavior:'auto'});
 }
 function goBack(){
   const prev=state.history.pop();
@@ -795,28 +809,41 @@ function folderLabel(path,full=false){
   if(libraryIndex().generated.has(path))return displayFolder(path);
   return full?path:path.split('/').pop();
 }
+let activeChip=null;
+const chipByPath=new Map();
 function buildChips(){
-  const target=$('chips');target.replaceChildren();
+  const target=$('chips');
+  const previous=renderedRoot===state.root ? target.scrollLeft : 0;
+  target.replaceChildren();chipByPath.clear();activeChip=null;
   const all=el('button','chip',tr('allFolders'));
-  all.type='button';
-  all.onclick=()=>selectRoot(state.root);
-  target.append(all);
-  let folders=libraryIndex().folders;
-  if(state.root)folders=folders.filter(f=>f.root===state.root);
-  if(state.folder){const prefix=state.folder+'/';folders=folders.filter(f=>f.path.startsWith(prefix) && !f.path.slice(prefix.length).includes('/'));}
-  if(state.folder){
-    const current=el('button','chip active',folderLabel(state.folder));current.type='button';current.setAttribute('aria-current','location');current.onclick=()=>openFolder(state.folder);target.append(current);
+  all.type='button';all.onclick=()=>selectRoot(state.root);
+  chipByPath.set(null,all);target.append(all);
+  for(const f of libraryIndex().folders){
+    if(state.root && f.root!==state.root)continue;
+    const button=el('button','chip',folderLabel(f.path));
+    button.type='button';button.title=folderLabel(f.path,true);
+    button.setAttribute('aria-label',tr('openFolder',button.title));
+    button.onclick=()=>openFolder(f.path);
+    chipByPath.set(f.path,button);target.append(button);
   }
-  for(const f of folders){const button=el('button','chip',folderLabel(f.path));button.type='button';button.title=folderLabel(f.path,true);button.setAttribute('aria-label',tr('openFolder',button.title));button.onclick=()=>openFolder(f.path);target.append(button);}
   target.parentElement.hidden=false;
+  target.scrollLeft=previous||0;
   syncOverviewChip();
 }
 function syncOverviewChip(){
-  // Keep the chip nodes, scroll offset and focus stable while typing.
-  const all=$('chips').children[0];
-  const active=!state.folder && !state.query;
-  all.className=active?'chip active':'chip';
-  all.setAttribute('aria-current',active?'location':'false');
+  const next=chipByPath.get(state.folder);
+  if(activeChip===next)return;
+  if(activeChip){
+    activeChip.className='chip';
+    activeChip.setAttribute('aria-current','false');
+  }
+  activeChip=next;
+  if(!next)return;
+  next.className='chip active';
+  next.setAttribute('aria-current','location');
+  const line=$('chips'),outer=line.getBoundingClientRect(),box=next.getBoundingClientRect();
+  if(box.left<outer.left)line.scrollLeft+=box.left-outer.left;
+  else if(box.right>outer.right)line.scrollLeft+=box.right-outer.right;
 }
 const excluded=new Map(),sessionFolders=new Map();
 const exclusionKey=id=>'excluded:'+id;
@@ -932,6 +959,7 @@ function buildMenu(){
 function toggleLibraryMenu(open){$('libraryMenu').hidden=!open;if(open)$('libraryMenu').focus({preventScroll:true});$('libraryButton').setAttribute('aria-expanded',String(open));}
 function render(targetItem=null){
   if(window.reelErasing)return;
+  $('refreshChoice').hidden=true;
   if(actions.open)dismissActions();
   actionRevision++;
   clearTimeout(searchTimer);pendingSearch=false;
@@ -946,11 +974,11 @@ function render(targetItem=null){
   $('searchInput').disabled=!has;
   const data=libraryIndex();
   if(renderedIndex!==data || renderedRoot!==state.root)buildMenu();
-  if(has && (renderedIndex!==data || renderedRoot!==state.root || renderedFolder!==state.folder))buildChips();
+  if(has && (renderedIndex!==data || renderedRoot!==state.root))buildChips();
   else if(has)syncOverviewChip();
   renderedIndex=data;renderedRoot=state.root;renderedFolder=state.folder;
   if(!has)$('reconnectBar').hidden=true;
-  if(!has){$('catalog').replaceChildren();$('chips').replaceChildren();state.cards.clear();return;}
+  if(!has){chipByPath.clear();activeChip=null;$('catalog').replaceChildren();$('chips').replaceChildren();state.cards.clear();return;}
   const matching=state.query ? matchItems(data.searchOrder ??= state.items.slice().sort(compareVideos),state.root,state.folder,state.query)
     : state.folder ? (data.grouped.get(state.folder)||[]) : state.items;
   const catalog=$('catalog');catalog.replaceChildren();state.cards.clear();
@@ -1376,7 +1404,6 @@ function showActions(item,anchor){
   $('shareReason').hidden=!problem;
   $('shareReason').textContent=problem?tr(problem):'';
   $('actionJump').hidden=!hasFolder(item);
-  $('actionFiles').hidden=!hasFolder(item);
   showDialog(actions);positionActions();actions.scrollTop=0;
 }
 actions.addEventListener('cancel',e=>{e.preventDefault();dismissActions();});
@@ -1399,7 +1426,7 @@ function jumpToVideoFolder(item){
   if(actions.open)dismissActions();
   if(state.folder!==item.folder || state.query){
     remember();state.folder=item.folder;state.query='';$('searchInput').value='';
-    render(item);$('chips').scrollLeft=0;
+    render(item);
   }
   if(!state.cards.has(item.id))render(item);
   const image=state.cards.get(item.id)?.[0]?.image;
@@ -1512,19 +1539,28 @@ function openPlayer(item){
   if(state.locked || state.currentVideo)return;
   if(!item.file){if(connecting){toast(tr('autoBusy'));return;}if(!hasFolder(item))pickOriginals(item);else requestRefresh(true,true,item);return;}
   playerOrigin=capturePosition(item);state.currentVideo=item;
+  document.documentElement.dataset.player='active';
+  document.querySelector?.('meta[name=theme-color]')?.setAttribute('content','#000000');
+  document.querySelector?.('meta[name=apple-mobile-web-app-status-bar-style]')?.setAttribute('content','black-translucent');
   stopInlinePreview();pausePosters();
   if(state.demo)$('playerDialog').append(coach);
-  cinemaPlayer.open(item,folderLabel(item.folder));
+  try{cinemaPlayer.open(item,folderLabel(item.folder));}
+  catch{closePlayer();toast(tr('playFail'));return;}
   if(state.demo)paintCoach();
 }
 function closePlayer(){
   cinemaPlayer.stop();
   state.currentVideo=null;
+  delete document.documentElement.dataset.player;
+  document.querySelector?.('meta[name=apple-mobile-web-app-status-bar-style]')?.setAttribute('content','default');
+  applySettings();
   if(state.demo){$('demoDock').append(coach);paintCoach();}
   const pos=playerOrigin;playerOrigin=null;restorePosition(pos);
   runPosterQueue();
 }
 $('refreshButton').onclick=()=>requestRefresh();
+$('refreshChoice').onclick=()=>requestRefresh(true);
+$('refreshInput').addEventListener('cancel',()=>{$('refreshChoice').hidden=true;});
 function pickFiles(event,consume){
   const input=event.target;
   const files=Array.from(input.files||[]),relink=input.relink;input.relink=null;
@@ -1732,6 +1768,7 @@ const deviceAuth=(()=>{
   return {supported,enroll,verify};
 })();
 
+let autoDevicePending=false;
 let deviceAvailable=false,deviceProbe=0,deviceRequest=null,setup=null;
 function savedDevice(){
   const config=loadPin();
@@ -1754,6 +1791,10 @@ async function probeDevice(){
   if(n!==deviceProbe)return;
   deviceAvailable=supported;
   displayDevice();
+  if(!autoDevicePending || !state.locked || document.visibilityState==='hidden')return;
+  autoDevicePending=false;
+  if(!supported || !savedDevice() || legalPanel.open || unlocking || $('unlockPin').value || window.reelErasing)return;
+  void verifyDevice();
 }
 function cancelDevice(){
   deviceRequest?.abort();deviceRequest=null;
@@ -1773,6 +1814,7 @@ function recordBadPin(){
 }
 function resetAttempts(){store.del('pinFailures');store.del('pinDelay');}
 function unlockApp(){
+  autoDevicePending=false;
   cancelDevice();resetAttempts();
   state.locked=false;
   delete document.documentElement.dataset.locked;
@@ -1834,9 +1876,11 @@ $('deviceForm').addEventListener('submit',async e=>{
   }
   finally{if(setup===session){deviceRequest=null;button.disabled=false;}}
 });
-$('deviceUnlock').onclick=async()=>{
+$('deviceUnlock').onclick=verifyDevice;
+async function verifyDevice(){
   const record=savedDevice(),visit=lockVisit,original=store.get('pin');
-  if(!record || !deviceAvailable || !state.locked || deviceRequest || document.visibilityState==='hidden')return;
+  if(!record || !deviceAvailable || !state.locked || deviceRequest || unlocking || legalPanel.open || window.reelErasing || document.visibilityState==='hidden')return;
+  autoDevicePending=false;
   const request=deviceRequest=new AbortController();
   $('deviceUnlock').disabled=true;$('unlockError').textContent='';
   const active=()=>request===deviceRequest && visit===lockVisit && state.locked && $('lockDialog').open &&
@@ -1847,7 +1891,7 @@ $('deviceUnlock').onclick=async()=>{
     if(ok===true)unlockApp();else throw Error();
   }catch{if(active())$('unlockError').textContent=tr('faceRetry');}
   finally{if(request===deviceRequest){deviceRequest=null;$('deviceUnlock').disabled=false;}}
-};
+}
 
 function pinLength(){
   const n=loadPin()?.digits;
@@ -1862,6 +1906,10 @@ function rememberLength(value){
 function submitComplete(input,form,expected){
   input.addEventListener('input',event=>{
     if(event.isComposing || input.disabled || input.hidden)return;
+    if(input===$('unlockPin') && state.locked){
+      autoDevicePending=false;
+      if(deviceRequest)cancelDevice();
+    }
     const value=input.value;
     if(/^[0-9]{4,8}$/.test(value) && value.length===expected())form.requestSubmit();
   });
@@ -1921,7 +1969,8 @@ function lockApp(keepMovie=false){
   for(const id of ['removeDialog','manageDialog','addDialog','settingsDialog','copyDialog','infoDialog'])closeDialog($(id));
   $('unlockPin').maxLength=pinLength()||8;
   $('unlockPin').value='';$('unlockError').textContent='';showDialog($('lockDialog'));
-  if(!savedDevice())$('unlockPin').focus({preventScroll:true});
+  autoDevicePending=!!savedDevice();
+  if(!autoDevicePending)$('unlockPin').focus({preventScroll:true});
   probeDevice();
 }
 $('lockDialog').addEventListener('cancel',e=>e.preventDefault());
@@ -2031,7 +2080,7 @@ document.addEventListener('touchend',event=>{
     const p=event.changedTouches[0];
     const trigger=pull.ready && !event.touches.length && p?.identifier===pull.id && p.clientY-pull.y>=78 && canPull();
     resetPull();
-    if(trigger){if(event.cancelable)event.preventDefault();requestRefresh('swipe');}
+    if(trigger){if(event.cancelable)event.preventDefault();requestRefresh();}
     return;
   }
   const start=drag;drag=null;
@@ -2059,7 +2108,13 @@ window.addEventListener?.('languagechange',()=>{
 window.matchMedia?.('(prefers-color-scheme: dark)')?.addEventListener?.('change',applySettings);
 // The demo has its own catalogue and history. No imports, storage writes,
 // or persistent view preferences are needed to try the real UI.
+// Release setting. A change ships with a new version of both editions.
+const DEMO_ENABLED = false;
+window.reelDemoEnabled=DEMO_ENABLED;
 const coach=$('coach');
+if(DEMO_ENABLED){
+  for(const id of ['demoHelp','demoStart','demoLabel','demoDock'])$(id).hidden=false;
+}
 function demoNotice(){
   toast(tr('demoOnly'));
 }
@@ -2117,6 +2172,7 @@ async function loadDemo(){
   finally{clearTimeout(timer);}
 }
 function beginDemo(){
+  if(!DEMO_ENABLED || window.reelErasing)return;
   if(state.demo || state.locked || state.currentVideo || pendingImport)return;
   if(state.restoring || state.scanning || connecting){toast(tr('loading'));return;}
   if(window.installingReelAttic){toast(tr('doingUpdate'));return;}
@@ -2166,18 +2222,20 @@ function changeLesson(delta){
   paintCoach();
   if(keyboardNavigation)$('coachTitle').focus({preventScroll:true});
 }
-$('demoStart').onclick=beginDemo;
-$('demoSettings').onclick=beginDemo;
-$('demoPrev').onclick=()=>changeLesson(-1);
-$('demoNext').onclick=()=>changeLesson(1);
-$('leaveDemo').onclick=endDemo;
-window.addEventListener?.('pagehide',()=>{if(state.demo)endDemo();});
+if(DEMO_ENABLED){
+  $('demoStart').onclick=beginDemo;
+  $('demoSettings').onclick=beginDemo;
+  $('demoPrev').onclick=()=>changeLesson(-1);
+  $('demoNext').onclick=()=>changeLesson(1);
+  $('leaveDemo').onclick=endDemo;
+  window.addEventListener?.('pagehide',()=>{if(state.demo)endDemo();});
+}
 
 // The legal reader has no route into settings, even when opened above the lock.
 const legalPanel=$('legalDialog'),resetPanel=$('resetDialog');
 function displayLegal(page){
   if(window.reelErasing || state.demo)return;
-  if(state.locked && !legalPanel.open){lockVisit++;cancelDevice();$('unlockPin').value='';}
+  if(state.locked && !legalPanel.open){autoDevicePending=false;lockVisit++;cancelDevice();$('unlockPin').value='';}
   for(const name of ['notice','privacy','licence']){
     $(name+'Page').hidden=page!==name;
     $(name+'Tab').setAttribute('aria-current',String(page===name));
@@ -2218,7 +2276,7 @@ function retireSession(){
     item.file=null;item.url=null;item.poster='';
   }
   excluded.clear();storedFolders.clear();sessionFolders.clear();
-  catalogIndex=renderedIndex=null;state.cards.clear();
+  catalogIndex=renderedIndex=null;state.cards.clear();chipByPath.clear();activeChip=null;
   Object.assign(state,{items:[],root:null,folder:null,query:'',history:[]});
   for(const id of ['filesInput','refreshInput','folderInput','searchInput','unlockPin']){
     $(id).value='';$(id).relink=null;

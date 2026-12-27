@@ -21,7 +21,6 @@
   <symbol id="dotsGlyph" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></g></symbol>
   <symbol id="shareGlyph" viewBox="0 0 24 24"><path d="M12 15V2m-4 4 4-4 4 4M7 9H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V10a1 1 0 0 0-1-1h-2"/></symbol>
   <symbol id="copyGlyph" viewBox="0 0 24 24"><rect x="8" y="7" width="13" height="14" rx="2.5"/><path d="M16 4v-.3A1.7 1.7 0 0 0 14.3 2H5.5A2.5 2.5 0 0 0 3 4.5V14a2 2 0 0 0 2 2"/></symbol>
-  <symbol id="launchGlyph" viewBox="0 0 24 24"><path d="M10 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5M10 14 21 3m-8 0h8v8"/></symbol>
   <symbol id="infoGlyph" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M11 11h1v5m-1 0h2M12 7v.5"/></symbol>
   <symbol id="pipGlyph" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><rect x="11" y="11" width="8" height="6" rx="1" fill="currentColor" stroke="none"/><path d="M5.5 7.5 9 11m0-3v3H6" stroke-width="1.5"/></symbol>
   <symbol id="tenGlyph" viewBox="0 0 32 32"><path d="M8 6.6A12 12 0 1 1 4 15M8 1.8v5.5h5.5" stroke-width="2.2"/></symbol>
@@ -82,14 +81,15 @@
       <p data-i="intro">Wähle einen Ordner aus der Dateien-App.</p>
       <button class="primary-button" id="emptyAdd" data-i="addFolder">Ordner hinzufügen</button>
       <p class="empty-note" data-i="originalsKept">Deine Videos bleiben an ihrem Speicherort.</p>
-      <button id="demoStart" class="text-button" data-i="demoStart" aria-describedby="demoLabel">Demo starten</button>
-      <small id="demoLabel" data-i="aiDemo"></small>
+      <button id="demoStart" hidden class="text-button" data-i="demoStart" aria-describedby="demoLabel">Demo starten</button>
+      <small id="demoLabel" hidden data-i="aiDemo"></small>
       <button id="welcomePrivacy" class="text-button" data-i="privacy">Datenschutz</button>
       <p id="storageWarning" class="storage-warning" hidden data-i="storageFail">Dieser lokale Browser kann den Katalog möglicherweise nicht dauerhaft speichern.</p>
     </div>
   </section>
   <section class="content-shell" id="libraryContent" hidden>
     <div class="section-top"><div id="chips" class="chips" role="group" data-i-aria-label="folder" aria-label="Ordner auswählen"></div></div>
+    <button type="button" id="refreshChoice" class="text-button" data-i="reselectRoot" hidden></button>
     <div id="reconnectBar" hidden><div class="connection-copy" role="status"><strong id="reconnectTitle"></strong><span id="reconnectMessage"></span></div><button class="text-button" id="reconnectFolder">Mediathek verbinden</button><button class="text-button" id="reconnectFiles" data-i="linkFiles" hidden>Videos verbinden</button></div>
     <p class="selection-hint" id="selectionHint" hidden></p>
     <p class="usage-hint" data-i="gesture">Tippen zum Abspielen · Gedrückt halten für eine Vorschau</p>
@@ -97,7 +97,7 @@
     <div class="no-results" id="noResults" hidden><div class="small-empty-icon"><svg><use href="#search"/></svg></div><h2 data-i="noVideos">Keine Videos gefunden</h2><p data-i="tryAgain">Versuche einen anderen Suchbegriff oder wähle einen anderen Ordner.</p></div>
   </section>
 </main>
-<div id="demoDock">
+<div id="demoDock" hidden>
   <aside id="coach" hidden aria-labelledby="coachTitle">
     <div class="coach-copy" aria-live="polite" aria-atomic="true">
       <div id="coachStep"></div>
@@ -169,7 +169,7 @@
     </button>
     <p class="muted" id="deviceHint"></p>
   </div>
-  <div class="settings-block" id="demoHelp"><h3 data-i="demoHelp">Hilfe</h3><button class="text-button" id="demoSettings" data-i="demoStart" aria-describedby="settingsAI">Demo starten</button><p class="muted" id="settingsAI" data-i="aiDemo"></p></div>
+  <div class="settings-block" id="demoHelp" hidden><h3 data-i="demoHelp">Hilfe</h3><button class="text-button" id="demoSettings" data-i="demoStart" aria-describedby="settingsAI">Demo starten</button><p class="muted" id="settingsAI" data-i="aiDemo"></p></div>
   <div class="settings-block" id="legalSettings">
     <h3 data-i="legal">Rechtliches</h3>
     <button class="text-button" id="openNotice" data-i="notices">Rechtliche Hinweise</button>
@@ -177,14 +177,13 @@
     <button class="text-button" id="openLicence" data-i="licences">Lizenzen</button>
     <button class="text-button" id="resetOpen" data-i="resetTitle">Alle ReelAttic-Daten löschen</button>
   </div>
-  <div class="settings-block" id="offlinePanel"><h3>WebApp · <span id="appVersion">1.11.0</span></h3><p class="muted" id="updateStatus" role="status"></p><button id="updateCheck" class="text-button" data-i="checkUpdate">Auf Updates prüfen</button><button id="updateApply" class="primary-button" data-i="applyUpdate" hidden>Jetzt aktualisieren</button><p class="muted" id="offlineStatus" data-i="checking">Offline-Start wird geprüft …</p></div>
+  <div class="settings-block" id="offlinePanel"><h3>WebApp · <span id="appVersion">1.12.0</span></h3><p class="muted" id="updateStatus" role="status"></p><button id="updateCheck" class="text-button" data-i="checkUpdate">Auf Updates prüfen</button><button id="updateApply" class="primary-button" data-i="applyUpdate" hidden>Jetzt aktualisieren</button><p class="muted" id="offlineStatus" data-i="checking">Offline-Start wird geprüft …</p></div>
   </div>
 </dialog>
 <dialog id="movieActions" class="movie-actions" aria-label="Video">
   <div class="action-list" tabindex="-1" autofocus>
     <button id="actionShare"><svg aria-hidden="true"><use href="#shareGlyph"/></svg><span><span data-i="share">Teilen</span><small id="shareReason" hidden></small></span></button>
     <button id="actionJump"><svg aria-hidden="true"><use href="#folder"/></svg><span data-i="jump">Ordner in ReelAttic öffnen</span></button>
-    <button id="actionFiles" hidden disabled><svg aria-hidden="true"><use href="#launchGlyph"/></svg><span><span data-i="filesJump">Ordner in Dateien öffnen</span><small data-i="filesReason">Dieser Browser kann keine Ordner direkt in der Dateien-App öffnen.</small></span></button>
     <button id="actionCopy"><svg aria-hidden="true"><use href="#copyGlyph"/></svg><span data-i="copyName">Dateinamen kopieren</span></button>
     <button id="actionInfo" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#infoGlyph"/></svg><span data-i="info">Informationen</span></button>
   </div>
@@ -221,6 +220,7 @@
     </div>
     <div id="jumpNote" role="status" hidden></div>
     <div id="playerHint" role="status" hidden></div>
+    <button id="retryMovie" type="button" class="primary-button" data-i="demoRetry" hidden>Erneut versuchen</button>
     <div id="buffering" hidden data-i-aria-label="loading" role="status"></div>
     <div class="transport movie-chrome">
       <div id="seekRail">
@@ -275,7 +275,7 @@
 <article lang="de" id="privacyPage" hidden>
 <h3>Datenschutzerklärung – ReelAttic</h3>
 <p>Stand: 25. Dezember 2026</p>
-<p>Geltungsbereich: ReelAttic 1.11.0 (WebApp über GitHub Pages und lokale HTML-Ausgabe)</p>
+<p>Geltungsbereich: ReelAttic 1.12.0 (WebApp über GitHub Pages und lokale HTML-Ausgabe)</p>
 <h4>1. Verantwortlicher und Kontakt</h4>
 <p>Verantwortlich für die Datenverarbeitung im Zusammenhang mit ReelAttic ist der unter <a href="#noticePage" data-notice>„Rechtliche Hinweise“</a> genannte Betreiber. Die Kontaktinformationen für Datenschutzanfragen und die Ausübung von Betroffenenrechten sind den <a href="#noticePage" data-notice>„Rechtlichen Hinweisen“</a> zu entnehmen.</p>
 <h4>2. Zweck und Nutzung</h4>
@@ -310,12 +310,12 @@
 <p>Bei unterstützten Geräten kann zusätzlich die Geräteanmeldung (z. B. Face ID, Touch ID oder Gerätecode) über WebAuthn eingerichtet werden. Die Authentifizierung wird durch den Browser und den vom Betriebssystem bereitgestellten Authentifikator durchgeführt. ReelAttic erhält keine biometrischen Rohdaten. Zur lokalen Prüfung speichert die App die Kennung des Passkeys, eine zufällig erzeugte Benutzerkennung und den öffentlichen Schlüssel. Der private Schlüssel verbleibt im jeweiligen Passkey-System. Je nach Gerätekonfiguration und Credential-Anbieter können Passkeys über dessen Dienste synchronisiert werden, beispielsweise über den iCloud-Schlüsselbund.</p>
 <p>Die PIN- und Geräteanmeldung sperren die App-Oberfläche, nicht den Aufruf der öffentlich gehosteten WebApp oder die Originaldateien. Der lokal gespeicherte Katalog ist dadurch nicht zusätzlich verschlüsselt. Ein bereits gestartetes Bild-in-Bild-Systemfenster kann trotz App-Sperre sichtbar bleiben.</p>
 <h4>7. Demomodus und Updates</h4>
-<p>Der freiwillige Demomodus verwendet neun fest vorgegebene Beispielvideos. In der Online-WebApp werden diese bei Bedarf ausschließlich von ihrem GitHub-Pages-Verzeichnis abgerufen, auf Integrität geprüft und gegebenenfalls im Browsercache vorgehalten. Der Demokatalog und seine Wiedergabepositionen bleiben von der persönlichen Mediathek getrennt und werden beim Beenden der Demo verworfen. Bereits zwischengespeicherte Demovideos können im Cache verbleiben.</p>
+<p>In Ausgaben mit aktiviertem Demomodus verwendet die App neun fest vorgegebene Beispielvideos. In der Online-WebApp werden diese bei Bedarf ausschließlich von ihrem GitHub-Pages-Verzeichnis abgerufen, auf Integrität geprüft und gegebenenfalls im Browsercache vorgehalten. Der Demokatalog und seine Wiedergabepositionen bleiben von der persönlichen Mediathek getrennt und werden beim Beenden der Demo verworfen. Bereits zwischengespeicherte Demovideos können im Cache verbleiben.</p>
 <p>Die Online-WebApp prüft beim Start sowie wiederkehrend während der Nutzung und bei Bedarf auf verfügbare Aktualisierungen. Dabei ruft sie Versionsinformationen und beim von dir ausgelösten Update die erforderlichen App-Dateien vom selben Hosting-Ursprung ab. Persönliche Dateinamen, Vorschaubilder, Suchbegriffe, PIN und Inhaltsdaten eigener Videos sind nicht Bestandteil dieser Update-Anfragen. Der Hostinganbieter erhält bei diesen Abrufen die technisch erforderlichen Zugriffsdaten nach Abschnitt 3.</p>
 <h4>8. Teilen und Zwischenablage</h4>
 <p>Wenn du die Funktion „Teilen“ auswählst, übergibt ReelAttic die ausgewählte Originaldatei an das System-Teilen-Menü. Ob und an wen die Datei anschließend weitergegeben oder hochgeladen wird, hängt von deiner Auswahl und dem jeweiligen Zielanbieter ab. Beim Kopieren eines Dateinamens wird dieser an die Systemzwischenablage übergeben, soweit der Browser dies unterstützt. Für die anschließende Verarbeitung durch andere Apps oder Dienste gelten deren eigene Datenschutzinformationen.</p>
 <h4>9. Lokale HTML-Ausgabe</h4>
-<p>Bei ausschließlicher Ausführung der dafür vorgesehenen lokalen HTML-Einzeldatei sind die Demovideos und die Anwendungsressourcen eingebettet. Diese Ausgabe enthält keine automatische Online-Update-Prüfung und keinen Service Worker; ausgehende Netzwerkverbindungen des App-Codes sind gesperrt. Der GitHub-Pages-Hostingabschnitt betrifft dann nicht den rein lokalen Betrieb dieser Datei.</p>
+<p>Bei ausschließlicher Ausführung der dafür vorgesehenen lokalen HTML-Einzeldatei sind die Anwendungsressourcen eingebettet. Nur Ausgaben mit aktiviertem Demomodus enthalten auch die Demovideos. Diese Ausgabe enthält keine automatische Online-Update-Prüfung und keinen Service Worker; ausgehende Netzwerkverbindungen des App-Codes sind gesperrt. Der GitHub-Pages-Hostingabschnitt betrifft dann nicht den rein lokalen Betrieb dieser Datei.</p>
 <p>Bei Öffnung oder Speicherung über einen Drittanbieter wie Dropbox können dessen eigene Datei-, Synchronisations- und Zugriffsdatenverarbeitungen stattfinden. Die dauerhafte lokale Speicherung und Geräteanmeldung hängen von der jeweiligen Ausführungsumgebung ab.</p>
 <h4>10. Speicherdauer und Löschung</h4>
 <p>Der lokal gespeicherte Videokatalog, Vorschaubilder und Wiedergabepositionen bleiben grundsätzlich bis zur Entfernung der betroffenen Mediathek, zum Löschen der Browser-/WebApp-Daten oder einer Löschung durch den Browser erhalten. Das Entfernen aller Mediatheken in der App löscht den lokalen Katalog einschließlich gespeicherter Ordnerreferenzen und Ausschlüsse, soweit technisch erfolgreich. Es löscht keine Originalvideodateien und setzt nicht alle übrigen App-Einstellungen und Caches zurück.</p>
@@ -341,17 +341,17 @@
 </article>
 <article lang="de" id="licencePage" hidden>
 <h3>Lizenzen und Urheberrechte</h3>
-<p>Stand: 25. Dezember 2026 · ReelAttic 1.11.0</p>
+<p>Stand: 25. Dezember 2026 · ReelAttic 1.12.0</p>
 <h4>Über ReelAttic</h4>
 <p>ReelAttic ist ein unabhängiges, nicht kommerzielles Softwareprojekt für die persönliche Verwaltung und Wiedergabe eigener Videos.</p>
 <p>Für den projektspezifischen Programmcode, die Gestaltung und die Projektinhalte wird keine allgemeine Open-Source-Lizenz eingeräumt. Soweit Rechte daran bestehen, bleiben diese den jeweiligen Rechteinhabern vorbehalten. Gesetzlich zulässige Nutzungen und die für die auf GitHub öffentlich bereitgestellten Inhalte geltenden GitHub-Nutzungsbedingungen bleiben unberührt.</p>
 <h4>Software und Schriftarten</h4>
-<p>ReelAttic verwendet HTML, CSS, JavaScript und die Funktionen des jeweiligen Browsers und Betriebssystems. In Version 1.11.0 sind keine separat eingebundenen Drittanbieter-Softwarebibliotheken oder mitgelieferten Schriftdateien identifiziert. Die Darstellung verwendet die auf dem Gerät verfügbaren Systemschriften.</p>
+<p>ReelAttic verwendet HTML, CSS, JavaScript und die Funktionen des jeweiligen Browsers und Betriebssystems. In Version 1.12.0 sind keine separat eingebundenen Drittanbieter-Softwarebibliotheken oder mitgelieferten Schriftdateien identifiziert. Die Darstellung verwendet die auf dem Gerät verfügbaren Systemschriften.</p>
 <p>Die Rechte an Browsern, Betriebssystemen, Systemschriften und deren Bestandteilen verbleiben bei den jeweiligen Rechteinhabern.</p>
 <h4>Symbole und Gestaltung</h4>
 <p>Die Benutzeroberfläche verwendet lokal definierte SVG-Symbole sowie das ReelAttic-Filmstreifenmotiv als App-Symbol. Die Rechte an geschützten Gestaltungselementen verbleiben bei den jeweiligen Rechteinhabern.</p>
 <h4>Beispielvideos und KI-generierte Inhalte</h4>
-<p>Die Demo-Mediathek enthält neun zu Demonstrationszwecken erstellte Beispielvideos:</p>
+<p>Die optionale Demo-Mediathek enthält neun zu Demonstrationszwecken erstellte Beispielvideos:</p>
 <ul>
 <li>Namibia: Deadvlei, Etosha, Sossusvlei</li>
 <li>Natur: Küste, Wald, Wasserfall</li>

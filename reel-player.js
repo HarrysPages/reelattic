@@ -49,6 +49,7 @@ export function createReelPlayer({$,icon,tr,store,formatTime,showDialog,closeDia
   }
   localize();
   function notice(key,permanent=false){
+    if(screen.dataset.failed==='true')return;
     clearTimeout(hintTimer);
     const hint=$('playerHint');
     hint.textContent=tr(key);hint.hidden=false;
@@ -104,6 +105,7 @@ export function createReelPlayer({$,icon,tr,store,formatTime,showDialog,closeDia
     if(video.ended)seek(0);
     const denied=error=>{
       if(session!==token || !item || video.error || error?.name==='AbortError')return;
+      if(error?.name==='NotSupportedError')return playbackFailure();
       cancelWait();notice('play');reveal();updateButtons();
     };
     try{video.play().catch(denied);}catch(error){denied(error);}
@@ -335,7 +337,8 @@ export function createReelPlayer({$,icon,tr,store,formatTime,showDialog,closeDia
   video.addEventListener('playing',()=>{
     updatePip();
     if(!item)return;
-    cancelWait();$('playerHint').hidden=true;updateButtons();reveal();
+    if(video.error)return;
+    cancelWait();clearFailure();updateButtons();reveal();
   });
   video.addEventListener('pause',()=>{
     if(!item || !video.paused)return;
@@ -348,10 +351,32 @@ export function createReelPlayer({$,icon,tr,store,formatTime,showDialog,closeDia
   video.addEventListener('volumechange',updateButtons);
   video.addEventListener('waiting',wait);
   video.addEventListener('canplay',()=>{cancelWait();updatePip();});
+  // A queued event from an aborted load must not taint the next clip.
+  const retry=$('retryMovie');
+  function clearFailure(){
+    retry.hidden=true;
+    delete screen.dataset.failed;
+    $('playerHint').hidden=true;
+  }
+  function playbackFailure(){
+    if(!item || !item.url || video.src!==item.url ||
+       (video.currentSrc && video.currentSrc!==item.url))return;
+    cancelWait();cancelTap();endDrag(false,false);reveal();
+    clearTimeout(hintTimer);clearTimeout(hideTimer);
+    screen.dataset.failed='true';
+    $('playerHint').textContent=item.name+' · '+tr('playFail');
+    $('playerHint').hidden=false;
+    retry.hidden=false;
+  }
   video.addEventListener('error',()=>{
-    if(!item || !video.error)return;
-    cancelWait();cancelTap();endDrag(false,false);reveal();notice('playFail',true);
+    if(!video.error || video.error.code===1)return;
+    playbackFailure();
   });
+  retry.onclick=()=>{
+    if(!item || retry.hidden || document.documentElement.dataset.locked==='true')return;
+    session++;ready=false;clearFailure();resetBackground();
+    video.load();wait();start();reveal();
+  };
   // Only the main video participates in system Picture in Picture. Keep the
   // same source while a player moves between inline, full screen and PiP.
   const pip=$('pipToggle');
@@ -486,7 +511,7 @@ export function createReelPlayer({$,icon,tr,store,formatTime,showDialog,closeDia
   $('skipBack').onclick=()=>{cancelTap();skip(-10);};
   $('skipAhead').onclick=()=>{cancelTap();skip(10);};
   function open(movie,folder){
-    savedMode=native;
+    clearFailure();savedMode=native;
     if(movie.demo)native=false;
     session++;item=movie;ready=false;lastWritten=0;rate=1;
     screen.dataset.native=String(native);screen.dataset.scrub='false';
@@ -516,7 +541,7 @@ export function createReelPlayer({$,icon,tr,store,formatTime,showDialog,closeDia
     for(const timer of [hideTimer,jumpTimer,hintTimer,restartTimer,waitTimer])clearTimeout(timer);
     if(document.fullscreenElement===screen)document.exitFullscreen()?.catch(()=>{});
     if(video.webkitDisplayingFullscreen)try{video.webkitExitFullscreen();}catch{}
-    video.removeAttribute('src');video.removeAttribute('poster');video.load();
+    clearFailure();video.removeAttribute('src');video.removeAttribute('poster');video.load();
     if(movie.url){URL.revokeObjectURL(movie.url);movie.url=null;}
     closeDialog(dialog);
   }

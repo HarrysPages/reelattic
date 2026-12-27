@@ -470,3 +470,37 @@ html:has(#libraryContent:not([hidden])){scrollbar-gutter:stable}
 #coach .coach-copy{scrollbar-width:thin}
 :root[data-retired=true] body > :not(#resetDialog):not(.svg-defs){visibility:hidden!important}
 :root[data-retired=true] #resetDialog::backdrop{background:var(--bg)}
+
+/* The viewport and its overscroll surface stay opaque, including the reserved gutter. */
+html[data-player=active],html[data-player=active] body{
+  background:#000!important;color-scheme:dark;overflow:hidden;
+  scrollbar-gutter:auto!important;overscroll-behavior:none
+}
+html[data-player=active] body > :is(.topbar,main,#installNote,#pullHint,#demoDock,#toast){
+  visibility:hidden!important
+}
+html[data-player=active] #playerDialog{
+  inset:0;width:100vw;height:100vh;width:100dvw;height:100dvh;
+  border-radius:0;box-shadow:none;background:#000
+}
+#playerDialog::backdrop{background:#000;backdrop-filter:none;-webkit-backdrop-filter:none}
+#cinema[data-failed=true] :is(.transport,.movie-center,#restartMovie,#gesturePad){display:none}
+#cinema[data-failed=true] #playerHint{
+  top:46%;max-height:30%;overflow:auto;overflow-wrap:anywhere;pointer-events:auto;
+  transform:translate(-50%,-100%);z-index:2
+}
+#retryMovie{position:absolute;top:50%;left:50%;transform:translateX(-50%);white-space:nowrap;z-index:2}
+#reconnectBar{
+  background:none;border-radius:0;padding:0;gap:0 12px;
+  margin:2px 0 12px;color:var(--muted);font-size:14px;line-height:1.35
+}
+#reconnectBar .connection-copy{flex:1 1 200px;min-width:0}
+#reconnectBar .connection-copy strong{display:inline;font-weight:500}
+#reconnectMessage:not(:empty)::before{content:' · '}
+#reconnectBar .text-button,#refreshChoice{
+  border-radius:12px;padding:0 6px;background:none;color:var(--link);
+  min-height:44px;font-weight:600;white-space:normal;overflow-wrap:anywhere
+}
+#reconnectBar .text-button:active,#refreshChoice:active{background:var(--raised)}
+#chips{flex-wrap:nowrap}
+#chips .chip{flex:none;white-space:nowrap}
