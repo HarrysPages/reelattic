@@ -35,7 +35,7 @@ main{min-height:calc(100dvh - 74px - env(safe-area-inset-top))}.empty-state{min-
 .lock-body form{display:grid;gap:12px;width:100%;grid-template-columns:minmax(0,1fr)}
 .lock-body .error-text{margin:12px 0 0;min-height:1.45em}
 .lock-icon{width:84px;height:84px;margin:0 auto 15px}.lock-icon svg{width:42px;height:42px}.lock-body h2{margin:0;font-size:25px}.lock-body p:not(.error-text){color:var(--muted)}.lock-body .pin-input{text-align:center;letter-spacing:.3em}
-.toast{position:fixed;bottom:calc(22px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:30;background:var(--text);color:var(--bg);border-radius:13px;padding:12px 18px;font-size:14px;box-shadow:var(--shadow);max-width:calc(100vw - 32px)}
+.toast{pointer-events:none;width:max-content;position:fixed;bottom:calc(22px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:30;background:var(--text);color:var(--bg);border-radius:13px;padding:12px 18px;font-size:14px;box-shadow:var(--shadow);max-width:calc(100vw - 32px)}
 @media(max-width:620px){.topbar{padding-left:14px;padding-right:14px}.toolbar-trailing{gap:7px}.action-group{gap:0}.icon-button{width:44px;height:44px}.search-shell{width:clamp(112px,28vw,200px);padding:0 10px}.content-shell{padding:22px 18px 60px}.empty-content h1{font-size:27px}.empty-content>p:not(.empty-note){font-size:17px}.empty-icon{width:102px;height:102px}.empty-icon svg{width:52px;height:52px}.panel-dialog{padding:20px}}
 @media(max-height:520px){.empty-state{padding:20px}.empty-icon{width:75px;height:75px;margin-bottom:12px}.empty-icon svg{width:40px;height:40px}.empty-content h1{font-size:24px}.empty-content>p:not(.empty-note){margin-bottom:12px}.primary-button{min-height:46px}.empty-note{margin-top:10px}}
 
@@ -504,3 +504,19 @@ html[data-player=active] #playerDialog{
 #reconnectBar .text-button:active,#refreshChoice:active{background:var(--raised)}
 #chips{flex-wrap:nowrap}
 #chips .chip{flex:none;white-space:nowrap}
+
+/* The sort menu stays in the existing action group, even in narrow windows. */
+.sort-menu{width:min(292px,calc(100vw - 32px));max-height:min(65dvh,540px);overflow-y:auto;overscroll-behavior:contain}
+.sort-menu button{min-height:46px;white-space:normal;height:auto}
+.heart svg{width:21px;height:21px;flex:none}
+.heart[aria-pressed=true] svg{fill:var(--link);stroke:var(--link)}
+#playerFavorite[aria-pressed=true] svg{fill:#087aff;stroke:white;stroke-width:1.55}
+.list-heart{flex:0 0 44px;width:44px;height:44px;color:var(--muted)}
+#discover{margin-top:16px}
+#actionFavoriteError{margin:4px 16px 10px;font-size:14px;color:var(--text)}
+@media(max-width:520px){
+ .video-list .video-card{gap:8px}
+ .video-list .artwork,.video-list .pending-card:before{max-width:31%}
+ .video-list .video-meta{gap:0}
+ .movie-top{gap:5px}
+}

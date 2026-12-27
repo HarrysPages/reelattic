@@ -1208,20 +1208,8 @@ Object.assign(strings,{
  ]
 });
 Object.assign(strings,{
-  "sortAZ": [
-    "Alphabetisch (A–Z)",
-    "Alphabetical (A–Z)",
-    "Alphabétique (A–Z)",
-    "Alfabetico (A–Z)",
-    "Alfabético (A–Z)"
-  ],
-  "sortZA": [
-    "Alphabetisch (Z–A)",
-    "Alphabetical (Z–A)",
-    "Alphabétique (Z–A)",
-    "Alfabetico (Z–A)",
-    "Alfabético (Z–A)"
-  ],
+  "sortAZ": ["Dateiname – A–Z", "File name – A–Z", "Nom de fichier – A–Z", "Nome file – A–Z", "Nombre de archivo – A–Z"],
+  "sortZA": ["Dateiname – Z–A", "File name – Z–A", "Nom de fichier – Z–A", "Nome file – Z–A", "Nombre de archivo – Z–A"],
   "oldest": [
     "Älteste zuerst",
     "Oldest first",
@@ -1889,6 +1877,148 @@ Object.assign(strings, {
     "Les données ont changé dans une autre fenêtre. Redémarre l’appli.",
     "Dati modificati in un’altra finestra. Riavvia l’app.",
     "Los datos cambiaron en otra ventana. Reinicia la app."
+  ]
+});
+Object.assign(strings,{
+  "sortRecentLabel": [
+    "Zuletzt angesehen",
+    "Last watched",
+    "Dernier visionnage",
+    "Visti di recente",
+    "Vistos recientemente"
+  ],
+  "sortAddedLabel": [
+    "Hinzugefügt am",
+    "Date added",
+    "Date d’ajout",
+    "Data di aggiunta",
+    "Fecha de incorporación"
+  ],
+  "sortLength": [
+    "Videodauer",
+    "Duration",
+    "Durée",
+    "Durata",
+    "Duración"
+  ],
+  "shortFirst": [
+    "Kürzeste zuerst",
+    "Shortest first",
+    "Les plus courtes en premier",
+    "Prima i più brevi",
+    "Más cortos primero"
+  ],
+  "longFirst": [
+    "Längste zuerst",
+    "Longest first",
+    "Les plus longues en premier",
+    "Prima i più lunghi",
+    "Más largos primero"
+  ],
+  "recentFirst": [
+    "Jüngste zuerst",
+    "Newest first",
+    "Les plus récentes en premier",
+    "Prima i più recenti",
+    "Más recientes primero"
+  ],
+  "favorites": [
+    "Favoriten",
+    "Favorites",
+    "Favoris",
+    "Preferiti",
+    "Favoritos"
+  ],
+  "favAdd": [
+    "Zu Favoriten hinzufügen",
+    "Add to favorites",
+    "Ajouter aux favoris",
+    "Aggiungi ai preferiti",
+    "Añadir a favoritos"
+  ],
+  "favRemove": [
+    "Aus Favoriten entfernen",
+    "Remove from favorites",
+    "Retirer des favoris",
+    "Rimuovi dai preferiti",
+    "Quitar de favoritos"
+  ],
+  "favAdded": [
+    "Zu Favoriten hinzugefügt",
+    "Added to favorites",
+    "Ajouté aux favoris",
+    "Aggiunto ai preferiti",
+    "Añadido a favoritos"
+  ],
+  "favRemoved": [
+    "Aus Favoriten entfernt",
+    "Removed from favorites",
+    "Retiré des favoris",
+    "Rimosso dai preferiti",
+    "Quitado de favoritos"
+  ],
+  "favEmpty": [
+    "Noch keine Favoriten",
+    "No favorites yet",
+    "Aucun favori pour le moment",
+    "Ancora nessun preferito",
+    "Todavía no hay favoritos"
+  ],
+  "favGuide": [
+    "Markiere Videos in der Liste, im •••-Menü oder im Player als Favoriten.",
+    "Mark favorites in the list, the ••• menu or the player.",
+    "Ajoute des favoris dans la liste, le menu ••• ou le lecteur.",
+    "Aggiungi preferiti nella lista, nel menu ••• o nel lettore.",
+    "Marca favoritos en la lista, en el menú ••• o en el reproductor."
+  ],
+  "favFind": [
+    "Videos entdecken",
+    "Explore videos",
+    "Découvrir les vidéos",
+    "Scopri i video",
+    "Explorar vídeos"
+  ],
+  "favNone": [
+    "Keine Favoriten gefunden",
+    "No favorites found",
+    "Aucun favori trouvé",
+    "Nessun preferito trovato",
+    "No se han encontrado favoritos"
+  ],
+  "favSearch": [
+    "Ändere oder lösche den Suchbegriff.",
+    "Change or clear the search term.",
+    "Modifie ou efface la recherche.",
+    "Modifica o cancella la ricerca.",
+    "Cambia o borra la búsqueda."
+  ],
+  "favError": [
+    "Favorit konnte nicht gespeichert werden. Versuche es erneut.",
+    "Could not save favorite. Try again.",
+    "Impossible d’enregistrer le favori. Réessaie.",
+    "Impossibile salvare il preferito. Riprova.",
+    "No se pudo guardar el favorito. Inténtalo de nuevo."
+  ],
+  "favDelete": [
+    "Zugehörige Favoriten werden entfernt. Die Originaldateien bleiben erhalten.",
+    "Associated favorites will be removed. Originals stay untouched.",
+    "Les favoris associés seront retirés. Les originaux seront conservés.",
+    "I preferiti associati verranno rimossi. Gli originali rimangono invariati.",
+    "Se eliminarán los favoritos asociados. Los originales se conservarán."
+  ],
+  "favUnavailable": [
+    "Nicht verfügbar",
+    "Unavailable",
+    "Indisponible",
+    "Non disponibile",
+    "No disponible"
+  ],
+  "keepFavorites": [
+    "Fehlende Favoriten bleiben als „Nicht verfügbar“ gespeichert.",
+    "Missing favorites stay marked as unavailable.",
+    "Les favoris absents restent marqués comme indisponibles.",
+    "I preferiti mancanti restano indicati come non disponibili.",
+    "Los favoritos que faltan siguen marcados como no disponibles."
   ]
 });
 const supported=['de','en','fr','it','es'];

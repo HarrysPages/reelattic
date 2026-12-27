@@ -51,14 +51,24 @@ export function catalogKey(root,folder,fileName,sourceId){
   if(sourceId)return JSON.stringify([sourceId,folder.slice(root.length),fileName]);
   return [root,folder,fileName].join('\u0000');
 }
+// A missing date in an older catalogue stays unknown until real activity occurs.
+function localHistory(item){
+  return {
+    favorite:item.favorite===true,
+    unavailable:item.unavailable===true,
+    archived:item.archived===true,
+    addedAt:Number.isFinite(item.addedAt) && item.addedAt>0 ? item.addedAt : null,
+    watchedAt:Number.isFinite(item.watchedAt) && item.watchedAt>0 ? item.watchedAt : null
+  };
+}
 export function catalogRecord(item) {
-  return {key:item.key,sourceId:item.sourceId,sourceName:item.sourceName,root:item.root,folder:item.folder,folderName:item.folderName,name:item.name,
+  return {...localHistory(item),key:item.key,sourceId:item.sourceId,sourceName:item.sourceName,root:item.root,folder:item.folder,folderName:item.folderName,name:item.name,
     position:Number.isFinite(item.position)?item.position:0,fromFolder:item.fromFolder,width:item.width||null,height:item.height||null,fileName:item.fileName,size:item.size,lastModified:item.lastModified,
     duration:Number.isFinite(item.duration)?item.duration:null,verified:item.verified===true,poster:item.poster||''};
 }
 export function restoreRecord(record,id) {
   if(!record || typeof record.key!=='string' || typeof record.root!=='string' || typeof record.folder!=='string' || typeof record.name!=='string') return null;
-  return {id,file:null,url:null,key:record.key,root:record.root,folder:record.folder,
+  return {...localHistory(record),id,file:null,url:null,key:record.key,root:record.root,folder:record.folder,
     sourceId:record.sourceId||'legacy:'+record.root,sourceName:record.sourceName||record.root,
     folderName:record.folderName || record.folder.split('/').pop(),name:record.name,fileName:record.fileName || record.name,
     position:Number.isFinite(record.position)?record.position:0,fromFolder:record.fromFolder,width:record.width||null,height:record.height||null,size:record.size,lastModified:record.lastModified,duration:Number.isFinite(record.duration)?record.duration:NaN,
@@ -67,4 +77,19 @@ export function restoreRecord(record,id) {
 // This groups candidates for the choice dialog. It is not proof of identity.
 export function stamp(file){
   return JSON.stringify([file.fileName??file.name,file.size,file.lastModified]);
+}
+
+const sortFields={date:'lastModified',old:'lastModified',recent:'watchedAt',added:'addedAt',
+  short:'duration',long:'duration'};
+export function compareCatalogVideos(a,b,mode,collator){
+  const field=sortFields[mode];
+  if(field){
+    const left=a[field],right=b[field];
+    const validLeft=Number.isFinite(left) && left>0,validRight=Number.isFinite(right) && right>0;
+    if(validLeft!==validRight)return validLeft?-1:1;
+    if(validLeft && left!==right)return mode==='old'||mode==='short'?left-right:right-left;
+  }
+  const direction=mode==='reverse'?-1:1;
+  return direction*collator.compare(a.fileName||a.name,b.fileName||b.name) ||
+    collator.compare(a.folder,b.folder);
 }

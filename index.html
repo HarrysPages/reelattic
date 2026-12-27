@@ -18,6 +18,7 @@
 </head>
 <body>
 <svg class="svg-defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="heartGlyph" viewBox="0 0 24 24"><path d="M12 21 3.9 13C-2 7.1 5.7 -0.5 11 4.9l1 1 1-1C18.3 -0.5 26 7.1 20.1 13Z"/></symbol>
   <symbol id="dotsGlyph" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></g></symbol>
   <symbol id="shareGlyph" viewBox="0 0 24 24"><path d="M12 15V2m-4 4 4-4 4 4M7 9H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V10a1 1 0 0 0-1-1h-2"/></symbol>
   <symbol id="copyGlyph" viewBox="0 0 24 24"><rect x="8" y="7" width="13" height="14" rx="2.5"/><path d="M16 4v-.3A1.7 1.7 0 0 0 14.3 2H5.5A2.5 2.5 0 0 0 3 4.5V14a2 2 0 0 0 2 2"/></symbol>
@@ -64,10 +65,14 @@
       <button class="icon-button" id="settingsButton" data-i-aria-label="settings" aria-label="Einstellungen" data-i-title="settings" title="Einstellungen"><svg><use href="#settings"/></svg></button>
       <div class="popover sort-menu" role="menu" id="sortMenu" tabindex="-1" aria-labelledby="sortTitle" hidden>
         <div class="sort-heading" id="sortTitle" data-i="sortBy">Sortieren nach</div>
-        <button id="sortName" role="menuitemradio" aria-checked="true" tabindex="-1"><svg aria-hidden="true"><use href="#tickGlyph"/></svg><span data-i="sortAZ">Alphabetisch (A–Z)</span></button>
-        <button id="sortReverse" role="menuitemradio" aria-checked="false" tabindex="-1"><svg aria-hidden="true"><use href="#tickGlyph"/></svg><span data-i="sortZA">Alphabetisch (Z–A)</span></button>
-        <button id="sortDate" role="menuitemradio" aria-checked="false" tabindex="-1"><svg aria-hidden="true"><use href="#tickGlyph"/></svg><span><span data-i="modifiedDate">Änderungsdatum</span><small data-i="newest">Neueste zuerst</small></span></button>
+        <button id="sortName" role="menuitemradio" aria-checked="true" tabindex="-1"><svg aria-hidden="true"><use href="#tickGlyph"/></svg><span data-i="sortAZ">Dateiname – A–Z</span></button>
+        <button id="sortReverse" role="menuitemradio" aria-checked="false" tabindex="-1"><svg aria-hidden="true"><use href="#tickGlyph"/></svg><span data-i="sortZA">Dateiname – Z–A</span></button>
+        <button id="sortDate" role="menuitemradio" aria-checked="false" tabindex="-1"><svg aria-hidden="true"><use href="#tickGlyph"/></svg><span><span data-i="modifiedDate">Änderungsdatum</span><small data-i="recentFirst">Jüngste zuerst</small></span></button>
         <button id="sortOld" role="menuitemradio" aria-checked="false" tabindex="-1"><svg aria-hidden="true"><use href="#tickGlyph"/></svg><span><span data-i="modifiedDate">Änderungsdatum</span><small data-i="oldest">Älteste zuerst</small></span></button>
+        <button id="sortRecent" role="menuitemradio" aria-checked="false" tabindex="-1"><svg aria-hidden="true"><use href="#tickGlyph"/></svg><span><span data-i="sortRecentLabel">Zuletzt angesehen</span></span></button>
+        <button id="sortAdded" role="menuitemradio" aria-checked="false" tabindex="-1"><svg aria-hidden="true"><use href="#tickGlyph"/></svg><span><span data-i="sortAddedLabel">Hinzugefügt am</span><small data-i="newest">Neueste zuerst</small></span></button>
+        <button id="sortShort" role="menuitemradio" aria-checked="false" tabindex="-1"><svg aria-hidden="true"><use href="#tickGlyph"/></svg><span><span data-i="sortLength">Videodauer</span><small data-i="shortFirst">Kürzeste zuerst</small></span></button>
+        <button id="sortLong" role="menuitemradio" aria-checked="false" tabindex="-1"><svg aria-hidden="true"><use href="#tickGlyph"/></svg><span><span data-i="sortLength">Videodauer</span><small data-i="longFirst">Längste zuerst</small></span></button>
       </div>
     </div>
   </div>
@@ -94,6 +99,11 @@
     <p class="selection-hint" id="selectionHint" hidden></p>
     <p class="usage-hint" data-i="gesture">Tippen zum Abspielen · Gedrückt halten für eine Vorschau</p>
     <div id="catalog" class="catalog"></div>
+    <div class="no-results" id="favEmpty" hidden>
+      <div class="small-empty-icon"><svg aria-hidden="true"><use href="#heartGlyph"/></svg></div>
+      <h2 id="favHeading"></h2><p id="favDetails"></p>
+      <button class="primary-button" id="discover" data-i="favFind">Videos entdecken</button>
+    </div>
     <div class="no-results" id="noResults" hidden><div class="small-empty-icon"><svg><use href="#search"/></svg></div><h2 data-i="noVideos">Keine Videos gefunden</h2><p data-i="tryAgain">Versuche einen anderen Suchbegriff oder wähle einen anderen Ordner.</p></div>
   </section>
 </main>
@@ -141,7 +151,7 @@
 </dialog>
 <dialog id="removeDialog" class="panel-dialog" aria-labelledby="removeTitle" aria-describedby="removeHelp">
   <h2 tabindex="-1" autofocus id="removeTitle"></h2>
-  <p id="removeHelp" data-i="originalsKept">Die Originaldateien bleiben in der Dateien-App erhalten.</p>
+  <p id="removeHelp" data-i="favDelete">Die Originaldateien bleiben in der Dateien-App erhalten.</p>
   <div class="remove-buttons"><button id="keepSource" class="text-button" data-i="keep">Abbrechen</button><button id="removeSource" class="text-button" data-i="removeSource">Entfernen</button></div>
 </dialog>
 <dialog id="settingsDialog" class="panel-dialog" aria-labelledby="settingsTitle">
@@ -177,11 +187,13 @@
     <button class="text-button" id="openLicence" data-i="licences">Lizenzen</button>
     <button class="text-button" id="resetOpen" data-i="resetTitle">Alle ReelAttic-Daten löschen</button>
   </div>
-  <div class="settings-block" id="offlinePanel"><h3>WebApp · <span id="appVersion">1.12.0</span></h3><p class="muted" id="updateStatus" role="status"></p><button id="updateCheck" class="text-button" data-i="checkUpdate">Auf Updates prüfen</button><button id="updateApply" class="primary-button" data-i="applyUpdate" hidden>Jetzt aktualisieren</button><p class="muted" id="offlineStatus" data-i="checking">Offline-Start wird geprüft …</p></div>
+  <div class="settings-block" id="offlinePanel"><h3>WebApp · <span id="appVersion">1.13.0</span></h3><p class="muted" id="updateStatus" role="status"></p><button id="updateCheck" class="text-button" data-i="checkUpdate">Auf Updates prüfen</button><button id="updateApply" class="primary-button" data-i="applyUpdate" hidden>Jetzt aktualisieren</button><p class="muted" id="offlineStatus" data-i="checking">Offline-Start wird geprüft …</p></div>
   </div>
 </dialog>
 <dialog id="movieActions" class="movie-actions" aria-label="Video">
   <div class="action-list" tabindex="-1" autofocus>
+    <button id="actionFavorite" class="heart"><svg aria-hidden="true"><use href="#heartGlyph"/></svg><span id="favoriteLabel"></span></button>
+    <p id="actionFavoriteError" role="alert" hidden></p>
     <button id="actionShare"><svg aria-hidden="true"><use href="#shareGlyph"/></svg><span><span data-i="share">Teilen</span><small id="shareReason" hidden></small></span></button>
     <button id="actionJump"><svg aria-hidden="true"><use href="#folder"/></svg><span data-i="jump">Ordner in ReelAttic öffnen</span></button>
     <button id="actionCopy"><svg aria-hidden="true"><use href="#copyGlyph"/></svg><span data-i="copyName">Dateinamen kopieren</span></button>
@@ -210,6 +222,7 @@
     <header class="movie-top movie-chrome">
       <button id="closePlayer" class="movie-button" data-i-aria-label="closePlayer"><svg aria-hidden="true"><use href="#close"/></svg></button>
       <div class="movie-head"><p id="playerFolder"></p><h2 id="playerTitle"></h2></div>
+      <button class="movie-button heart" id="playerFavorite" hidden><svg aria-hidden="true"><use href="#heartGlyph"/></svg></button>
       <button class="movie-button" id="pipToggle" hidden aria-label="Bild in Bild"><svg aria-hidden="true"><use href="#pipGlyph"/></svg></button>
       <button class="movie-button" id="playerShare" data-i-aria-label="shareFile"><svg aria-hidden="true"><use href="#shareGlyph"/></svg></button>
     </header>
@@ -274,8 +287,8 @@
 </article>
 <article lang="de" id="privacyPage" hidden>
 <h3>Datenschutzerklärung – ReelAttic</h3>
-<p>Stand: 25. Dezember 2026</p>
-<p>Geltungsbereich: ReelAttic 1.12.0 (WebApp über GitHub Pages und lokale HTML-Ausgabe)</p>
+<p>Stand: 27. Dezember 2026</p>
+<p>Geltungsbereich: ReelAttic 1.13.0 (WebApp über GitHub Pages und lokale HTML-Ausgabe)</p>
 <h4>1. Verantwortlicher und Kontakt</h4>
 <p>Verantwortlich für die Datenverarbeitung im Zusammenhang mit ReelAttic ist der unter <a href="#noticePage" data-notice>„Rechtliche Hinweise“</a> genannte Betreiber. Die Kontaktinformationen für Datenschutzanfragen und die Ausübung von Betroffenenrechten sind den <a href="#noticePage" data-notice>„Rechtlichen Hinweisen“</a> zu entnehmen.</p>
 <h4>2. Zweck und Nutzung</h4>
@@ -297,7 +310,7 @@
 <h4>5. Lokale Speicherung, Einstellungen und Offline-Nutzung</h4>
 <p>Die App verwendet browserseitige Speichertechnologien. Insbesondere können gespeichert werden:</p>
 <ul>
-<li>in IndexedDB: Dateinamen, Ordnerstruktur und -zuordnungen, lokale Kennungen, Dateigrößen, Änderungsdatum, Videolänge, Bildabmessungen, lokal erzeugte Vorschaubilder und letzte Wiedergabepositionen; bei unterstützten Browsern und aktiver Option zur automatischen Wiederverbindung auch Ordnerreferenzen; gegebenenfalls ausgeschlossene Unterordner;</li>
+<li>in IndexedDB: Dateinamen, Ordnerstruktur und -zuordnungen, lokale Kennungen, Dateigrößen, Änderungsdatum, Videolänge, Bildabmessungen, lokal erzeugte Vorschaubilder, Favoritenmarkierungen, Zeitpunkt der ersten Aufnahme in die Mediathek, letzter Wiedergabestart und letzte Wiedergabepositionen; bei unterstützten Browsern und aktiver Option zur automatischen Wiederverbindung auch Ordnerreferenzen; gegebenenfalls ausgeschlossene Unterordner;</li>
 <li>in Local Storage: Anzeige-, Sortier- und Wiedergabeeinstellungen, Option zur automatischen Wiederverbindung, verfügbare App-Version sowie die Daten der optionalen App-Sperre;</li>
 <li>im Session Storage: ein technischer Hinweisstatus zur Offline-Bereitschaft;</li>
 <li>im Cache Storage: App-Dateien für den Offline-Start und die Aktualisierung sowie separat die optional heruntergeladenen Demovideos.</li>
@@ -341,12 +354,12 @@
 </article>
 <article lang="de" id="licencePage" hidden>
 <h3>Lizenzen und Urheberrechte</h3>
-<p>Stand: 25. Dezember 2026 · ReelAttic 1.12.0</p>
+<p>Stand: 27. Dezember 2026 · ReelAttic 1.13.0</p>
 <h4>Über ReelAttic</h4>
 <p>ReelAttic ist ein unabhängiges, nicht kommerzielles Softwareprojekt für die persönliche Verwaltung und Wiedergabe eigener Videos.</p>
 <p>Für den projektspezifischen Programmcode, die Gestaltung und die Projektinhalte wird keine allgemeine Open-Source-Lizenz eingeräumt. Soweit Rechte daran bestehen, bleiben diese den jeweiligen Rechteinhabern vorbehalten. Gesetzlich zulässige Nutzungen und die für die auf GitHub öffentlich bereitgestellten Inhalte geltenden GitHub-Nutzungsbedingungen bleiben unberührt.</p>
 <h4>Software und Schriftarten</h4>
-<p>ReelAttic verwendet HTML, CSS, JavaScript und die Funktionen des jeweiligen Browsers und Betriebssystems. In Version 1.12.0 sind keine separat eingebundenen Drittanbieter-Softwarebibliotheken oder mitgelieferten Schriftdateien identifiziert. Die Darstellung verwendet die auf dem Gerät verfügbaren Systemschriften.</p>
+<p>ReelAttic verwendet HTML, CSS, JavaScript und die Funktionen des jeweiligen Browsers und Betriebssystems. In Version 1.13.0 sind keine separat eingebundenen Drittanbieter-Softwarebibliotheken oder mitgelieferten Schriftdateien identifiziert. Die Darstellung verwendet die auf dem Gerät verfügbaren Systemschriften.</p>
 <p>Die Rechte an Browsern, Betriebssystemen, Systemschriften und deren Bestandteilen verbleiben bei den jeweiligen Rechteinhabern.</p>
 <h4>Symbole und Gestaltung</h4>
 <p>Die Benutzeroberfläche verwendet lokal definierte SVG-Symbole sowie das ReelAttic-Filmstreifenmotiv als App-Symbol. Die Rechte an geschützten Gestaltungselementen verbleiben bei den jeweiligen Rechteinhabern.</p>

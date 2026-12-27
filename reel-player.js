@@ -1,11 +1,11 @@
 // One controller per document. Media and timers belong only to the current session.
-export function createReelPlayer({$,icon,tr,store,formatTime,showDialog,closeDialog,save,close,onMetadata}){
+export function createReelPlayer({$,icon,tr,store,formatTime,showDialog,closeDialog,save,close,onMetadata,onStarted}){
   const dialog=$('playerDialog'),screen=$('cinema'),video=$('player'),pad=$('gesturePad');
   const range=$('seekInput'),rail=$('seekRail'),preview=$('seekPreview'),sample=$('sampleVideo');
   const speed=$('speedMenu'),play=$('playToggle'),sound=$('sound'),expand=$('expand');
   const rates=[0.5,0.75,1,1.25,1.5,1.75,2];
   const clamp=(n,lo,hi)=>Math.min(hi,Math.max(lo,n));
-  let savedMode=false;
+  let started=false,savedMode=false;
   let native=store.get('playerMode')==='native';
   let item=null,session=0,ready=false,rate=1,drag=null,press=null,tap=null;
   let hideTimer,jumpTimer,hintTimer,waitTimer,restartTimer,lastWritten=0;
@@ -338,6 +338,10 @@ export function createReelPlayer({$,icon,tr,store,formatTime,showDialog,closeDia
     updatePip();
     if(!item)return;
     if(video.error)return;
+    if(!started && ready && !video.paused && video.currentSrc===item.url){
+      started=true;
+      onStarted?.(item);
+    }
     cancelWait();clearFailure();updateButtons();reveal();
   });
   video.addEventListener('pause',()=>{
@@ -513,7 +517,7 @@ export function createReelPlayer({$,icon,tr,store,formatTime,showDialog,closeDia
   function open(movie,folder){
     clearFailure();savedMode=native;
     if(movie.demo)native=false;
-    session++;item=movie;ready=false;lastWritten=0;rate=1;
+    session++;started=false;item=movie;ready=false;lastWritten=0;rate=1;
     screen.dataset.native=String(native);screen.dataset.scrub='false';
     $('playerTitle').textContent=movie.name;$('playerFolder').textContent=folder;
     for(const id of ['playerHint','restartMovie','jumpNote','buffering','seekPreview'])$(id).hidden=true;
