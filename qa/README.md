@@ -34,3 +34,12 @@ Der Test verwendet nur Node-Bordmittel. Er liefert keine juristische Bewertung. 
 - Zwei gleichnamige Dateien in verschiedenen Ordnern getrennt markieren. Konto, Cloud, Upload oder Kopie sind dafür nicht erforderlich. Erst nach erfolgreichem Schreiben eine Bestätigung anzeigen. Bei gesperrtem Speicher den bisherigen Stand behalten.
 - Unterordner ausschließen und Quelle entfernen. Prüfen, dass nur zugehörige Favoriten verschwinden. Danach Testprofil zurücksetzen und die Löschung der Datenbank prüfen.
 - Bei aktivierter Testdemo Favoriten ändern und die Demo beenden. Im realen Katalog dürfen keine neuen Demo-Einträge oder Änderungen an bestehenden Favoriten auftauchen.
+
+## Nachtests ab 1.13.1
+
+Beide Ausgaben mit synthetischen Testfilmen prüfen. Umgebung, Berechtigung und tatsächliche Abspielbarkeit getrennt erfassen.
+
+- RA-006 · Bei 320 × 220, 240, 270 und 320 CSS-Pixeln Höhe jede der acht Optionen durch Scrollen erreichen. Die letzte mehrzeilige Zeile muss vollständig sichtbar sein. Höhe ab 44 px und Treffer oben, mittig und unten prüfen. Jeweils auswählen und Häkchen nach erneutem Öffnen prüfen.
+- RA-010 · Dateiauswahl laden, neu starten, Suche fokussieren und zur Verbindungsaktion scrollen. Deren Oberkante muss unter der Chipleiste und die Unterkante im sichtbaren Bereich liegen. Aktion auslösen und abbrechen. Bei vollständigem Zugriff verschwindet die Statuszeile. Alle Designs sowie Tastatur und Rotation am iPad prüfen.
+- RA-008 · Zwei Ordner mit Unterordnern hinzufügen, offline neu starten und per PIN entsperren. Bei zwei lesbaren gespeicherten Ordnerverweisen beide Filme ohne Auswahl abspielen. Eine langsame Quelle darf den zweiten Ordner nicht aufhalten. Während der Verbindung einen verfügbaren Film starten und wieder schließen. Danach den zweiten abspielen.
+- Bei erforderlicher Freigabe erst nach gezielter Nutzeraktion nachfragen. Ablehnung darf keine Schleife auslösen. Teilzugriff, deaktivierte Automatik, unveränderte Favoriten und Fortschritt prüfen. Ohne wiederverwendbaren Verweis den Originalordner gezielt erneut wählen. Nur bei einer eindeutig adressierten, vollständig passenden Auswahl entfällt die zweite Bestätigung. Bei gleichnamigen Quellen oder Abweichungen die Zuordnung prüfen. Ein wiederhergestellter Katalog allein ist kein Nachweis für Dateizugriff.

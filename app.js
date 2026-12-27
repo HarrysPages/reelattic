@@ -206,7 +206,9 @@ function cancelImport(){
 }
 $('sourceCancel').onclick=cancelImport;
 $('sourceDialog').addEventListener('cancel',e=>{e.preventDefault();cancelImport();});
-$('sourceDialog').addEventListener('close',()=>{if(!$('sourceDialog').open)pendingImport=null;});
+$('sourceDialog').addEventListener('close',()=>{
+  if(!$('sourceDialog').open){pendingImport=null;void autoConnect();}
+});
 function presentConflict(question){
   const panel=$('sourceOptions'),dialog=$('sourceDialog');
   panel.replaceChildren();
@@ -293,6 +295,19 @@ function* planImport(entries,fallbackRoot,fromDirectory,refreshName,handle,known
       for(const [path,file] of files)if(s.files.get(path)?.file!==file)return false;
       return true;
     });
+    // A user explicitly chose the original for one named source. Only skip
+    // the second confirmation for an unchanged, unambiguous FileList.
+    if(!selected && !handle && relink?.sourceId && candidates.length===1){
+      const source=candidates[0];
+      if(source.sourceId===relink.sourceId && files.size && files.size===source.files.size){
+        let matches=true;
+        for(const [path,file] of files){
+          const item=source.files.get(path);
+          if(!item || item.archived || stamp(item)!==stamp(file)){matches=false;break;}
+        }
+        if(matches)selected=source;
+      }
+    }
     if(!selected && candidates.length){
       // Name, size and timestamp are hints only. Even a perfect metadata
       // match cannot establish that two parent directories are identical.
@@ -542,10 +557,26 @@ function closeSort(refocus=false){
   $('sortButton').setAttribute('aria-expanded','false');
   if(refocus)$('sortButton').focus({preventScroll:true});
 }
+// The keyboard can shrink and pan the visual viewport without resizing the page.
+function fitSort(){
+  const menu=$('sortMenu');
+  if(menu.hidden || !menu.style?.setProperty)return;
+  const viewport=window.visualViewport;
+  const height=viewport?.height || window.innerHeight;
+  const anchor=$('sortButton').getBoundingClientRect();
+  const origin=menu.offsetParent?.getBoundingClientRect().top ?? anchor.top;
+  const first=(viewport?.offsetTop || 0)+6;
+  const bottom=first+height-14;
+  // Keep the anchor when possible. Reserve room for even the tallest wrapped row.
+  const y=Math.max(first,Math.min(anchor.bottom+10,bottom-110));
+  menu.style.setProperty('top',Math.floor(y-origin)+'px');
+  menu.style.setProperty('max-height','min(540px, calc('+Math.floor(bottom-y)+'px - env(safe-area-inset-bottom)))');
+}
 function openSort(){
   toggleLibraryMenu(false);
   syncSort();
   $('sortMenu').hidden=false;
+  fitSort();
   $('sortButton').setAttribute('aria-expanded','true');
   $('sortMenu').focus({preventScroll:true});
 }
@@ -650,6 +681,8 @@ function refreshFolder(entries,handleName='',handle=null,knownId=null,relink=nul
   addFiles(entries,'',true,root,handle,knownId,relink);
 }
 const storedFolders=new Map();
+const needsPermission=new WeakSet(),askedPermission=new WeakSet();
+let reconnectDirty=false,repeatConnect=false;
 const directoryKey=id=>'directory:'+id;
 let autoReconnect=store.get('autoReconnect','on')!=='off',connecting=false;
 function syncReconnect(){
@@ -700,7 +733,10 @@ function showConnection(){
   button.textContent=tr(folders?'linkLibrary':'linkFiles');
   button.onclick=()=>{
     if(state.locked || connecting || state.currentVideo || pendingImport)return;
-    if(folders)return requestRefresh(true,true);
+    if(folders){
+      const ids=new Set(missing.filter(hasFolder).map(i=>i.sourceId));
+      return requestRefresh(true,true,null,ids.size===1?[...ids][0]:null);
+    }
     pickOriginals();
   };
   const secondary=$('reconnectFiles');
@@ -713,9 +749,10 @@ function pickOriginals(target=null){if(state.demo)return demoNotice();
 }
 // Reopen only known catalogue paths. No permissions prompt, source guessing or deletion.
 async function autoConnect(){
-  if(window.reelErasing || state.demo || connecting || !autoReconnect || !storedFolders.size || state.locked || document.visibilityState==='hidden')return;
+  if(window.reelErasing || state.demo || !autoReconnect || !storedFolders.size || state.locked || document.visibilityState==='hidden')return;
+  if(connecting){repeatConnect=true;return;}
   const visit=lockVisit;
-  const valid=()=>!window.reelErasing && !state.demo && document.visibilityState!=='hidden' && autoReconnect && visit===lockVisit && !state.locked && !pendingImport && !state.currentVideo && !state.scanning;
+  const valid=()=>!window.reelErasing && !state.demo && document.visibilityState!=='hidden' && autoReconnect && visit===lockVisit && !state.locked && !pendingImport && !state.scanning;
   if(!valid())return;
   if(!state.items.some(i=>!i.file && storedFolders.has(i.sourceId)))return;
   connecting=true;showConnection();
@@ -727,14 +764,19 @@ async function autoConnect(){
       if(!groups.has(item.sourceId))groups.set(item.sourceId,[]);
       groups.get(item.sourceId).push(item);
     }
-    for(const [id,items] of groups){
+    // Bound the total parallel reads to four. A slow provider must not
+    // prevent the next library from being usable while its files load.
+    const queue=groups.entries(),lanes=Math.min(2,groups.size);
+    async function connectSource(id,items){
       const handle=storedFolders.get(id);
       const current=()=>valid() && !!handle && storedFolders.get(id)===handle;
-      if(!current())break;
+      if(!current())return;
       try{
         const permission=await handle.queryPermission({mode:'read'});
-        if(!current())break;
-        if(permission!=='granted'){sessionFolders.delete(id);continue;}
+        if(!current())return;
+        if(permission==='prompt')needsPermission.add(handle);
+        else needsPermission.delete(handle);
+        if(permission!=='granted'){sessionFolders.delete(id);return;}
         const cache=new Map();
         let cursor=0;
         async function worker(){
@@ -758,22 +800,30 @@ async function autoConnect(){
             }catch{/* Leave absent or unreadable originals disconnected. */}
           }
         }
-        await Promise.all(Array.from({length:Math.min(4,items.length)},worker));
-        if(!current())break;
-        sessionFolders.set(id,handle);
+        await Promise.all(Array.from({length:Math.min(4/lanes,items.length)},worker));
+        if(current())sessionFolders.set(id,handle);
       }catch{/* Revoked or unsupported handle. Keep the catalogue. */}
-      // Keep the handle for a later foreground event, including after a permission change.
     }
+    async function nextSource(){
+      for(const [id,items] of queue){
+        if(!valid())return;
+        await connectSource(id,items);
+      }
+    }
+    await Promise.all(Array.from({length:lanes},nextSource));
   }finally{
     connecting=false;
+    if(changed && state.currentVideo)reconnectDirty=true;
     if(changed && !state.currentVideo && !state.demo)render();
     else showConnection();
-    if(visit!==lockVisit && !state.locked)void autoConnect();
+    const retry=repeatConnect || visit!==lockVisit;
+    repeatConnect=false;
+    if(retry && !state.locked)void autoConnect();
   }
 }
 
-async function requestRefresh(pickOnly=false,connectOnly=false,target=null){if(state.demo)return demoNotice();
-  const relink=connectOnly?{target}:null;
+async function requestRefresh(pickOnly=false,connectOnly=false,target=null,sourceId=target?.sourceId){if(state.demo)return demoNotice();
+  const relink=connectOnly?{target,sourceId}:null;
   if(state.restoring || state.scanning || state.locked || pendingImport)return;
   if(connecting){toast(tr('autoBusy'));return;}
   $('refreshChoice').hidden=true;
@@ -782,6 +832,20 @@ async function requestRefresh(pickOnly=false,connectOnly=false,target=null){if(s
   const active=state.folder?.split('/')[0] || state.root;
   const sources=new Set(state.items.filter(i=>hasFolder(i) && (!active || active===i.root)).map(i=>i.sourceId));
   if(!sources.size)return presentAdd();
+  // Only an explicit tap for one identified folder may invoke the permission UI.
+  // Never ask on startup. If declined, the next tap opens the normal picker.
+  const saved=connectOnly && sources.has(sourceId) && storedFolders.get(sourceId);
+  if(saved && needsPermission.has(saved) && !askedPermission.has(saved) &&
+     typeof saved.requestPermission==='function'){
+    askedPermission.add(saved);
+    const visit=lockVisit;
+    try{
+      const answer=await saved.requestPermission({mode:'read'});
+      if(state.locked || visit!==lockVisit || storedFolders.get(sourceId)!==saved)return;
+      if(answer==='granted')return autoConnect();
+    }catch{/* A provider can require another folder selection instead. */}
+    toast(tr('reselectRoot'));return;
+  }
   const readable=[...sources].filter(id=>sessionFolders.has(id));
 
   if(pickOnly!==true && readable.length){
@@ -1786,7 +1850,8 @@ function closePlayer(){
   applySettings();
   if(state.demo){$('demoDock').append(coach);paintCoach();}
   const pos=playerOrigin;playerOrigin=null;
-  if((state.favorites && !movie?.favorite) || state.sort==='recent' || durationSort())render();
+  if(reconnectDirty || (state.favorites && !movie?.favorite) || state.sort==='recent' || durationSort())render();
+  reconnectDirty=false;
   restorePosition(pos);
   runPosterQueue();
 }
@@ -2229,6 +2294,7 @@ document.addEventListener('visibilitychange',()=>{
     if(loadPin())lockApp(keepMovie);
   }else {cinemaPlayer.foreground();if(state.locked)probeDevice();else void autoConnect();runPosterQueue();resumeDurations();}
 });
+window.addEventListener?.('pageshow',event=>{if(event.persisted)void autoConnect();});
 async function restoreCatalog(){
   const records=await persistence.load();
   if(window.reelErasing)return;
@@ -2255,10 +2321,23 @@ function canSwipe(){
 }
 const topbar=document.querySelector?.('.topbar');
 if(topbar){
-  const measure=()=>document.documentElement.style.setProperty('--bar-height',Math.ceil(topbar.getBoundingClientRect().height)+'px');
+  const measure=()=>{
+    const root=document.documentElement;
+    const full=Math.ceil(topbar.getBoundingClientRect().height);
+    const height=window.visualViewport?.height || window.innerHeight;
+    // In a very short window let the upper tool rows scroll away. Keep search
+    // and chips reachable and leave enough space below for the reconnect action.
+    const pinned=height<full+145 ? Math.min(full,Math.max(0,Math.min(58,height-145))) : full;
+    root.style.setProperty('--bar-height',pinned+'px');
+    root.style.setProperty('--bar-shift',(pinned-full)+'px');
+    fitSort();
+  };
   measure();
   if(window.ResizeObserver)new ResizeObserver(measure).observe(topbar);
-  else window.addEventListener('resize',measure);
+  window.addEventListener('resize',measure);
+  window.visualViewport?.addEventListener('resize',measure);
+  window.visualViewport?.addEventListener('scroll',fitSort);
+  window.addEventListener('scroll',fitSort,{passive:true});
 }
 let pull=null;
 function canPull(){
