@@ -110,6 +110,7 @@ const icon = (id,cls='') => {const e=document.createElementNS('http://www.w3.org
 const toast = msg => {const t=$('toast');t.textContent=msg;t.hidden=false;clearTimeout(state.toastTimer);state.toastTimer=setTimeout(()=>t.hidden=true,4500);};
 let keyboardNavigation=false;
 document.addEventListener('keydown',e=>{
+  if(e.key==='Tab')document.documentElement.dataset.keyboardSearch='1';
   if(['Tab','ArrowDown','ArrowUp','ArrowLeft','ArrowRight','Escape','Enter',' '].includes(e.key))keyboardNavigation=true;
 },true);
 function blurTap(){
@@ -613,7 +614,7 @@ $('sortMenu').addEventListener('keydown',e=>{
 function outsideSort(e){
   if(!$('sortMenu').hidden && !e.target.closest?.('#sortButton,#sortMenu'))closeSort();
 }
-document.addEventListener('pointerdown',e=>{keyboardNavigation=false;outsideSort(e);},true);
+document.addEventListener('pointerdown',e=>{keyboardNavigation=false;delete document.documentElement.dataset.keyboardSearch;outsideSort(e);},true);
 // Follow the visible portion of the page, including iPadOS keyboard panning.
 function fitPinViewport(){
   const vp=window.visualViewport;
@@ -1096,7 +1097,7 @@ function render(targetItem=null){
   if(actions.open)dismissActions();
   actionRevision++;
   clearTimeout(searchTimer);pendingSearch=false;
-  slotObserver?.disconnect();eagerCards=0;
+  slotObserver?.disconnect();eagerCards=0;favoriteShelf=null;
   resetPosterQueue();
   stopInlinePreview();
   if(posterObserver)posterObserver.disconnect();
@@ -1153,17 +1154,53 @@ function render(targetItem=null){
   }
 }
 // The shelf is a second view of the same objects. No additional catalogue rows.
-function addFavoriteShelf(catalog,target){
-  const items=favoriteItems().sort(compareVideos);
-  if(!items.length)return;
+let favoriteShelf=null;
+function createFavoriteShelf(catalog){
   const section=el('section','catalog-section favorite-shelf');
   const title=el('h2'),button=el('button','section-title',tr('favorites'));
   button.type='button';button.onclick=showFavorites;
   const arrow=el('span',null,'›');arrow.setAttribute('aria-hidden','true');
   button.append(arrow);title.append(button);
   const row=el('div','carousel');
-  layoutCards(row,items,target,true);
-  section.append(title,row);catalog.append(section);
+  section.append(title,row);catalog.prepend(section);
+  favoriteShelf={section,row,positions:new Map()};
+  return row;
+}
+function addFavoriteShelf(catalog,target){
+  const items=favoriteItems().sort(compareVideos);
+  if(items.length)layoutCards(createFavoriteShelf(catalog),items,target,true);
+}
+// Apply only committed changes to the current view. Other transactions may
+// already have finished, or the user may have changed libraries meanwhile.
+function syncFavoriteCard(item){
+  if(state.root && item.root!==state.root)return;
+  const row=favoriteShelf?.row;
+  const existing=favoriteShelf?.positions.get(item);
+  if(item.favorite){
+    if(existing)return;
+    const target=row || createFavoriteShelf($('catalog'));
+    const cards=target.children;
+    let low=0,high=cards.length;
+    while(low<high){
+      const mid=Math.floor((low+high)/2);
+      if(compareVideos(item,slots.get(cards[mid]))<0)high=mid;
+      else low=mid+1;
+    }
+    insertCard(target,item,false,true,cards[low]);
+  }else if(existing){
+    const focused=existing.contains?.(document.activeElement);
+    const next=existing.nextElementSibling || existing.previousElementSibling;
+    slotObserver?.unobserve(existing);
+    releaseSlot(existing,true);
+    favoriteShelf.positions.delete(item);slots.delete(existing);existing.remove();
+    if(!row.children.length){
+      favoriteShelf.section.remove();favoriteShelf=null;
+    }
+    if(focused && keyboardNavigation){
+      const fallback=state.cards.get(item.id)?.[0]?.heart || chipByPath.get(true);
+      (next?.querySelector('.movie-more') || next || fallback)?.focus({preventScroll:true});
+    }
+  }
 }
 // One lightweight, correctly sized position per title keeps the scrollbar,
 // horizontal offsets, accessibility order and direct jumps stable. Only nearby
@@ -1172,6 +1209,7 @@ const slots=new WeakMap(),shelfSlots=new WeakSet();
 function slotCard(slot,item){
   return state.cards.get(item.id)?.find(card=>card.slot===slot);
 }
+const eagerLimit=24;
 let eagerCards=0;
 function fillSlot(slot){
   const item=slots.get(slot);
@@ -1180,11 +1218,12 @@ function fillSlot(slot){
   slot.removeAttribute('tabindex');slot.removeAttribute('aria-label');
   makeCard(item,slot);
 }
-function releaseSlot(slot){
+function releaseSlot(slot,removing=false){
   const item=slots.get(slot);
   const card=item && slotCard(slot,item);
-  if(!card || slot.contains?.(document.activeElement) ||
-     (actions.open && slot.contains?.(actionAnchor)))return;
+  if(!card)return;
+  if(!removing && (slot.contains?.(document.activeElement) ||
+     (actions.open && slot.contains?.(actionAnchor))))return;
   const {image}=card;
   if(inlinePreview?.image===image)stopInlinePreview();
   posterObserver?.unobserve(image);viewportObserver?.unobserve(image);
@@ -1193,7 +1232,7 @@ function releaseSlot(slot){
   cards.splice(cards.indexOf(card),1);
   if(!cards.length)state.cards.delete(item.id);
   updatePresence(image,item,false,false);
-  slot.replaceChildren();placeholder(slot,item);
+  if(!removing){slot.replaceChildren();placeholder(slot,item);}
 }
 function placeholder(slot,item){
   slot.className='video-card pending-card';
@@ -1206,17 +1245,21 @@ const slotObserver='IntersectionObserver' in window ? new IntersectionObserver(e
     if(entry.isIntersecting)fillSlot(slot);else releaseSlot(slot);
   }
 },{rootMargin:'650px 600px',scrollMargin:'0px 450px'}) : null;
+function insertCard(container,item,priority,shelf,before){
+  const slot=el('article','video-card');
+  if(shelf){shelfSlots.add(slot);favoriteShelf.positions.set(item,slot);}
+  slots.set(slot,item);
+  if(before)container.insertBefore(slot,before);else container.append(slot);
+  // A short list fits the existing eager budget, including its second
+  // representation. Inserting a shelf must not unmount its last heart buttons.
+  if(!slotObserver || state.items.length*2<=eagerLimit){makeCard(item,slot);return;}
+  if(priority || eagerCards<eagerLimit){
+    eagerCards++;fillSlot(slot);
+  }else placeholder(slot,item);
+  slotObserver.observe(slot);
+}
 function layoutCards(container,items,target,shelf=false){
-  for(const item of items){
-    const slot=el('article','video-card');
-    if(shelf)shelfSlots.add(slot);
-    slots.set(slot,item);container.append(slot);
-    if(!slotObserver){makeCard(item,slot);continue;}
-    if(item===target || eagerCards<24){
-      eagerCards++;fillSlot(slot);
-    }else placeholder(slot,item);
-    slotObserver.observe(slot);
-  }
+  for(const item of items)insertCard(container,item,item===target,shelf);
 }
 $('catalog').addEventListener('focusin',event=>{
   const slot=event.target;
@@ -1712,8 +1755,11 @@ async function toggleFavorite(item){
     if(!state.locked)cinemaPlayer.notice(key);
   }else if(!state.locked)toast(tr(key));
   const overview=!state.folder && !state.query && !state.favorites;
-  if(state.currentVideo && overview)shelfChanged=true;
-  if(!state.currentVideo && (item.detached || state.favorites || overview)){
+  if(overview && !item.detached){
+    // Leave original cards, focus, scroll containers and in-flight video
+    // decoders intact. An inserted shelf shares the existing poster jobs.
+    syncFavoriteCard(item);
+  }else if(!state.currentVideo && (item.detached || state.favorites)){
     const pos=capturePosition(null);
     render();restorePosition(pos);
   }
@@ -1838,7 +1884,7 @@ const cinemaPlayer=createReelPlayer({$,icon,tr,store,formatTime,showDialog,close
   save:saveArtwork,close:closePlayer,onMetadata:item=>{updateCards(item);if(durationSort() && catalogIndex)catalogIndex.order=null;},onStarted:played});
 // Preserve the underlying scroll containers even when opening a full-screen
 // dialog changes the scrollbar width or the browser restores an old focus.
-let playerOrigin=null,returnGeneration=0,shelfChanged=false;
+let playerOrigin=null,returnGeneration=0;
 function rowPositions(){
   return new Map(Array.from(document.querySelectorAll('.carousel'),row=>[row.dataset?.folder,row.scrollLeft]));
 }
@@ -1897,8 +1943,8 @@ function closePlayer(){
   applySettings();
   if(state.demo){$('demoDock').append(coach);paintCoach();}
   const pos=playerOrigin;playerOrigin=null;
-  if(shelfChanged || reconnectDirty || (state.favorites && !movie?.favorite) || state.sort==='recent' || durationSort())render();
-  shelfChanged=reconnectDirty=false;
+  if(reconnectDirty || (state.favorites && !movie?.favorite) || state.sort==='recent' || durationSort())render();
+  reconnectDirty=false;
   restorePosition(pos);
   runPosterQueue();
 }
@@ -2668,7 +2714,7 @@ function retireSession(){
     item.file=null;item.url=null;item.poster='';
   }
   excluded.clear();storedFolders.clear();sessionFolders.clear();
-  catalogIndex=renderedIndex=null;state.cards.clear();chipByPath.clear();activeChip=null;
+  favoriteShelf=null;catalogIndex=renderedIndex=null;state.cards.clear();chipByPath.clear();activeChip=null;
   Object.assign(state,{items:[],root:null,folder:null,query:'',history:[]});
   for(const id of ['filesInput','refreshInput','folderInput','searchInput','unlockPin']){
     $(id).value='';$(id).relink=null;

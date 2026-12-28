@@ -18,13 +18,18 @@ test('RA-019 · approved icon sizes and shell references',()=>{
   for(const offset of [16,20])assert.equal(bytes.readUInt32BE(offset),Number(size));
  }
  const icons=JSON.parse(read('manifest.webmanifest')).icons;
- assert.deepEqual(icons.map(i=>[i.src,i.sizes]),[192,512].map(n=>['./icon-'+n+'.png',n+'x'+n]));
+ assert.deepEqual(icons.map(i=>[i.src,i.sizes]),[192,512].map(n=>['./icon-'+n+'.png?v='+approved[n].slice(0,8),n+'x'+n]));
  const page=read('index.html').toString();
- assert.ok(page.includes('rel="icon" href="./icon-192.png"'));
- assert.ok(page.includes('rel="apple-touch-icon" href="./icon-180.png"'));
+ const manifest=JSON.parse(read('manifest.webmanifest'));
+ assert.equal(manifest.id,'./');
+ assert.equal(manifest.start_url,'./index.html');
+ assert.ok(page.includes('rel="manifest" href="./manifest.webmanifest?v='+assets['manifest.webmanifest'].slice(0,8)+'"'));
+ assert.ok(page.includes('rel="icon" href="./icon-192.png?v='+approved[192].slice(0,8)+'"'));
+ assert.ok(page.includes('rel="apple-touch-icon" href="./icon-180.png?v='+approved[180].slice(0,8)+'"'));
 });
 if(process.argv[2])test('RA-019 · embedded personal edition',()=>{
  const html=readFileSync(process.argv[2],'utf8');
+ assert.doesNotMatch(html,/<link rel="manifest"|<link rel="(?:icon|apple-touch-icon)" href="(?!data:)/);
  const icon=read('icon-180.png').toString('base64');
  for(const rel of ['icon','apple-touch-icon']){
   assert.ok(html.includes('rel="'+rel+'" href="data:image/png;base64,'+icon+'"'));

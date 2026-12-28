@@ -1,15 +1,15 @@
 {
-  "version": "1.14.0",
+  "version": "1.14.1",
   "files": {
-    "app.css": "84eae914930aef5c4f5ee79839689ade7b0631bee93dfd3fb1c9ba597fc910c4",
-    "app.js": "a1856578447e343b174ff38cd1fd0d478b05788df6535ba6bfc4d819c303fefa",
+    "app.css": "752c1a8c378c4b27a66ad355671df37748c9a986d69fd32127ed750195b4fd38",
+    "app.js": "f7c7edfb33bb45cbc043d55854334da9bb1616b043c27d5fe563994f670f7dc7",
     "catalog-model.js": "146f33aa48d4b3a1dbd646bdbda7b90ca237a8e4188e0e9da8db5db256a5c7bf",
     "icon-180.png": "e3f14b378dcecee299486cd7f44818cd3b918260699bb6a4cacccff4b78f167b",
     "icon-192.png": "f73030ae71617ae2c0e7feb76355003790b390e5a8e8145d1c7f4976c9c1b8e9",
     "icon-512.png": "1de885373bd0213ce5d47d1c6d14bdc6678b42226bc59ba2fb88e2be62370459",
-    "index.html": "bc0b3895822558990a1cb43e80bd81625eb8f6484cb1d90087edfbbe09a634ed",
+    "index.html": "1500ae4ad25dbba09a9dac2318d722aa72a80c7f5fa01bfdedc1afa366f695f2",
     "languages.js": "891941f489e0e4f7ba88acaeefcd642581b6afcd7d4f795efd4ee652c3e0ad4c",
-    "manifest.webmanifest": "2bcb7b5f546c25537d6cbcb577ded096e15181f75632a9ae6993ead123817366",
+    "manifest.webmanifest": "1bccbe0aa827e6896f2bc6647b16043bbce98b0faea8e80c79c691037d83fc16",
     "offline.js": "2d242f1fdd407d51262d69abd1839c96c65c6aa93015855489fa52cb692835ce",
     "reel-player.js": "3cfde41e0df8c6f44f41dfb59310350e62c5f40283c07ab64510432ee7983132"
   }
