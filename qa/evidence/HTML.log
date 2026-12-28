@@ -1,0 +1,88 @@
+WebKitGTK 2.54.3 · HTML
+320 220 light [True, True, [], True, True] [True, True, True, True]
+320 220 dark [True, True, [], True, True] [True, True, True, True]
+320 220 system [True, True, [], True, True] [True, True, True, True]
+320 240 light [True, True, [], True, True] [True, True, True, True]
+320 240 dark [True, True, [], True, True] [True, True, True, True]
+320 240 system [True, True, [], True, True] [True, True, True, True]
+320 270 light [True, True, [], True, True] [True, True, True, True]
+320 270 dark [True, True, [], True, True] [True, True, True, True]
+320 270 system [True, True, [], True, True] [True, True, True, True]
+320 320 light [True, True, [], True, True] [True, True, True, True]
+320 320 dark [True, True, [], True, True] [True, True, True, True]
+320 320 system [True, True, [], True, True] [True, True, True, True]
+375 667 light [True, True, [], True, True] [True, True, True, True]
+375 667 dark [True, True, [], True, True] [True, True, True, True]
+375 667 system [True, True, [], True, True] [True, True, True, True]
+390 820 light [True, True, [], True, True] [True, True, True, True]
+390 820 dark [True, True, [], True, True] [True, True, True, True]
+390 820 system [True, True, [], True, True] [True, True, True, True]
+402 865 light [True, True, [], True, True] [True, True, True, True]
+402 865 dark [True, True, [], True, True] [True, True, True, True]
+402 865 system [True, True, [], True, True] [True, True, True, True]
+601 601 light [True, True, [], True, True] [True, True, True, True]
+601 601 dark [True, True, [], True, True] [True, True, True, True]
+601 601 system [True, True, [], True, True] [True, True, True, True]
+430 760 light [True, True, [], True, True] [True, True, True, True]
+430 760 dark [True, True, [], True, True] [True, True, True, True]
+430 760 system [True, True, [], True, True] [True, True, True, True]
+600 420 light [True, True, [], True, True] [True, True, True, True]
+600 420 dark [True, True, [], True, True] [True, True, True, True]
+600 420 system [True, True, [], True, True] [True, True, True, True]
+768 1024 light [True, True, [], True, True] [True, True, True, True]
+768 1024 dark [True, True, [], True, True] [True, True, True, True]
+768 1024 system [True, True, [], True, True] [True, True, True, True]
+1024 768 light [True, True, [], True, True] [True, True, True, True]
+1024 768 dark [True, True, [], True, True] [True, True, True, True]
+1024 768 system [True, True, [], True, True] [True, True, True, True]
+1180 820 light [True, True, [], True, True] [True, True, True, True]
+1180 820 dark [True, True, [], True, True] [True, True, True, True]
+1180 820 system [True, True, [], True, True] [True, True, True, True]
+ready [820, 1050, 12, 2, 'probably']
+after [[12, 12, 12, 12, 1, 2, 0], [['saved', 62], ['saved', 89], ['saved', 243], ['saved', 264], ['saved', 281], ['saved', 302], ['saved', 325], ['saved', 405], ['saved', 443], ['saved', 478], ['saved', 491], ['saved', 510]]]
+verify 12 [12, 12, 12, 12, 1, 2, 0] True
+player [True, 0.791928466, None]
+verify 12 [0, 12, 12, 12, 1, 0, 0] True
+verify 0 [12, 0, 0, 12, 0, 0, 0] True
+verify 0 [0, 0, 0, 12, 0, 0, 0] True
+PASS 12 -1 0 run
+ready [820, 1050, 12, 2, 'probably']
+after [[12, 12, 12, 12, 1, 0, 0], [['saved', 52], ['saved', 271], ['saved', 511], ['saved', 710], ['saved', 917], ['saved', 1149], ['saved', 1380], ['saved', 1594], ['saved', 1797], ['saved', 2221], ['saved', 2279], ['saved', 2463]]]
+verify 12 [12, 12, 12, 12, 1, 0, 0] True
+player [True, 0.778634208, None]
+verify 12 [0, 12, 12, 12, 1, 0, 0] True
+verify 0 [12, 0, 0, 12, 0, 0, 0] True
+verify 0 [0, 0, 0, 12, 0, 0, 0] True
+PASS 12 220 0 run
+ready [820, 1050, 12, 2, 'probably']
+after [[12, 12, 12, 12, 1, 2, 0], [['saved', 35], ['saved', 172], ['saved', 187], ['saved', 202], ['saved', 235], ['saved', 283], ['saved', 346], ['saved', 394], ['saved', 437], ['saved', 484], ['saved', 543], ['saved', 590]]]
+verify 12 [12, 12, 12, 12, 1, 2, 0] True
+player [True, 0.830310512, None]
+verify 12 [0, 12, 12, 12, 1, 0, 0] True
+verify 0 [12, 0, 0, 12, 0, 0, 0] True
+verify 0 [0, 0, 0, 12, 0, 0, 0] True
+PASS 12 50 0 run
+ready [820, 1050, 12, 2, 'probably']
+after [[2, 2, 2, 12, 1, 2, 0], [['saved', 32], ['saved', 51]]]
+verify 2 [2, 2, 2, 12, 1, 2, 0] True
+player [True, 0.794526781, None]
+verify 2 [0, 2, 2, 12, 1, 0, 0] True
+verify 0 [2, 0, 0, 12, 0, 0, 0] True
+verify 0 [0, 0, 0, 12, 0, 0, 0] True
+PASS 2 -1 0 run
+ready [820, 1050, 12, 2, 'probably']
+after [[4, 4, 4, 12, 1, 2, 0], [['saved', 49], ['saved', 60], ['saved', 104], ['saved', 123]]]
+verify 4 [4, 4, 4, 12, 1, 2, 0] True
+player [True, 0.806429948, None]
+verify 4 [0, 4, 4, 12, 1, 0, 0] True
+verify 0 [4, 0, 0, 12, 0, 0, 0] True
+verify 0 [0, 0, 0, 12, 0, 0, 0] True
+PASS 4 -1 0 run
+ready [820, 1050, 12, 2, 'probably']
+after [[8, 8, 8, 12, 1, 2, 0], [['saved', 40], ['saved', 74], ['saved', 118], ['saved', 127], ['saved', 134], ['saved', 143], ['saved', 145], ['saved', 148]]]
+verify 8 [8, 8, 8, 12, 1, 2, 0] True
+player [True, 0.616571867, None]
+verify 8 [0, 8, 8, 12, 1, 0, 0] True
+verify 0 [8, 0, 0, 12, 0, 0, 0] True
+verify 0 [0, 0, 0, 12, 0, 0, 0] True
+PASS 8 -1 0 run

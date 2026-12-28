@@ -1,0 +1,4002 @@
+{
+ "acorn": "8.19.0",
+ "edges": {
+  "app.js": [
+   "reel-player.js",
+   "catalog-model.js"
+  ],
+  "catalog-model.js": [],
+  "languages.js": [],
+  "offline.js": [],
+  "reel-player.js": [],
+  "sw.js": []
+ },
+ "tokenLines": 5638,
+ "dups": [
+  "app.js:73",
+  "app.js:74",
+  "app.js:75",
+  "app.js:76",
+  "app.js:81",
+  "app.js:82",
+  "app.js:83",
+  "app.js:84",
+  "app.js:85",
+  "app.js:86",
+  "app.js:87"
+ ],
+ "functions": [
+  {
+   "id": "app.js:4:10",
+   "label": "$",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "app.js:7:5",
+   "label": "get",
+   "area": "storage",
+   "cc": 3,
+   "hit": true
+  },
+  {
+   "id": "app.js:8:5",
+   "label": "set",
+   "area": "storage",
+   "cc": 3,
+   "hit": true
+  },
+  {
+   "id": "app.js:9:5",
+   "label": "del",
+   "area": "storage",
+   "cc": 3,
+   "hit": true
+  },
+  {
+   "id": "app.js:12:21",
+   "label": "callback",
+   "area": "storage",
+   "cc": 1,
+   "hit": true
+  },
+  {
+   "id": "app.js:15:2",
+   "label": "open",
+   "area": "storage",
+   "cc": 3,
+   "hit": true
+  },
+  {
+   "id": "app.js:18:26",
+   "label": "callback",
+   "area": "storage",
+   "cc": 3,
+   "hit": true
+  },
+  {
+   "id": "app.js:21:31",
+   "label": "callback",
+   "area": "storage",
+   "cc": 1,
+   "hit": false
+  },
+  {
+   "id": "app.js:22:6",
+   "label": "finish",
+   "area": "storage",
+   "cc": 3,
+   "hit": true
+  },
+  {
+   "id": "app.js:28:32",
+   "label": "callback",
+   "area": "storage",
+   "cc": 2,
+   "hit": true
+  },
+  {
+   "id": "app.js:29:26",
+   "label": "callback",
+   "area": "storage",
+   "cc": 1,
+   "hit": true
+  },
+  {
+   "id": "app.js:31:27",
+   "label": "callback",
+   "area": "storage",
+   "cc": 1,
+   "hit": false
+  },
+  {
+   "id": "app.js:34:24",
+   "label": "callback",
+   "area": "storage",
+   "cc": 1,
+   "hit": false
+  },
+  {
+   "id": "app.js:35:26",
+   "label": "callback",
+   "area": "storage",
+   "cc": 1,
+   "hit": false
+  },
+  {
+   "id": "app.js:39:2",
+   "label": "load",
+   "area": "storage",
+   "cc": 2,
+   "hit": true
+  },
+  {
+   "id": "app.js:41:23",
+   "label": "callback",
+   "area": "storage",
+   "cc": 2,
+   "hit": true
+  },
+  {
+   "id": "app.js:43:31",
+   "label": "callback",
+   "area": "storage",
+   "cc": 1,
+   "hit": false
+  },
+  {
+   "id": "app.js:44:6",
+   "label": "finish",
+   "area": "storage",
+   "cc": 3,
+   "hit": true
+  },
+  {
+   "id": "app.js:46:26",
+   "label": "callback",
+   "area": "storage",
+   "cc": 2,
+   "hit": true
+  },
+  {
+   "id": "app.js:47:24",
+   "label": "callback",
+   "area": "storage",
+   "cc": 1,
+   "hit": false
+  },
+  {
+   "id": "app.js:51:2",
+   "label": "saveMany",
+   "area": "storage",
+   "cc": 1,
+   "hit": true
+  },
+  {
+   "id": "app.js:52:23",
+   "label": "callback",
+   "area": "storage",
+   "cc": 2,
+   "hit": true
+  },
+  {
+   "id": "app.js:56:23",
+   "label": "callback",
+   "area": "storage",
+   "cc": 2,
+   "hit": true
+  },
+  {
+   "id": "app.js:58:25",
+   "label": "callback",
+   "area": "storage",
+   "cc": 6,
+   "hit": true
+  },
+  {
+   "id": "app.js:63:24",
+   "label": "callback",
+   "area": "storage",
+   "cc": 2,
+   "hit": true
+  },
+  {
+   "id": "app.js:66:23",
+   "label": "callback",
+   "area": "storage",
+   "cc": 1,
+   "hit": false
+  },
+  {
+   "id": "app.js:66:85",
+   "label": "callback",
+   "area": "storage",
+   "cc": 1,
+   "hit": false
+  },
+  {
+   "id": "app.js:72:2",
+   "label": "save",
+   "area": "storage",
+   "cc": 1,
+   "hit": true
+  },
+  {
+   "id": "app.js:73:2",
+   "label": "clear",
+   "area": "storage",
+   "cc": 1,
+   "hit": true
+  },
+  {
+   "id": "app.js:74:23",
+   "label": "callback",
+   "area": "storage",
+   "cc": 2,
+   "hit": true
+  },
+  {
+   "id": "app.js:76:25",
+   "label": "callback",
+   "area": "storage",
+   "cc": 2,
+   "hit": true
+  },
+  {
+   "id": "app.js:76:132",
+   "label": "callback",
+   "area": "storage",
+   "cc": 1,
+   "hit": true
+  },
+  {
+   "id": "app.js:76:161",
+   "label": "callback",
+   "area": "storage",
+   "cc": 1,
+   "hit": false
+  },
+  {
+   "id": "app.js:76:191",
+   "label": "callback",
+   "area": "storage",
+   "cc": 1,
+   "hit": false
+  },
+  {
+   "id": "app.js:81:2",
+   "label": "directory",
+   "area": "storage",
+   "cc": 1,
+   "hit": true
+  },
+  {
+   "id": "app.js:82:23",
+   "label": "callback",
+   "area": "storage",
+   "cc": 2,
+   "hit": true
+  },
+  {
+   "id": "app.js:84:25",
+   "label": "callback",
+   "area": "storage",
+   "cc": 2,
+   "hit": true
+  },
+  {
+   "id": "app.js:88:24",
+   "label": "callback",
+   "area": "storage",
+   "cc": 1,
+   "hit": true
+  },
+  {
+   "id": "app.js:88:64",
+   "label": "callback",
+   "area": "storage",
+   "cc": 1,
+   "hit": false
+  },
+  {
+   "id": "app.js:94:2",
+   "label": "destroy",
+   "area": "storage",
+   "cc": 2,
+   "hit": true
+  },
+  {
+   "id": "app.js:100:23",
+   "label": "callback",
+   "area": "storage",
+   "cc": 1,
+   "hit": true
+  },
+  {
+   "id": "app.js:102:32",
+   "label": "callback",
+   "area": "storage",
+   "cc": 1,
+   "hit": true
+  },
+  {
+   "id": "app.js:103:20",
+   "label": "callback",
+   "area": "storage",
+   "cc": 1,
+   "hit": true
+  },
+  {
+   "id": "app.js:108:11",
+   "label": "el",
+   "area": null,
+   "cc": 3
+  },
+  {
+   "id": "app.js:109:13",
+   "label": "icon",
+   "area": null,
+   "cc": 2
+  },
+  {
+   "id": "app.js:110:14",
+   "label": "toast",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "app.js:110:133",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "app.js:112:36",
+   "label": "callback",
+   "area": null,
+   "cc": 3
+  },
+  {
+   "id": "app.js:116:0",
+   "label": "blurTap",
+   "area": null,
+   "cc": 3
+  },
+  {
+   "id": "app.js:120:19",
+   "label": "showDialog",
+   "area": null,
+   "cc": 9
+  },
+  {
+   "id": "app.js:130:20",
+   "label": "closeDialog",
+   "area": null,
+   "cc": 2
+  },
+  {
+   "id": "app.js:131:0",
+   "label": "installSettings",
+   "area": null,
+   "cc": 5
+  },
+  {
+   "id": "app.js:139:0",
+   "label": "applySettings",
+   "area": null,
+   "cc": 7
+  },
+  {
+   "id": "app.js:144:52",
+   "label": "callback",
+   "area": null,
+   "cc": 2
+  },
+  {
+   "id": "app.js:145:51",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "app.js:146:51",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "app.js:150:0",
+   "label": "setView",
+   "area": null,
+   "cc": 2
+  },
+  {
+   "id": "app.js:151:0",
+   "label": "presentAdd",
+   "area": null,
+   "cc": 3
+  },
+  {
+   "id": "app.js:155:0",
+   "label": "allocateSource",
+   "area": "import",
+   "cc": 3,
+   "hit": true
+  },
+  {
+   "id": "app.js:162:0",
+   "label": "pathInSource",
+   "area": "import",
+   "cc": 2,
+   "hit": true
+  },
+  {
+   "id": "app.js:165:0",
+   "label": "describeOriginal",
+   "area": "import",
+   "cc": 4,
+   "hit": true
+  },
+  {
+   "id": "app.js:171:0",
+   "label": "sourceInventory",
+   "area": "import",
+   "cc": 12,
+   "hit": true
+  },
+  {
+   "id": "app.js:192:43",
+   "label": "callback",
+   "area": "import",
+   "cc": 1,
+   "hit": true
+  },
+  {
+   "id": "app.js:195:0",
+   "label": "fileQuestion",
+   "area": "import",
+   "cc": 3,
+   "hit": true
+  },
+  {
+   "id": "app.js:196:35",
+   "label": "callback",
+   "area": "import",
+   "cc": 1,
+   "hit": true
+  },
+  {
+   "id": "app.js:196:85",
+   "label": "callback",
+   "area": "import",
+   "cc": 4,
+   "hit": true
+  },
+  {
+   "id": "app.js:203:0",
+   "label": "cancelImport",
+   "area": "import",
+   "cc": 1,
+   "hit": true
+  },
+  {
+   "id": "app.js:209:44",
+   "label": "callback",
+   "area": "import",
+   "cc": 1,
+   "hit": true
+  },
+  {
+   "id": "app.js:210:43",
+   "label": "callback",
+   "area": "import",
+   "cc": 2,
+   "hit": false
+  },
+  {
+   "id": "app.js:213:0",
+   "label": "presentConflict",
+   "area": "import",
+   "cc": 4,
+   "hit": true
+  },
+  {
+   "id": "app.js:219:2",
+   "label": "option",
+   "area": "import",
+   "cc": 2,
+   "hit": true
+  },
+  {
+   "id": "app.js:225:19",
+   "label": "callback",
+   "area": "import",
+   "cc": 4,
+   "hit": true
+  },
+  {
+   "id": "app.js:238:0",
+   "label": "continueImport",
+   "area": "import",
+   "cc": 5,
+   "hit": true
+  },
+  {
+   "id": "app.js:248:0",
+   "label": "sourceRow",
+   "area": "import",
+   "cc": 10,
+   "hit": true
+  },
+  {
+   "id": "app.js:264:0",
+   "label": "planImport",
+   "area": "import",
+   "cc": 94,
+   "hit": true
+  },
+  {
+   "id": "app.js:274:27",
+   "label": "callback",
+   "area": "import",
+   "cc": 3,
+   "hit": true
+  },
+  {
+   "id": "app.js:292:36",
+   "label": "callback",
+   "area": "import",
+   "cc": 3,
+   "hit": true
+  },
+  {
+   "id": "app.js:293:76",
+   "label": "callback",
+   "area": "import",
+   "cc": 1,
+   "hit": true
+  },
+  {
+   "id": "app.js:294:55",
+   "label": "callback",
+   "area": "import",
+   "cc": 4,
+   "hit": true
+  },
+  {
+   "id": "app.js:322:66",
+   "label": "callback",
+   "area": "import",
+   "cc": 2,
+   "hit": true
+  },
+  {
+   "id": "app.js:331:24",
+   "label": "callback",
+   "area": "import",
+   "cc": 1,
+   "hit": true
+  },
+  {
+   "id": "app.js:342:40",
+   "label": "callback",
+   "area": "import",
+   "cc": 3,
+   "hit": true
+  },
+  {
+   "id": "app.js:343:38",
+   "label": "callback",
+   "area": "import",
+   "cc": 1,
+   "hit": true
+  },
+  {
+   "id": "app.js:357:20",
+   "label": "callback",
+   "area": "import",
+   "cc": 2,
+   "hit": true
+  },
+  {
+   "id": "app.js:358:34",
+   "label": "callback",
+   "area": "import",
+   "cc": 4,
+   "hit": true
+  },
+  {
+   "id": "app.js:383:0",
+   "label": "addFiles",
+   "area": "import",
+   "cc": 7,
+   "hit": true
+  },
+  {
+   "id": "app.js:388:0",
+   "label": "commitImport",
+   "area": "import",
+   "cc": 65,
+   "hit": true
+  },
+  {
+   "id": "app.js:405:40",
+   "label": "callback",
+   "area": "import",
+   "cc": 1,
+   "hit": true
+  },
+  {
+   "id": "app.js:410:25",
+   "label": "callback",
+   "area": "import",
+   "cc": 1,
+   "hit": true
+  },
+  {
+   "id": "app.js:411:44",
+   "label": "callback",
+   "area": "import",
+   "cc": 1,
+   "hit": true
+  },
+  {
+   "id": "app.js:411:63",
+   "label": "callback",
+   "area": "import",
+   "cc": 1,
+   "hit": true
+  },
+  {
+   "id": "app.js:412:19",
+   "label": "archiveKey",
+   "area": "import",
+   "cc": 1,
+   "hit": true
+  },
+  {
+   "id": "app.js:414:61",
+   "label": "callback",
+   "area": "import",
+   "cc": 1,
+   "hit": true
+  },
+  {
+   "id": "app.js:419:35",
+   "label": "callback",
+   "area": "import",
+   "cc": 1,
+   "hit": true
+  },
+  {
+   "id": "app.js:473:35",
+   "label": "callback",
+   "area": "import",
+   "cc": 1,
+   "hit": true
+  },
+  {
+   "id": "app.js:475:46",
+   "label": "callback",
+   "area": "import",
+   "cc": 1,
+   "hit": true
+  },
+  {
+   "id": "app.js:475:66",
+   "label": "callback",
+   "area": "import",
+   "cc": 1,
+   "hit": true
+  },
+  {
+   "id": "app.js:486:25",
+   "label": "callback",
+   "area": "import",
+   "cc": 1,
+   "hit": false
+  },
+  {
+   "id": "app.js:493:50",
+   "label": "callback",
+   "area": "import",
+   "cc": 2,
+   "hit": true
+  },
+  {
+   "id": "app.js:498:16",
+   "label": "valid",
+   "area": "import",
+   "cc": 4,
+   "hit": true
+  },
+  {
+   "id": "app.js:501:34",
+   "label": "callback",
+   "area": "import",
+   "cc": 2,
+   "hit": true
+  },
+  {
+   "id": "app.js:503:31",
+   "label": "callback",
+   "area": "import",
+   "cc": 1,
+   "hit": true
+  },
+  {
+   "id": "app.js:505:49",
+   "label": "callback",
+   "area": "import",
+   "cc": 1,
+   "hit": true
+  },
+  {
+   "id": "app.js:523:0",
+   "label": "readFolderHandle",
+   "area": "import",
+   "cc": 4,
+   "hit": true
+  },
+  {
+   "id": "app.js:530:0",
+   "label": "chooseFolder",
+   "area": "import",
+   "cc": 5,
+   "hit": true
+  },
+  {
+   "id": "app.js:544:0",
+   "label": "compareVideos",
+   "area": "sort",
+   "cc": 1,
+   "hit": true
+  },
+  {
+   "id": "app.js:547:0",
+   "label": "played",
+   "area": "sort",
+   "cc": 5,
+   "hit": false
+  },
+  {
+   "id": "app.js:553:0",
+   "label": "syncSort",
+   "area": "sort",
+   "cc": 2,
+   "hit": true
+  },
+  {
+   "id": "app.js:556:0",
+   "label": "closeSort",
+   "area": "sort",
+   "cc": 2,
+   "hit": true
+  },
+  {
+   "id": "app.js:562:0",
+   "label": "fitSort",
+   "area": "sort",
+   "cc": 7,
+   "hit": true
+  },
+  {
+   "id": "app.js:581:0",
+   "label": "openSort",
+   "area": "sort",
+   "cc": 1,
+   "hit": true
+  },
+  {
+   "id": "app.js:589:0",
+   "label": "setSort",
+   "area": "sort",
+   "cc": 5,
+   "hit": true
+  },
+  {
+   "id": "app.js:599:24",
+   "label": "callback",
+   "area": "sort",
+   "cc": 2,
+   "hit": true
+  },
+  {
+   "id": "app.js:600:62",
+   "label": "callback",
+   "area": "sort",
+   "cc": 1,
+   "hit": true
+  },
+  {
+   "id": "app.js:601:43",
+   "label": "callback",
+   "area": "sort",
+   "cc": 3,
+   "hit": false
+  },
+  {
+   "id": "app.js:604:41",
+   "label": "callback",
+   "area": "sort",
+   "cc": 9,
+   "hit": true
+  },
+  {
+   "id": "app.js:614:0",
+   "label": "outsideSort",
+   "area": "sort",
+   "cc": 3,
+   "hit": false
+  },
+  {
+   "id": "app.js:617:40",
+   "label": "callback",
+   "area": "sort",
+   "cc": 1,
+   "hit": false
+  },
+  {
+   "id": "app.js:619:0",
+   "label": "fitPinViewport",
+   "area": null,
+   "cc": 12
+  },
+  {
+   "id": "app.js:639:0",
+   "label": "schedulePinViewport",
+   "area": null,
+   "cc": 2
+  },
+  {
+   "id": "app.js:645:36",
+   "label": "callback",
+   "area": null,
+   "cc": 2
+  },
+  {
+   "id": "app.js:652:0",
+   "label": "orderIndex",
+   "area": "index",
+   "cc": 3,
+   "hit": true
+  },
+  {
+   "id": "app.js:660:0",
+   "label": "libraryIndex",
+   "area": "index",
+   "cc": 7,
+   "hit": true
+  },
+  {
+   "id": "app.js:674:34",
+   "label": "callback",
+   "area": "index",
+   "cc": 1,
+   "hit": true
+  },
+  {
+   "id": "app.js:679:0",
+   "label": "refreshFolder",
+   "area": "index",
+   "cc": 6,
+   "hit": true
+  },
+  {
+   "id": "app.js:681:26",
+   "label": "callback",
+   "area": "index",
+   "cc": 3,
+   "hit": true
+  },
+  {
+   "id": "app.js:683:25",
+   "label": "callback",
+   "area": "index",
+   "cc": 1,
+   "hit": true
+  },
+  {
+   "id": "app.js:692:19",
+   "label": "directoryKey",
+   "area": "index",
+   "cc": 1,
+   "hit": true
+  },
+  {
+   "id": "app.js:694:0",
+   "label": "syncReconnect",
+   "area": "index",
+   "cc": 2,
+   "hit": true
+  },
+  {
+   "id": "app.js:698:0",
+   "label": "rememberDirectory",
+   "area": "index",
+   "cc": 4,
+   "hit": true
+  },
+  {
+   "id": "app.js:702:40",
+   "label": "callback",
+   "area": "index",
+   "cc": 2,
+   "hit": true
+  },
+  {
+   "id": "app.js:704:27",
+   "label": "callback",
+   "area": "index",
+   "cc": 6,
+   "hit": true
+  },
+  {
+   "id": "app.js:711:43",
+   "label": "callback",
+   "area": "index",
+   "cc": 1,
+   "hit": true
+  },
+  {
+   "id": "app.js:712:39",
+   "label": "callback",
+   "area": "index",
+   "cc": 2,
+   "hit": true
+  },
+  {
+   "id": "app.js:719:0",
+   "label": "showConnection",
+   "area": "index",
+   "cc": 22,
+   "hit": true
+  },
+  {
+   "id": "app.js:722:78",
+   "label": "callback",
+   "area": "index",
+   "cc": 1,
+   "hit": true
+  },
+  {
+   "id": "app.js:723:29",
+   "label": "callback",
+   "area": "index",
+   "cc": 2,
+   "hit": true
+  },
+  {
+   "id": "app.js:724:59",
+   "label": "callback",
+   "area": "index",
+   "cc": 1,
+   "hit": true
+  },
+  {
+   "id": "app.js:727:39",
+   "label": "callback",
+   "area": "index",
+   "cc": 1,
+   "hit": true
+  },
+  {
+   "id": "app.js:727:54",
+   "label": "callback",
+   "area": "index",
+   "cc": 1,
+   "hit": true
+  },
+  {
+   "id": "app.js:728:46",
+   "label": "callback",
+   "area": "index",
+   "cc": 1,
+   "hit": true
+  },
+  {
+   "id": "app.js:735:34",
+   "label": "callback",
+   "area": "index",
+   "cc": 1,
+   "hit": true
+  },
+  {
+   "id": "app.js:740:17",
+   "label": "callback",
+   "area": "index",
+   "cc": 7,
+   "hit": true
+  },
+  {
+   "id": "app.js:743:54",
+   "label": "callback",
+   "area": "index",
+   "cc": 1,
+   "hit": true
+  },
+  {
+   "id": "app.js:750:20",
+   "label": "callback",
+   "area": "index",
+   "cc": 1,
+   "hit": false
+  },
+  {
+   "id": "app.js:752:0",
+   "label": "pickOriginals",
+   "area": "index",
+   "cc": 6,
+   "hit": true
+  },
+  {
+   "id": "app.js:757:0",
+   "label": "autoConnect",
+   "area": "index",
+   "cc": 24,
+   "hit": true
+  },
+  {
+   "id": "app.js:761:14",
+   "label": "valid",
+   "area": "index",
+   "cc": 8,
+   "hit": true
+  },
+  {
+   "id": "app.js:763:23",
+   "label": "callback",
+   "area": "index",
+   "cc": 2,
+   "hit": true
+  },
+  {
+   "id": "app.js:776:4",
+   "label": "connectSource",
+   "area": "index",
+   "cc": 7,
+   "hit": true
+  },
+  {
+   "id": "app.js:778:20",
+   "label": "current",
+   "area": "index",
+   "cc": 3,
+   "hit": true
+  },
+  {
+   "id": "app.js:788:8",
+   "label": "worker",
+   "area": "index",
+   "cc": 14,
+   "hit": true
+  },
+  {
+   "id": "app.js:813:4",
+   "label": "nextSource",
+   "area": "index",
+   "cc": 3,
+   "hit": true
+  },
+  {
+   "id": "app.js:831:0",
+   "label": "requestRefresh",
+   "area": "index",
+   "cc": 52,
+   "hit": true
+  },
+  {
+   "id": "app.js:836:46",
+   "label": "callback",
+   "area": "index",
+   "cc": 1,
+   "hit": true
+  },
+  {
+   "id": "app.js:839:43",
+   "label": "callback",
+   "area": "index",
+   "cc": 3,
+   "hit": true
+  },
+  {
+   "id": "app.js:839:96",
+   "label": "callback",
+   "area": "index",
+   "cc": 1,
+   "hit": true
+  },
+  {
+   "id": "app.js:855:37",
+   "label": "callback",
+   "area": "index",
+   "cc": 1,
+   "hit": true
+  },
+  {
+   "id": "app.js:868:29",
+   "label": "callback",
+   "area": "index",
+   "cc": 1,
+   "hit": true
+  },
+  {
+   "id": "app.js:871:44",
+   "label": "callback",
+   "area": "index",
+   "cc": 1,
+   "hit": true
+  },
+  {
+   "id": "app.js:903:0",
+   "label": "remember",
+   "area": "navigation",
+   "cc": 3,
+   "hit": true
+  },
+  {
+   "id": "app.js:907:0",
+   "label": "selectRoot",
+   "area": "navigation",
+   "cc": 5,
+   "hit": true
+  },
+  {
+   "id": "app.js:912:0",
+   "label": "showFavorites",
+   "area": "navigation",
+   "cc": 3,
+   "hit": true
+  },
+  {
+   "id": "app.js:917:22",
+   "label": "callback",
+   "area": "navigation",
+   "cc": 1,
+   "hit": false
+  },
+  {
+   "id": "app.js:918:0",
+   "label": "openFolder",
+   "area": "navigation",
+   "cc": 3,
+   "hit": true
+  },
+  {
+   "id": "app.js:923:0",
+   "label": "goBack",
+   "area": "navigation",
+   "cc": 8,
+   "hit": true
+  },
+  {
+   "id": "app.js:936:0",
+   "label": "folderLabel",
+   "area": "navigation",
+   "cc": 3,
+   "hit": true
+  },
+  {
+   "id": "app.js:942:0",
+   "label": "buildChips",
+   "area": "navigation",
+   "cc": 6,
+   "hit": true
+  },
+  {
+   "id": "app.js:947:32",
+   "label": "callback",
+   "area": "navigation",
+   "cc": 1,
+   "hit": true
+  },
+  {
+   "id": "app.js:957:19",
+   "label": "callback",
+   "area": "navigation",
+   "cc": 1,
+   "hit": true
+  },
+  {
+   "id": "app.js:964:0",
+   "label": "syncOverviewChip",
+   "area": "navigation",
+   "cc": 7,
+   "hit": true
+  },
+  {
+   "id": "app.js:980:19",
+   "label": "exclusionKey",
+   "area": "navigation",
+   "cc": 1,
+   "hit": true
+  },
+  {
+   "id": "app.js:981:0",
+   "label": "isExcluded",
+   "area": "navigation",
+   "cc": 1,
+   "hit": true
+  },
+  {
+   "id": "app.js:982:38",
+   "label": "callback",
+   "area": "navigation",
+   "cc": 1,
+   "hit": true
+  },
+  {
+   "id": "app.js:984:0",
+   "label": "showSources",
+   "area": "navigation",
+   "cc": 15,
+   "hit": true
+  },
+  {
+   "id": "app.js:999:19",
+   "label": "callback",
+   "area": "navigation",
+   "cc": 6,
+   "hit": true
+  },
+  {
+   "id": "app.js:1001:49",
+   "label": "callback",
+   "area": "navigation",
+   "cc": 1,
+   "hit": true
+  },
+  {
+   "id": "app.js:1004:98",
+   "label": "callback",
+   "area": "navigation",
+   "cc": 2,
+   "hit": true
+  },
+  {
+   "id": "app.js:1019:19",
+   "label": "callback",
+   "area": "navigation",
+   "cc": 4,
+   "hit": true
+  },
+  {
+   "id": "app.js:1022:32",
+   "label": "callback",
+   "area": "navigation",
+   "cc": 1,
+   "hit": true
+  },
+  {
+   "id": "app.js:1029:24",
+   "label": "callback",
+   "area": "navigation",
+   "cc": 1,
+   "hit": true
+  },
+  {
+   "id": "app.js:1030:28",
+   "label": "callback",
+   "area": "navigation",
+   "cc": 4,
+   "hit": true
+  },
+  {
+   "id": "app.js:1034:23",
+   "label": "callback",
+   "area": "navigation",
+   "cc": 1,
+   "hit": false
+  },
+  {
+   "id": "app.js:1035:0",
+   "label": "removeAssignment",
+   "area": "navigation",
+   "cc": 28,
+   "hit": true
+  },
+  {
+   "id": "app.js:1039:15",
+   "label": "inside",
+   "area": "navigation",
+   "cc": 2,
+   "hit": true
+  },
+  {
+   "id": "app.js:1040:35",
+   "label": "callback",
+   "area": "navigation",
+   "cc": 2,
+   "hit": true
+  },
+  {
+   "id": "app.js:1042:54",
+   "label": "callback",
+   "area": "navigation",
+   "cc": 1,
+   "hit": true
+  },
+  {
+   "id": "app.js:1044:33",
+   "label": "callback",
+   "area": "navigation",
+   "cc": 1,
+   "hit": true
+  },
+  {
+   "id": "app.js:1046:22",
+   "label": "callback",
+   "area": "navigation",
+   "cc": 1,
+   "hit": true
+  },
+  {
+   "id": "app.js:1048:52",
+   "label": "callback",
+   "area": "navigation",
+   "cc": 1,
+   "hit": false
+  },
+  {
+   "id": "app.js:1054:45",
+   "label": "callback",
+   "area": "navigation",
+   "cc": 2,
+   "hit": true
+  },
+  {
+   "id": "app.js:1057:37",
+   "label": "callback",
+   "area": "navigation",
+   "cc": 4,
+   "hit": true
+  },
+  {
+   "id": "app.js:1075:0",
+   "label": "buildMenu",
+   "area": "navigation",
+   "cc": 10,
+   "hit": true
+  },
+  {
+   "id": "app.js:1084:66",
+   "label": "callback",
+   "area": "navigation",
+   "cc": 1,
+   "hit": true
+  },
+  {
+   "id": "app.js:1085:266",
+   "label": "callback",
+   "area": "navigation",
+   "cc": 1,
+   "hit": true
+  },
+  {
+   "id": "app.js:1090:0",
+   "label": "toggleLibraryMenu",
+   "area": "navigation",
+   "cc": 2,
+   "hit": true
+  },
+  {
+   "id": "app.js:1091:0",
+   "label": "favoriteItems",
+   "area": "navigation",
+   "cc": 1,
+   "hit": true
+  },
+  {
+   "id": "app.js:1092:39",
+   "label": "callback",
+   "area": "navigation",
+   "cc": 1,
+   "hit": true
+  },
+  {
+   "id": "app.js:1094:0",
+   "label": "render",
+   "area": "overview",
+   "cc": 45,
+   "hit": true
+  },
+  {
+   "id": "app.js:1118:71",
+   "label": "callback",
+   "area": "overview",
+   "cc": 1,
+   "hit": true
+  },
+  {
+   "id": "app.js:1124:54",
+   "label": "callback",
+   "area": "overview",
+   "cc": 3,
+   "hit": false
+  },
+  {
+   "id": "app.js:1147:170",
+   "label": "callback",
+   "area": "overview",
+   "cc": 1,
+   "hit": false
+  },
+  {
+   "id": "app.js:1158:0",
+   "label": "createFavoriteShelf",
+   "area": "overview",
+   "cc": 1,
+   "hit": true
+  },
+  {
+   "id": "app.js:1169:0",
+   "label": "addFavoriteShelf",
+   "area": "overview",
+   "cc": 2,
+   "hit": true
+  },
+  {
+   "id": "app.js:1175:0",
+   "label": "syncFavoriteCard",
+   "area": "overview",
+   "cc": 16,
+   "hit": true
+  },
+  {
+   "id": "app.js:1209:0",
+   "label": "slotCard",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "app.js:1210:40",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "app.js:1214:0",
+   "label": "fillSlot",
+   "area": null,
+   "cc": 3
+  },
+  {
+   "id": "app.js:1221:0",
+   "label": "releaseSlot",
+   "area": null,
+   "cc": 10
+  },
+  {
+   "id": "app.js:1237:0",
+   "label": "placeholder",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "app.js:1241:79",
+   "label": "callback",
+   "area": null,
+   "cc": 5
+  },
+  {
+   "id": "app.js:1248:0",
+   "label": "insertCard",
+   "area": null,
+   "cc": 7
+  },
+  {
+   "id": "app.js:1261:0",
+   "label": "layoutCards",
+   "area": null,
+   "cc": 2
+  },
+  {
+   "id": "app.js:1264:40",
+   "label": "callback",
+   "area": null,
+   "cc": 2
+  },
+  {
+   "id": "app.js:1275:0",
+   "label": "updatePresence",
+   "area": null,
+   "cc": 8
+  },
+  {
+   "id": "app.js:1279:18",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "app.js:1284:18",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "app.js:1287:83",
+   "label": "callback",
+   "area": null,
+   "cc": 7
+  },
+  {
+   "id": "app.js:1299:63",
+   "label": "callback",
+   "area": null,
+   "cc": 4
+  },
+  {
+   "id": "app.js:1307:0",
+   "label": "watchArtwork",
+   "area": null,
+   "cc": 4
+  },
+  {
+   "id": "app.js:1316:0",
+   "label": "resetPosterQueue",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "app.js:1321:0",
+   "label": "pausePosters",
+   "area": null,
+   "cc": 2
+  },
+  {
+   "id": "app.js:1325:0",
+   "label": "queuePoster",
+   "area": null,
+   "cc": 8
+  },
+  {
+   "id": "app.js:1332:0",
+   "label": "durationSort",
+   "area": null,
+   "cc": 2
+  },
+  {
+   "id": "app.js:1334:0",
+   "label": "refreshDurations",
+   "area": null,
+   "cc": 5
+  },
+  {
+   "id": "app.js:1338:23",
+   "label": "callback",
+   "area": null,
+   "cc": 11
+  },
+  {
+   "id": "app.js:1347:17",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "app.js:1355:0",
+   "label": "resumeDurations",
+   "area": null,
+   "cc": 7
+  },
+  {
+   "id": "app.js:1361:0",
+   "label": "scanDurations",
+   "area": null,
+   "cc": 7
+  },
+  {
+   "id": "app.js:1364:28",
+   "label": "callback",
+   "area": null,
+   "cc": 5
+  },
+  {
+   "id": "app.js:1368:13",
+   "label": "next",
+   "area": null,
+   "cc": 10
+  },
+  {
+   "id": "app.js:1373:24",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "app.js:1377:8",
+   "label": "finish",
+   "area": null,
+   "cc": 7
+  },
+  {
+   "id": "app.js:1399:15",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "app.js:1399:31",
+   "label": "callback",
+   "area": null,
+   "cc": 2
+  },
+  {
+   "id": "app.js:1401:0",
+   "label": "updateCards",
+   "area": null,
+   "cc": 7
+  },
+  {
+   "id": "app.js:1410:0",
+   "label": "runPosterQueue",
+   "area": null,
+   "cc": 13
+  },
+  {
+   "id": "app.js:1414:28",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "app.js:1420:54",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "app.js:1420:70",
+   "label": "callback",
+   "area": null,
+   "cc": 6
+  },
+  {
+   "id": "app.js:1425:38",
+   "label": "callback",
+   "area": null,
+   "cc": 3
+  },
+  {
+   "id": "app.js:1429:15",
+   "label": "callback",
+   "area": null,
+   "cc": 3
+  },
+  {
+   "id": "app.js:1436:0",
+   "label": "saveArtwork",
+   "area": null,
+   "cc": 2
+  },
+  {
+   "id": "app.js:1438:30",
+   "label": "callback",
+   "area": null,
+   "cc": 3
+  },
+  {
+   "id": "app.js:1442:0",
+   "label": "frameTimes",
+   "area": null,
+   "cc": 4
+  },
+  {
+   "id": "app.js:1448:19",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "app.js:1453:0",
+   "label": "usableFrame",
+   "area": null,
+   "cc": 6
+  },
+  {
+   "id": "app.js:1463:0",
+   "label": "drawFrame",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "app.js:1469:0",
+   "label": "hasScene",
+   "area": null,
+   "cc": 3
+  },
+  {
+   "id": "app.js:1474:0",
+   "label": "verifyExisting",
+   "area": null,
+   "cc": 7
+  },
+  {
+   "id": "app.js:1489:0",
+   "label": "loadMetadataAndPoster",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "app.js:1490:21",
+   "label": "callback",
+   "area": null,
+   "cc": 3
+  },
+  {
+   "id": "app.js:1494:4",
+   "label": "cleanupFrame",
+   "area": null,
+   "cc": 2
+  },
+  {
+   "id": "app.js:1499:4",
+   "label": "finish",
+   "area": null,
+   "cc": 2
+  },
+  {
+   "id": "app.js:1506:4",
+   "label": "cancel",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "app.js:1507:4",
+   "label": "seek",
+   "area": null,
+   "cc": 8
+  },
+  {
+   "id": "app.js:1512:23",
+   "label": "callback",
+   "area": null,
+   "cc": 3
+  },
+  {
+   "id": "app.js:1518:4",
+   "label": "ready",
+   "area": null,
+   "cc": 8
+  },
+  {
+   "id": "app.js:1522:17",
+   "label": "take",
+   "area": null,
+   "cc": 3
+  },
+  {
+   "id": "app.js:1526:4",
+   "label": "capture",
+   "area": null,
+   "cc": 10
+  },
+  {
+   "id": "app.js:1542:40",
+   "label": "callback",
+   "area": null,
+   "cc": 6
+  },
+  {
+   "id": "app.js:1553:35",
+   "label": "callback",
+   "area": null,
+   "cc": 2
+  },
+  {
+   "id": "app.js:1553:72",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "app.js:1556:0",
+   "label": "makeCard",
+   "area": null,
+   "cc": 10
+  },
+  {
+   "id": "app.js:1561:39",
+   "label": "callback",
+   "area": null,
+   "cc": 2
+  },
+  {
+   "id": "app.js:1561:128",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "app.js:1562:39",
+   "label": "callback",
+   "area": null,
+   "cc": 2
+  },
+  {
+   "id": "app.js:1563:91",
+   "label": "callback",
+   "area": null,
+   "cc": 3
+  },
+  {
+   "id": "app.js:1567:39",
+   "label": "callback",
+   "area": null,
+   "cc": 2
+  },
+  {
+   "id": "app.js:1567:124",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "app.js:1568:33",
+   "label": "callback",
+   "area": null,
+   "cc": 2
+  },
+  {
+   "id": "app.js:1569:141",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "app.js:1586:46",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "app.js:1592:18",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "app.js:1601:0",
+   "label": "stopInlinePreview",
+   "area": null,
+   "cc": 2
+  },
+  {
+   "id": "app.js:1607:0",
+   "label": "startInlinePreview",
+   "area": null,
+   "cc": 10
+  },
+  {
+   "id": "app.js:1619:13",
+   "label": "fail",
+   "area": null,
+   "cc": 2
+  },
+  {
+   "id": "app.js:1620:42",
+   "label": "callback",
+   "area": null,
+   "cc": 5
+  },
+  {
+   "id": "app.js:1629:38",
+   "label": "callback",
+   "area": null,
+   "cc": 6
+  },
+  {
+   "id": "app.js:1636:33",
+   "label": "callback",
+   "area": null,
+   "cc": 2
+  },
+  {
+   "id": "app.js:1639:21",
+   "label": "callback",
+   "area": null,
+   "cc": 2
+  },
+  {
+   "id": "app.js:1647:0",
+   "label": "hasFolder",
+   "area": null,
+   "cc": 3
+  },
+  {
+   "id": "app.js:1650:0",
+   "label": "appleMobile",
+   "area": null,
+   "cc": 4
+  },
+  {
+   "id": "app.js:1654:0",
+   "label": "stopInfoProbe",
+   "area": null,
+   "cc": 2
+  },
+  {
+   "id": "app.js:1660:0",
+   "label": "menuPosition",
+   "area": null,
+   "cc": 6
+  },
+  {
+   "id": "app.js:1663:14",
+   "label": "clamp",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "app.js:1676:0",
+   "label": "positionActions",
+   "area": null,
+   "cc": 7
+  },
+  {
+   "id": "app.js:1687:0",
+   "label": "dismissActions",
+   "area": null,
+   "cc": 4
+  },
+  {
+   "id": "app.js:1693:34",
+   "label": "callback",
+   "area": null,
+   "cc": 3
+  },
+  {
+   "id": "app.js:1698:0",
+   "label": "shareProblem",
+   "area": null,
+   "cc": 5
+  },
+  {
+   "id": "app.js:1705:0",
+   "label": "paintHeart",
+   "area": "favorites",
+   "cc": 3,
+   "hit": true
+  },
+  {
+   "id": "app.js:1712:0",
+   "label": "toggleFavorite",
+   "area": "favorites",
+   "cc": 44,
+   "hit": true
+  },
+  {
+   "id": "app.js:1722:35",
+   "label": "callback",
+   "area": "favorites",
+   "cc": 2,
+   "hit": false
+  },
+  {
+   "id": "app.js:1728:39",
+   "label": "callback",
+   "area": "favorites",
+   "cc": 1,
+   "hit": false
+  },
+  {
+   "id": "app.js:1730:43",
+   "label": "callback",
+   "area": "favorites",
+   "cc": 4,
+   "hit": false
+  },
+  {
+   "id": "app.js:1767:28",
+   "label": "callback",
+   "area": "favorites",
+   "cc": 1,
+   "hit": false
+  },
+  {
+   "id": "app.js:1768:28",
+   "label": "callback",
+   "area": "favorites",
+   "cc": 1,
+   "hit": false
+  },
+  {
+   "id": "app.js:1769:0",
+   "label": "showActions",
+   "area": null,
+   "cc": 4
+  },
+  {
+   "id": "app.js:1784:34",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "app.js:1785:33",
+   "label": "callback",
+   "area": null,
+   "cc": 2
+  },
+  {
+   "id": "app.js:1786:35",
+   "label": "callback",
+   "area": null,
+   "cc": 6
+  },
+  {
+   "id": "app.js:1798:41",
+   "label": "callback",
+   "area": null,
+   "cc": 2
+  },
+  {
+   "id": "app.js:1799:0",
+   "label": "jumpToVideoFolder",
+   "area": null,
+   "cc": 10
+  },
+  {
+   "id": "app.js:1812:13",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "app.js:1814:24",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "app.js:1815:0",
+   "label": "actionFeedback",
+   "area": null,
+   "cc": 4
+  },
+  {
+   "id": "app.js:1821:0",
+   "label": "shareMovie",
+   "area": null,
+   "cc": 7
+  },
+  {
+   "id": "app.js:1831:25",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "app.js:1832:25",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "app.js:1833:24",
+   "label": "callback",
+   "area": null,
+   "cc": 10
+  },
+  {
+   "id": "app.js:1845:0",
+   "label": "addFact",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "app.js:1850:0",
+   "label": "showMovieInfo",
+   "area": null,
+   "cc": 16
+  },
+  {
+   "id": "app.js:1867:27",
+   "label": "callback",
+   "area": null,
+   "cc": 5
+  },
+  {
+   "id": "app.js:1876:18",
+   "label": "callback",
+   "area": null,
+   "cc": 2
+  },
+  {
+   "id": "app.js:1881:24",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "app.js:1884:48",
+   "label": "onMetadata",
+   "area": null,
+   "cc": 3
+  },
+  {
+   "id": "app.js:1888:0",
+   "label": "rowPositions",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "app.js:1889:67",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "app.js:1891:0",
+   "label": "restoreRows",
+   "area": null,
+   "cc": 2
+  },
+  {
+   "id": "app.js:1893:49",
+   "label": "callback",
+   "area": null,
+   "cc": 3
+  },
+  {
+   "id": "app.js:1898:0",
+   "label": "capturePosition",
+   "area": null,
+   "cc": 5
+  },
+  {
+   "id": "app.js:1904:0",
+   "label": "restorePosition",
+   "area": null,
+   "cc": 2
+  },
+  {
+   "id": "app.js:1906:14",
+   "label": "apply",
+   "area": null,
+   "cc": 12
+  },
+  {
+   "id": "app.js:1918:33",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "app.js:1920:0",
+   "label": "openPlayer",
+   "area": null,
+   "cc": 11
+  },
+  {
+   "id": "app.js:1937:0",
+   "label": "closePlayer",
+   "area": null,
+   "cc": 7
+  },
+  {
+   "id": "app.js:1951:27",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "app.js:1952:27",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "app.js:1953:44",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "app.js:1954:0",
+   "label": "pickFiles",
+   "area": null,
+   "cc": 4
+  },
+  {
+   "id": "app.js:1960:44",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "app.js:1960:59",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "app.js:1962:25",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "app.js:1963:42",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "app.js:1963:57",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "app.js:1964:43",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "app.js:1964:58",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "app.js:1967:0",
+   "label": "allowBackdrop",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "app.js:1969:2",
+   "label": "outside",
+   "area": null,
+   "cc": 9
+  },
+  {
+   "id": "app.js:1974:39",
+   "label": "callback",
+   "area": null,
+   "cc": 2
+  },
+  {
+   "id": "app.js:1975:41",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "app.js:1976:33",
+   "label": "callback",
+   "area": null,
+   "cc": 3
+  },
+  {
+   "id": "app.js:1981:33",
+   "label": "callback",
+   "area": null,
+   "cc": 3
+  },
+  {
+   "id": "app.js:1987:28",
+   "label": "callback",
+   "area": null,
+   "cc": 2
+  },
+  {
+   "id": "app.js:1993:0",
+   "label": "releaseSearch",
+   "area": "search",
+   "cc": 1,
+   "hit": false
+  },
+  {
+   "id": "app.js:1997:40",
+   "label": "callback",
+   "area": "search",
+   "cc": 4,
+   "hit": false
+  },
+  {
+   "id": "app.js:2003:38",
+   "label": "callback",
+   "area": "search",
+   "cc": 2,
+   "hit": false
+  },
+  {
+   "id": "app.js:2010:37",
+   "label": "callback",
+   "area": "search",
+   "cc": 3,
+   "hit": true
+  },
+  {
+   "id": "app.js:2014:25",
+   "label": "callback",
+   "area": "search",
+   "cc": 2,
+   "hit": true
+  },
+  {
+   "id": "app.js:2016:39",
+   "label": "callback",
+   "area": "search",
+   "cc": 6,
+   "hit": false
+  },
+  {
+   "id": "app.js:2022:38",
+   "label": "callback",
+   "area": "search",
+   "cc": 1,
+   "hit": false
+  },
+  {
+   "id": "app.js:2023:24",
+   "label": "callback",
+   "area": null,
+   "cc": 2
+  },
+  {
+   "id": "app.js:2024:27",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "app.js:2025:34",
+   "label": "callback",
+   "area": null,
+   "cc": 2
+  },
+  {
+   "id": "app.js:2026:50",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "app.js:2026:73",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "app.js:2027:26",
+   "label": "callback",
+   "area": null,
+   "cc": 2
+  },
+  {
+   "id": "app.js:2028:25",
+   "label": "callback",
+   "area": null,
+   "cc": 2
+  },
+  {
+   "id": "app.js:2029:25",
+   "label": "callback",
+   "area": null,
+   "cc": 2
+  },
+  {
+   "id": "app.js:2030:26",
+   "label": "callback",
+   "area": null,
+   "cc": 7
+  },
+  {
+   "id": "app.js:2037:0",
+   "label": "clearConfirmed",
+   "area": null,
+   "cc": 10
+  },
+  {
+   "id": "app.js:2051:0",
+   "label": "loadPin",
+   "area": null,
+   "cc": 7
+  },
+  {
+   "id": "app.js:2055:0",
+   "label": "derivePin",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "app.js:2061:0",
+   "label": "checkPin",
+   "area": null,
+   "cc": 4
+  },
+  {
+   "id": "app.js:2062:0",
+   "label": "pinInput",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "app.js:2064:18",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "app.js:2065:14",
+   "label": "bytes",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "app.js:2066:15",
+   "label": "encode",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "app.js:2067:15",
+   "label": "decode",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "app.js:2067:82",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "app.js:2068:15",
+   "label": "random",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "app.js:2069:13",
+   "label": "hash",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "app.js:2070:15",
+   "label": "keyFor",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "app.js:2071:2",
+   "label": "requireValid",
+   "area": null,
+   "cc": 2
+  },
+  {
+   "id": "app.js:2072:2",
+   "label": "supported",
+   "area": null,
+   "cc": 12
+  },
+  {
+   "id": "app.js:2086:2",
+   "label": "readMap",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "app.js:2089:4",
+   "label": "next",
+   "area": null,
+   "cc": 14
+  },
+  {
+   "id": "app.js:2116:2",
+   "label": "registrationData",
+   "area": null,
+   "cc": 2
+  },
+  {
+   "id": "app.js:2120:2",
+   "label": "registrationKey",
+   "area": null,
+   "cc": 10
+  },
+  {
+   "id": "app.js:2132:2",
+   "label": "validate",
+   "area": null,
+   "cc": 16
+  },
+  {
+   "id": "app.js:2142:45",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "app.js:2151:2",
+   "label": "signatureBytes",
+   "area": null,
+   "cc": 10
+  },
+  {
+   "id": "app.js:2165:2",
+   "label": "enroll",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "app.js:2177:2",
+   "label": "verify",
+   "area": null,
+   "cc": 3
+  },
+  {
+   "id": "app.js:2196:0",
+   "label": "savedDevice",
+   "area": null,
+   "cc": 4
+  },
+  {
+   "id": "app.js:2200:0",
+   "label": "displayDevice",
+   "area": null,
+   "cc": 7
+  },
+  {
+   "id": "app.js:2210:0",
+   "label": "probeDevice",
+   "area": null,
+   "cc": 11
+  },
+  {
+   "id": "app.js:2222:0",
+   "label": "cancelDevice",
+   "area": null,
+   "cc": 2
+  },
+  {
+   "id": "app.js:2229:0",
+   "label": "pinBlocked",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "app.js:2230:0",
+   "label": "recordBadPin",
+   "area": null,
+   "cc": 2
+  },
+  {
+   "id": "app.js:2238:0",
+   "label": "resetAttempts",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "app.js:2239:0",
+   "label": "unlockApp",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "app.js:2247:26",
+   "label": "callback",
+   "area": null,
+   "cc": 8
+  },
+  {
+   "id": "app.js:2260:44",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "app.js:2261:42",
+   "label": "callback",
+   "area": null,
+   "cc": 16
+  },
+  {
+   "id": "app.js:2264:15",
+   "label": "active",
+   "area": null,
+   "cc": 8
+  },
+  {
+   "id": "app.js:2277:33",
+   "label": "callback",
+   "area": null,
+   "cc": 2
+  },
+  {
+   "id": "app.js:2303:0",
+   "label": "verifyDevice",
+   "area": null,
+   "cc": 14
+  },
+  {
+   "id": "app.js:2309:15",
+   "label": "active",
+   "area": null,
+   "cc": 6
+  },
+  {
+   "id": "app.js:2319:0",
+   "label": "pinLength",
+   "area": null,
+   "cc": 4
+  },
+  {
+   "id": "app.js:2323:0",
+   "label": "rememberLength",
+   "area": null,
+   "cc": 4
+  },
+  {
+   "id": "app.js:2329:0",
+   "label": "submitComplete",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "app.js:2330:33",
+   "label": "callback",
+   "area": null,
+   "cc": 9
+  },
+  {
+   "id": "app.js:2341:46",
+   "label": "callback",
+   "area": null,
+   "cc": 2
+  },
+  {
+   "id": "app.js:2343:0",
+   "label": "renderPinSettings",
+   "area": null,
+   "cc": 7
+  },
+  {
+   "id": "app.js:2351:31",
+   "label": "callback",
+   "area": null,
+   "cc": 2
+  },
+  {
+   "id": "app.js:2356:33",
+   "label": "callback",
+   "area": null,
+   "cc": 21
+  },
+  {
+   "id": "app.js:2380:0",
+   "label": "lockApp",
+   "area": null,
+   "cc": 10
+  },
+  {
+   "id": "app.js:2399:42",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "app.js:2400:42",
+   "label": "callback",
+   "area": null,
+   "cc": 12
+  },
+  {
+   "id": "app.js:2413:45",
+   "label": "callback",
+   "area": null,
+   "cc": 9
+  },
+  {
+   "id": "app.js:2423:37",
+   "label": "callback",
+   "area": null,
+   "cc": 2
+  },
+  {
+   "id": "app.js:2424:0",
+   "label": "restoreCatalog",
+   "area": "restore",
+   "cc": 15,
+   "hit": true
+  },
+  {
+   "id": "app.js:2431:57",
+   "label": "callback",
+   "area": "restore",
+   "cc": 2,
+   "hit": true
+  },
+  {
+   "id": "app.js:2433:37",
+   "label": "callback",
+   "area": "restore",
+   "cc": 1,
+   "hit": false
+  },
+  {
+   "id": "app.js:2444:0",
+   "label": "canSwipe",
+   "area": null,
+   "cc": 15
+  },
+  {
+   "id": "app.js:2450:16",
+   "label": "measure",
+   "area": null,
+   "cc": 3
+  },
+  {
+   "id": "app.js:2469:0",
+   "label": "canPull",
+   "area": null,
+   "cc": 12
+  },
+  {
+   "id": "app.js:2474:0",
+   "label": "resetPull",
+   "area": null,
+   "cc": 2
+  },
+  {
+   "id": "app.js:2478:0",
+   "label": "movePull",
+   "area": null,
+   "cc": 12
+  },
+  {
+   "id": "app.js:2492:39",
+   "label": "callback",
+   "area": null,
+   "cc": 10
+  },
+  {
+   "id": "app.js:2505:38",
+   "label": "callback",
+   "area": null,
+   "cc": 11
+  },
+  {
+   "id": "app.js:2514:40",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "app.js:2515:37",
+   "label": "callback",
+   "area": null,
+   "cc": 15
+  },
+  {
+   "id": "app.js:2531:43",
+   "label": "callback",
+   "area": null,
+   "cc": 8
+  },
+  {
+   "id": "app.js:2556:0",
+   "label": "demoNotice",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "app.js:2559:0",
+   "label": "measureCoach",
+   "area": null,
+   "cc": 2
+  },
+  {
+   "id": "app.js:2564:0",
+   "label": "paintCoach",
+   "area": null,
+   "cc": 22
+  },
+  {
+   "id": "app.js:2586:0",
+   "label": "resetDemoView",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "app.js:2592:0",
+   "label": "loadDemo",
+   "area": null,
+   "cc": 7
+  },
+  {
+   "id": "app.js:2598:13",
+   "label": "fail",
+   "area": null,
+   "cc": 4
+  },
+  {
+   "id": "app.js:2612:0",
+   "label": "beginDemo",
+   "area": null,
+   "cc": 12
+  },
+  {
+   "id": "app.js:2627:0",
+   "label": "endDemo",
+   "area": null,
+   "cc": 6
+  },
+  {
+   "id": "app.js:2643:0",
+   "label": "changeLesson",
+   "area": null,
+   "cc": 15
+  },
+  {
+   "id": "app.js:2666:24",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "app.js:2667:24",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "app.js:2669:39",
+   "label": "callback",
+   "area": null,
+   "cc": 2
+  },
+  {
+   "id": "app.js:2674:0",
+   "label": "displayLegal",
+   "area": null,
+   "cc": 6
+  },
+  {
+   "id": "app.js:2687:24",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "app.js:2689:24",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "app.js:2690:25",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "app.js:2691:77",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "app.js:2692:40",
+   "label": "callback",
+   "area": null,
+   "cc": 2
+  },
+  {
+   "id": "app.js:2700:0",
+   "label": "retireSession",
+   "area": null,
+   "cc": 11
+  },
+  {
+   "id": "app.js:2732:0",
+   "label": "reportReset",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "app.js:2736:0",
+   "label": "otherWindowReset",
+   "area": null,
+   "cc": 3
+  },
+  {
+   "id": "app.js:2742:0",
+   "label": "clearKeys",
+   "area": null,
+   "cc": 3
+  },
+  {
+   "id": "app.js:2748:0",
+   "label": "wipeData",
+   "area": null,
+   "cc": 17
+  },
+  {
+   "id": "app.js:2759:37",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "app.js:2763:67",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "app.js:2772:23",
+   "label": "callback",
+   "area": null,
+   "cc": 9
+  },
+  {
+   "id": "app.js:2779:25",
+   "label": "callback",
+   "area": null,
+   "cc": 2
+  },
+  {
+   "id": "app.js:2780:37",
+   "label": "callback",
+   "area": null,
+   "cc": 2
+  },
+  {
+   "id": "app.js:2782:26",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "catalog-model.js:2:7",
+   "label": "isVideo",
+   "area": "model",
+   "cc": 4,
+   "hit": true
+  },
+  {
+   "id": "catalog-model.js:6:7",
+   "label": "pathParts",
+   "area": "model",
+   "cc": 3,
+   "hit": true
+  },
+  {
+   "id": "catalog-model.js:14:7",
+   "label": "collectFolders",
+   "area": "model",
+   "cc": 6,
+   "hit": true
+  },
+  {
+   "id": "catalog-model.js:25:39",
+   "label": "callback",
+   "area": "model",
+   "cc": 1,
+   "hit": true
+  },
+  {
+   "id": "catalog-model.js:27:7",
+   "label": "searchText",
+   "area": "model",
+   "cc": 1,
+   "hit": true
+  },
+  {
+   "id": "catalog-model.js:30:7",
+   "label": "matchItems",
+   "area": "model",
+   "cc": 1,
+   "hit": true
+  },
+  {
+   "id": "catalog-model.js:32:22",
+   "label": "callback",
+   "area": "model",
+   "cc": 9,
+   "hit": true
+  },
+  {
+   "id": "catalog-model.js:38:7",
+   "label": "formatTime",
+   "area": "model",
+   "cc": 4,
+   "hit": true
+  },
+  {
+   "id": "catalog-model.js:43:7",
+   "label": "makePreviewSegments",
+   "area": "model",
+   "cc": 3,
+   "hit": true
+  },
+  {
+   "id": "catalog-model.js:46:31",
+   "label": "callback",
+   "area": "model",
+   "cc": 1,
+   "hit": true
+  },
+  {
+   "id": "catalog-model.js:49:7",
+   "label": "catalogKey",
+   "area": "model",
+   "cc": 2,
+   "hit": true
+  },
+  {
+   "id": "catalog-model.js:55:0",
+   "label": "localHistory",
+   "area": "model",
+   "cc": 5,
+   "hit": true
+  },
+  {
+   "id": "catalog-model.js:64:7",
+   "label": "catalogRecord",
+   "area": "model",
+   "cc": 6,
+   "hit": true
+  },
+  {
+   "id": "catalog-model.js:69:7",
+   "label": "restoreRecord",
+   "area": "model",
+   "cc": 16,
+   "hit": true
+  },
+  {
+   "id": "catalog-model.js:78:7",
+   "label": "stamp",
+   "area": "model",
+   "cc": 2,
+   "hit": true
+  },
+  {
+   "id": "catalog-model.js:84:7",
+   "label": "compareCatalogVideos",
+   "area": "model",
+   "cc": 14,
+   "hit": true
+  },
+  {
+   "id": "languages.js:2025:0",
+   "label": "preferredLanguage",
+   "area": null,
+   "cc": 5
+  },
+  {
+   "id": "languages.js:2033:0",
+   "label": "tr",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "languages.js:2034:70",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "languages.js:2036:0",
+   "label": "displayFolder",
+   "area": null,
+   "cc": 2
+  },
+  {
+   "id": "languages.js:2040:0",
+   "label": "applyLanguage",
+   "area": null,
+   "cc": 4
+  },
+  {
+   "id": "offline.js:1:1",
+   "label": "callback",
+   "area": null,
+   "cc": 2
+  },
+  {
+   "id": "offline.js:5:13",
+   "label": "show",
+   "area": null,
+   "cc": 7
+  },
+  {
+   "id": "offline.js:11:23",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "offline.js:15:2",
+   "label": "sessionStorageRead",
+   "area": null,
+   "cc": 2
+  },
+  {
+   "id": "offline.js:17:2",
+   "label": "check",
+   "area": null,
+   "cc": 10
+  },
+  {
+   "id": "offline.js:21:25",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "offline.js:31:46",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "offline.js:34:30",
+   "label": "callback",
+   "area": null,
+   "cc": 5
+  },
+  {
+   "id": "offline.js:49:1",
+   "label": "callback",
+   "area": null,
+   "cc": 9
+  },
+  {
+   "id": "offline.js:50:11",
+   "label": "by",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "offline.js:63:14",
+   "label": "newer",
+   "area": null,
+   "cc": 3
+  },
+  {
+   "id": "offline.js:74:2",
+   "label": "display",
+   "area": null,
+   "cc": 5
+  },
+  {
+   "id": "offline.js:82:2",
+   "label": "get",
+   "area": null,
+   "cc": 2
+  },
+  {
+   "id": "offline.js:87:2",
+   "label": "fetchRelease",
+   "area": null,
+   "cc": 3
+  },
+  {
+   "id": "offline.js:89:53",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "offline.js:92:2",
+   "label": "stage",
+   "area": null,
+   "cc": 10
+  },
+  {
+   "id": "offline.js:99:32",
+   "label": "callback",
+   "area": null,
+   "cc": 2
+  },
+  {
+   "id": "offline.js:103:50",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "offline.js:112:2",
+   "label": "run",
+   "area": null,
+   "cc": 18
+  },
+  {
+   "id": "offline.js:116:55",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "offline.js:135:17",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "offline.js:135:43",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "offline.js:137:15",
+   "label": "resume",
+   "area": null,
+   "cc": 3
+  },
+  {
+   "id": "offline.js:139:35",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "offline.js:146:1",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "offline.js:158:2",
+   "label": "verified",
+   "area": null,
+   "cc": 3
+  },
+  {
+   "id": "offline.js:162:45",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "offline.js:166:24",
+   "label": "callback",
+   "area": null,
+   "cc": 4
+  },
+  {
+   "id": "offline.js:171:37",
+   "label": "callback",
+   "area": null,
+   "cc": 7
+  },
+  {
+   "id": "offline.js:197:24",
+   "label": "callback",
+   "area": null,
+   "cc": 22
+  },
+  {
+   "id": "offline.js:206:88",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "offline.js:215:32",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "reel-player.js:2:7",
+   "label": "createReelPlayer",
+   "area": null,
+   "cc": 2
+  },
+  {
+   "id": "reel-player.js:7:14",
+   "label": "clamp",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "reel-player.js:13:17",
+   "label": "duration",
+   "area": null,
+   "cc": 4
+  },
+  {
+   "id": "reel-player.js:14:13",
+   "label": "time",
+   "area": null,
+   "cc": 2
+  },
+  {
+   "id": "reel-player.js:15:2",
+   "label": "chooseMode",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "reel-player.js:20:23",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "reel-player.js:21:25",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "reel-player.js:24:2",
+   "label": "glyph",
+   "area": null,
+   "cc": 2
+  },
+  {
+   "id": "reel-player.js:28:2",
+   "label": "updateButtons",
+   "area": null,
+   "cc": 9
+  },
+  {
+   "id": "reel-player.js:36:2",
+   "label": "rateText",
+   "area": null,
+   "cc": 2
+  },
+  {
+   "id": "reel-player.js:39:2",
+   "label": "syncRate",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "reel-player.js:42:2",
+   "label": "localize",
+   "area": null,
+   "cc": 3
+  },
+  {
+   "id": "reel-player.js:51:2",
+   "label": "notice",
+   "area": null,
+   "cc": 3
+  },
+  {
+   "id": "reel-player.js:56:39",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "reel-player.js:58:2",
+   "label": "reveal",
+   "area": null,
+   "cc": 7
+  },
+  {
+   "id": "reel-player.js:61:25",
+   "label": "callback",
+   "area": null,
+   "cc": 7
+  },
+  {
+   "id": "reel-player.js:68:2",
+   "label": "cancelWait",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "reel-player.js:71:2",
+   "label": "wait",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "reel-player.js:73:25",
+   "label": "callback",
+   "area": null,
+   "cc": 6
+  },
+  {
+   "id": "reel-player.js:77:2",
+   "label": "paint",
+   "area": null,
+   "cc": 5
+  },
+  {
+   "id": "reel-player.js:88:2",
+   "label": "checkpoint",
+   "area": null,
+   "cc": 12
+  },
+  {
+   "id": "reel-player.js:96:2",
+   "label": "seek",
+   "area": null,
+   "cc": 4
+  },
+  {
+   "id": "reel-player.js:102:2",
+   "label": "start",
+   "area": null,
+   "cc": 5
+  },
+  {
+   "id": "reel-player.js:106:17",
+   "label": "denied",
+   "area": null,
+   "cc": 6
+  },
+  {
+   "id": "reel-player.js:113:2",
+   "label": "toggle",
+   "area": null,
+   "cc": 5
+  },
+  {
+   "id": "reel-player.js:118:2",
+   "label": "skip",
+   "area": null,
+   "cc": 7
+  },
+  {
+   "id": "reel-player.js:125:49",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "reel-player.js:131:2",
+   "label": "placePreview",
+   "area": null,
+   "cc": 2
+  },
+  {
+   "id": "reel-player.js:137:2",
+   "label": "scheduleFrame",
+   "area": null,
+   "cc": 4
+  },
+  {
+   "id": "reel-player.js:139:26",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "reel-player.js:141:2",
+   "label": "timeOnly",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "reel-player.js:145:2",
+   "label": "renderSample",
+   "area": null,
+   "cc": 10
+  },
+  {
+   "id": "reel-player.js:155:2",
+   "label": "sampleReady",
+   "area": null,
+   "cc": 6
+  },
+  {
+   "id": "reel-player.js:165:2",
+   "label": "releaseSample",
+   "area": null,
+   "cc": 2
+  },
+  {
+   "id": "reel-player.js:173:2",
+   "label": "moveDrag",
+   "area": null,
+   "cc": 4
+  },
+  {
+   "id": "reel-player.js:183:2",
+   "label": "beginDrag",
+   "area": null,
+   "cc": 9
+  },
+  {
+   "id": "reel-player.js:193:2",
+   "label": "endDrag",
+   "area": null,
+   "cc": 8
+  },
+  {
+   "id": "reel-player.js:205:34",
+   "label": "callback",
+   "area": null,
+   "cc": 3
+  },
+  {
+   "id": "reel-player.js:208:37",
+   "label": "callback",
+   "area": null,
+   "cc": 3
+  },
+  {
+   "id": "reel-player.js:212:32",
+   "label": "callback",
+   "area": null,
+   "cc": 3
+  },
+  {
+   "id": "reel-player.js:214:33",
+   "label": "callback",
+   "area": null,
+   "cc": 3
+  },
+  {
+   "id": "reel-player.js:217:34",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "reel-player.js:218:37",
+   "label": "callback",
+   "area": null,
+   "cc": 2
+  },
+  {
+   "id": "reel-player.js:222:2",
+   "label": "cancelTap",
+   "area": null,
+   "cc": 2
+  },
+  {
+   "id": "reel-player.js:223:2",
+   "label": "registerTap",
+   "area": null,
+   "cc": 7
+  },
+  {
+   "id": "reel-player.js:234:55",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "reel-player.js:236:37",
+   "label": "callback",
+   "area": null,
+   "cc": 7
+  },
+  {
+   "id": "reel-player.js:241:35",
+   "label": "callback",
+   "area": null,
+   "cc": 9
+  },
+  {
+   "id": "reel-player.js:250:39",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "reel-player.js:251:37",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "reel-player.js:252:40",
+   "label": "callback",
+   "area": null,
+   "cc": 4
+  },
+  {
+   "id": "reel-player.js:259:38",
+   "label": "callback",
+   "area": null,
+   "cc": 3
+  },
+  {
+   "id": "reel-player.js:263:40",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "reel-player.js:264:36",
+   "label": "callback",
+   "area": null,
+   "cc": 3
+  },
+  {
+   "id": "reel-player.js:268:15",
+   "label": "callback",
+   "area": null,
+   "cc": 6
+  },
+  {
+   "id": "reel-player.js:277:16",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "reel-player.js:278:34",
+   "label": "callback",
+   "area": null,
+   "cc": 4
+  },
+  {
+   "id": "reel-player.js:287:36",
+   "label": "callback",
+   "area": null,
+   "cc": 18
+  },
+  {
+   "id": "reel-player.js:298:28",
+   "label": "callback",
+   "area": null,
+   "cc": 2
+  },
+  {
+   "id": "reel-player.js:302:35",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "reel-player.js:303:34",
+   "label": "callback",
+   "area": null,
+   "cc": 3
+  },
+  {
+   "id": "reel-player.js:304:17",
+   "label": "callback",
+   "area": null,
+   "cc": 8
+  },
+  {
+   "id": "reel-player.js:315:47",
+   "label": "callback",
+   "area": null,
+   "cc": 2
+  },
+  {
+   "id": "reel-player.js:317:42",
+   "label": "callback",
+   "area": null,
+   "cc": 14
+  },
+  {
+   "id": "reel-player.js:327:30",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "reel-player.js:334:38",
+   "label": "callback",
+   "area": null,
+   "cc": 4
+  },
+  {
+   "id": "reel-player.js:337:35",
+   "label": "callback",
+   "area": null,
+   "cc": 7
+  },
+  {
+   "id": "reel-player.js:347:33",
+   "label": "callback",
+   "area": null,
+   "cc": 3
+  },
+  {
+   "id": "reel-player.js:351:33",
+   "label": "callback",
+   "area": null,
+   "cc": 3
+  },
+  {
+   "id": "reel-player.js:357:35",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "reel-player.js:360:2",
+   "label": "clearFailure",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "reel-player.js:365:2",
+   "label": "playbackFailure",
+   "area": null,
+   "cc": 6
+  },
+  {
+   "id": "reel-player.js:375:33",
+   "label": "callback",
+   "area": null,
+   "cc": 3
+  },
+  {
+   "id": "reel-player.js:379:16",
+   "label": "callback",
+   "area": null,
+   "cc": 4
+  },
+  {
+   "id": "reel-player.js:388:14",
+   "label": "inPip",
+   "area": null,
+   "cc": 3
+  },
+  {
+   "id": "reel-player.js:390:20",
+   "label": "standardPip",
+   "area": null,
+   "cc": 2
+  },
+  {
+   "id": "reel-player.js:391:2",
+   "label": "webkitPip",
+   "area": null,
+   "cc": 3
+  },
+  {
+   "id": "reel-player.js:395:2",
+   "label": "updatePip",
+   "area": null,
+   "cc": 6
+  },
+  {
+   "id": "reel-player.js:404:2",
+   "label": "resetBackground",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "reel-player.js:407:2",
+   "label": "changedPip",
+   "area": null,
+   "cc": 6
+  },
+  {
+   "id": "reel-player.js:415:49",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "reel-player.js:416:49",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "reel-player.js:417:57",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "reel-player.js:418:2",
+   "label": "exitPip",
+   "area": null,
+   "cc": 4
+  },
+  {
+   "id": "reel-player.js:424:2",
+   "label": "pipHint",
+   "area": null,
+   "cc": 9
+  },
+  {
+   "id": "reel-player.js:431:2",
+   "label": "enterPip",
+   "area": null,
+   "cc": 26
+  },
+  {
+   "id": "reel-player.js:453:30",
+   "label": "callback",
+   "area": null,
+   "cc": 6
+  },
+  {
+   "id": "reel-player.js:469:14",
+   "label": "callback",
+   "area": null,
+   "cc": 3
+  },
+  {
+   "id": "reel-player.js:473:2",
+   "label": "bindPip",
+   "area": null,
+   "cc": 3
+  },
+  {
+   "id": "reel-player.js:475:79",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "reel-player.js:478:2",
+   "label": "background",
+   "area": null,
+   "cc": 9
+  },
+  {
+   "id": "reel-player.js:487:31",
+   "label": "callback",
+   "area": null,
+   "cc": 4
+  },
+  {
+   "id": "reel-player.js:493:2",
+   "label": "foreground",
+   "area": null,
+   "cc": 6
+  },
+  {
+   "id": "reel-player.js:501:39",
+   "label": "callback",
+   "area": null,
+   "cc": 7
+  },
+  {
+   "id": "reel-player.js:508:38",
+   "label": "callback",
+   "area": null,
+   "cc": 7
+  },
+  {
+   "id": "reel-player.js:514:42",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "reel-player.js:515:24",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "reel-player.js:516:25",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "reel-player.js:517:2",
+   "label": "open",
+   "area": null,
+   "cc": 9
+  },
+  {
+   "id": "reel-player.js:535:2",
+   "label": "suspend",
+   "area": null,
+   "cc": 2
+  },
+  {
+   "id": "reel-player.js:539:2",
+   "label": "stop",
+   "area": null,
+   "cc": 8
+  },
+  {
+   "id": "reel-player.js:542:25",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "reel-player.js:546:76",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "reel-player.js:552:39",
+   "label": "callback",
+   "area": null,
+   "cc": 2
+  },
+  {
+   "id": "sw.js:3:181",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "sw.js:9:0",
+   "label": "activeShell",
+   "area": null,
+   "cc": 3
+  },
+  {
+   "id": "sw.js:16:32",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "sw.js:16:56",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "sw.js:18:30",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "sw.js:21:33",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "sw.js:21:57",
+   "label": "callback",
+   "area": null,
+   "cc": 4
+  },
+  {
+   "id": "sw.js:27:32",
+   "label": "callback",
+   "area": null,
+   "cc": 3
+  },
+  {
+   "id": "sw.js:29:19",
+   "label": "callback",
+   "area": null,
+   "cc": 2
+  },
+  {
+   "id": "sw.js:31:51",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "sw.js:32:42",
+   "label": "callback",
+   "area": null,
+   "cc": 1
+  },
+  {
+   "id": "sw.js:35:30",
+   "label": "callback",
+   "area": null,
+   "cc": 6
+  },
+  {
+   "id": "sw.js:44:21",
+   "label": "callback",
+   "area": null,
+   "cc": 2
+  }
+ ],
+ "total": 219,
+ "hit": 185,
+ "suites": [
+  "findings.test.js",
+  "catalog.test.js",
+  "persistence.test.js",
+  "startup.test.js",
+  "catalog.mjs"
+ ]
+}

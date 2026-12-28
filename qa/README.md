@@ -1,3 +1,63 @@
+# Entwicklungstests für 1.15.0
+
+## Frischer Projektstand
+
+Prüfumgebung Linux x86_64, Python 3.12.16, Node 24.24.0 mit integriertem Acorn 8.19.0, FFmpeg 7.1.6 mit libx264, Playwright 1.62.1 und Headless Chromium 158.0.8127.0. Playwright und Chromium sind ausschließlich Testwerkzeuge außerhalb der Auslieferung. Bei extern bereitgestelltem Playwright den Modulpfad per NODE_PATH setzen. CHROME ist der Pfad zur ausführbaren Chromium-Datei. Ohne CHROME verwendet Playwright seine installierte Standardversion. Alle Tests nutzen synthetische Eingaben, eigene Browserprofile, eigene IndexedDB und Ressourcen auf 127.0.0.1. Kein Zugriff auf Nutzermedien.
+
+Im Stamm eines frischen Checkouts mit installiertem Werkzeug starten. Einmalig im Git-Checkout den lokalen Hook aktivieren.
+
+```sh
+git config core.hooksPath .githooks
+node -p "require('playwright/package.json').version"
+ffmpeg -version
+out=$(mktemp -d)
+python3 tools/release.py "$out/check" &&
+python3 qa/measure.py . "$out/current.json" --browser > "$out/coverage.tap"
+```
+
+Der erste Befehl für den Release erstellt nur bei vollständiger Testliste und korrekten Versionshashes ein candidate.zip mit web/, local.html und results.json. Kein Deployment. Der absichtlich fehlschlagende Kontrollfall steht im separaten controls.json. Die fünf Kontrollen decken vollständig, fehlgeschlagen, fehlend, blockiert und übersprungen ab. Exitcode ungleich null sperrt die Ausgabe. Die Testliste ist über ihren Hash in gate.py fixiert. Bei einer Änderung IDs, Gruppenzuordnung und erwartete Anzahl vor der Anpassung des Hashs prüfen. Keine alte ZIP als Ergebnis eines neuen Laufs verwenden. Der Hook kontrolliert main, gh-pages und Versions-Tags auf dem eingerichteten Git-Client. Er stellt keine serverseitige Branch Protection dar. Die technische Schranke ersetzt weder Q01 bis Q10 noch die Freigabe durch den Eigentümer.
+
+## Inventar
+
+Die Position in jeder Gruppe von required.json bestimmt die ID ab 001. results.json hält die IDs und Sollnamen mit PASS, FAIL, BLOCKED oder NOT RUN fest. Zusätzliche Fälle, doppelte Ergebnisse, fehlende Programme und Prozessfehler schließen das Gate. Fälle aus identischen Funktionsbereichen werden als Testläufe gezählt. Sie sind keine Aussage zur Anzahl unabhängiger Produkteigenschaften.
+
+| Bereich | Ziel und Daten |
+|---|---|
+| L001–008 | Katalogmodell beider Ausgaben, Pfade, Zeitangaben und Metadaten |
+| L009–128 | Regressionen in findings, Node-DOM und Datenbankmodell. Benannte Varianten verwenden die im Titel angegebene Ausgabe. boot ohne explizites Skript nutzt die HTML-Ausgabe, packaged die zusammengefügten Webmodule. |
+| L129–132 | Lokale HTML und Navigation |
+| L133–135 | WebApp, Offline-Verhalten am Ursprung / |
+| L136–140 | Speichermodell beider Ausgaben |
+| L141–173 | Player der Einzeldatei und gemeinsames Modell |
+| L174–175 | Webcode und Datenschutz |
+| L176–181 | Releaseprüfung, UI-Texte und FFmpeg-Testbilder |
+| L182–209 | Browser-Simulation mit Webmodulen sowie HTML- und CSS-Abgleich |
+| L210–212 | Version, Aktualisierung und Offline-Cache der WebApp |
+| L213–218 | Darstellung und Zugänglichkeit beider Varianten |
+| P001–003 | Wiederholung der drei Offline-Prüfungen im Unterpfad /reelattic/. P001 testet explizit den anderen Abrufpfad. Die übrigen Prüfungen überlappen mit L134–135. |
+| C001–010, I001–002 | Modell bzw. Icons beider Ausgaben |
+| D001–005, E001–005 | Datenschutz und Medienintegrität, Demo aus bzw. nur in Testkopie ein |
+| B001–014 | Jeweils Web und lokale Datei in Chromium. Blockierter Start, Leseabbruch, Transaktionsfehler, konkurrierende Aktualisierung, Ansicht, Favoriten, 20 Medienzyklen. Temporäre Kopien enthalten ausschließlich zur Beobachtung einen Testzugang. |
+
+Die 218 Titel und ihre Reihenfolge stimmen mit dem ursprünglichen 1.14.1-Lauf überein. Testanpassungen betreffen isolierte Pfade, generierte MOV-Größe, geprüfte Icon-Referenz, simulierte Folgeversion, Versionsfeld, Wartezeit bis zur Transaktionsbestätigung und Ausführung des Leseabschlusses nach getAll. Der isolierte Zurück-Test erhält die neue Navigationsgeneration. Die drei Pfadtests werden zusätzlich ausgewiesen. Fehlende frühere Buildverzeichnisse werden nicht benötigt.
+
+## Vergleich und Abdeckung
+
+Die Referenz ist der Commit 7f136b0779ea82e85d5f24e29d6a41078d1f8f01. In einem Checkout mit Historie ausführen. Für einen exportierten Projektstand kann das Archiv dieses Commits in das Verzeichnis base entpackt werden.
+
+```sh
+mkdir "$out/base"
+git archive 7f136b0779ea82e85d5f24e29d6a41078d1f8f01 | tar -xf - -C "$out/base"
+python3 qa/measure.py "$out/base" "$out/base.json" > "$out/base.tap"
+python3 qa/prepare.py "$out/after"
+python3 qa/prepare.py "$out/before" "$out/base"
+node qa/upgrade.cjs "$out/before" "$out/after"
+node qa/compare.cjs "$out/before" "$out/ref" 3
+node qa/compare.cjs "$out/after" "$out/next" 3
+```
+
+inspect.cjs misst statisch die sechs gelieferten Skripte und instrumentiert für Q04 nur Wegwerfkopien von Modell und App. Die Anker folgen den zehn Auditbereichen. Ein Treffer verlangt einen tatsächlich betretenen Funktionskörper im erfolgreichen Sollprüfungs-Lauf. probe.cjs sammelt IDs in Node- und VM-Kontexten, lab.cjs zusätzlich die Browserkontexte vor einem Reload. measure.py vereinigt die Mengen und bricht bei Fehlern ab. Zeile und nullbasierte Spalte gelten innerhalb der jeweiligen Version. Die Vollinventare einschließlich nicht erreichter Funktionen liegen unter qa/evidence. Abdeckung bezieht sich auf Funktionen, nicht auf Zeilen, Zweige oder vollständiges Produktverhalten.
+
 # Datenschutzprüfung vor jedem Release
 
 Im Repository mit Node.js 24 ausführen. Für die zusätzliche Prüfung der Einzeldatei ihren aktuellen Pfad angeben.

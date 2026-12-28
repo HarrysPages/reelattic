@@ -1,0 +1,14 @@
+#!/bin/sh
+# Test the exact committed tree being pushed, not a possibly dirty checkout.
+set -eu
+while read -r src sha dst old; do
+  case "$dst" in refs/heads/main|refs/heads/gh-pages|refs/tags/v*) ;; *) continue;; esac
+  case "$sha" in ''|0000000000000000000000000000000000000000) exit 1;; esac
+  scratch=$(mktemp -d)
+  trap 'rm -rf "$scratch"' EXIT
+  git archive -o "$scratch/source.tar" "$sha"
+  tar -xf "$scratch/source.tar" -C "$scratch"
+  python3 "$scratch/tools/release.py" "$scratch/result" </dev/null
+  rm -rf "$scratch"
+  trap - EXIT
+done

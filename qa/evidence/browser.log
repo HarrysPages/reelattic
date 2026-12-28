@@ -1,0 +1,47 @@
+Web 1.14.1 → 1.15.0 offline, 2 sources, sort, heart, progress PASS
+HTML 1.14.1 → 1.15.0 offline, 2 sources, sort, heart, progress PASS
+158.0.8127.0
+Favorites, sort, persisted times, geometry, playback and offline PASS false
+Favorites, sort, persisted times, geometry, playback and offline PASS true
+Preview ignored, grid menu add/remove last, native player unchanged PASS false
+Preview ignored, grid menu add/remove last, native player unchanged PASS true
+Isolated reset, no residual app data PASS
+AUTO WebAuthn, offline locked privacy + PIN PASS
+OFF PASS web
+OFF PASS local
+ON PASS web
+ON PASS local
+# refresh scan → switch=2 → scan → lock=2 → scan → cancel → scan → retry=3 → query → query → query → file
+# refresh scan → switch=2 → scan → lock=2 → scan → cancel → scan → retry=3 → query → query → query → file
+PASS Web · two sources · overlapping refresh / pull / auto · switch, lock, revoke, abort, retry (566.783605ms)
+PASS HTML · two sources · overlapping refresh / pull / auto · switch, lock, revoke, abort, retry (630.840242ms)
+PASS Web · two sources · overlapping refresh / pull / auto · switch, lock, revoke, abort, retry (659.176965ms)
+PASS HTML · two sources · overlapping refresh / pull / auto · switch, lock, revoke, abort, retry (430.652704ms)
+PASS Web · two sources · overlapping refresh / pull / auto · switch, lock, revoke, abort, retry (602.467131ms)
+PASS HTML · two sources · overlapping refresh / pull / auto · switch, lock, revoke, abort, retry (504.726247ms)
+PASS Web · two sources · overlapping refresh / pull / auto · switch, lock, revoke, abort, retry (835.043856ms)
+PASS HTML · two sources · overlapping refresh / pull / auto · switch, lock, revoke, abort, retry (689.894403ms)
+PASS Web · two sources · overlapping refresh / pull / auto · switch, lock, revoke, abort, retry (992.563874ms)
+PASS HTML · two sources · overlapping refresh / pull / auto · switch, lock, revoke, abort, retry (529.406921ms)
+PASS Web · two sources · overlapping refresh / pull / auto · switch, lock, revoke, abort, retry (832.611228ms)
+PASS HTML · two sources · overlapping refresh / pull / auto · switch, lock, revoke, abort, retry (786.721651ms)
+PASS Web · two sources · overlapping refresh / pull / auto · switch, lock, revoke, abort, retry (489.699913ms)
+PASS HTML · two sources · overlapping refresh / pull / auto · switch, lock, revoke, abort, retry (672.311032ms)
+PASS Web · two sources · overlapping refresh / pull / auto · switch, lock, revoke, abort, retry (675.486197ms)
+PASS HTML · two sources · overlapping refresh / pull / auto · switch, lock, revoke, abort, retry (540.805897ms)
+PASS Web · two sources · overlapping refresh / pull / auto · switch, lock, revoke, abort, retry (560.818041ms)
+PASS HTML · two sources · overlapping refresh / pull / auto · switch, lock, revoke, abort, retry (555.888887ms)
+PASS Web · two sources · overlapping refresh / pull / auto · switch, lock, revoke, abort, retry (1028.563988ms)
+PASS HTML · two sources · overlapping refresh / pull / auto · switch, lock, revoke, abort, retry (686.39324ms)
+PASS Web · two sources · overlapping refresh / pull / auto · switch, lock, revoke, abort, retry (775.395284ms)
+PASS HTML · two sources · overlapping refresh / pull / auto · switch, lock, revoke, abort, retry (491.35476ms)
+PASS Web · two sources · overlapping refresh / pull / auto · switch, lock, revoke, abort, retry (726.32819ms)
+PASS HTML · two sources · overlapping refresh / pull / auto · switch, lock, revoke, abort, retry (702.679737ms)
+PASS Web · two sources · overlapping refresh / pull / auto · switch, lock, revoke, abort, retry (533.257056ms)
+PASS HTML · two sources · overlapping refresh / pull / auto · switch, lock, revoke, abort, retry (691.150642ms)
+PASS Web · two sources · overlapping refresh / pull / auto · switch, lock, revoke, abort, retry (571.284646ms)
+PASS HTML · two sources · overlapping refresh / pull / auto · switch, lock, revoke, abort, retry (614.050408ms)
+PASS Web · two sources · overlapping refresh / pull / auto · switch, lock, revoke, abort, retry (820.99255ms)
+PASS HTML · two sources · overlapping refresh / pull / auto · switch, lock, revoke, abort, retry (818.168413ms)
+PASS Web · two sources · overlapping refresh / pull / auto · switch, lock, revoke, abort, retry (713.751122ms)
+PASS HTML · two sources · overlapping refresh / pull / auto · switch, lock, revoke, abort, retry (511.577016ms)

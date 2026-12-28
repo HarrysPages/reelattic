@@ -1,0 +1,1298 @@
+{
+ "ok": true,
+ "passed": 257,
+ "total": 257,
+ "suite_errors": [],
+ "cases": [
+  {
+   "id": "L001",
+   "name": "erkennt Formate anhand MIME-Typ oder Dateiendung",
+   "status": "PASS"
+  },
+  {
+   "id": "L002",
+   "name": "Ordnerstruktur aus relativen Pfaden und Dateiauswahl als Fallback",
+   "status": "PASS"
+  },
+  {
+   "id": "L003",
+   "name": "Ordner inklusive Vorfahren, dedupliziert und sortiert",
+   "status": "PASS"
+  },
+  {
+   "id": "L004",
+   "name": "Suche berücksichtigt Unterordner, aber keine ähnlich beginnenden Pfade",
+   "status": "PASS"
+  },
+  {
+   "id": "L005",
+   "name": "Fünf Vorschau-Ausschnitte sind innerhalb des Videos",
+   "status": "PASS"
+  },
+  {
+   "id": "L006",
+   "name": "Laufzeiten werden für Minuten und Stunden ausgegeben",
+   "status": "PASS"
+  },
+  {
+   "id": "L007",
+   "name": "Katalog speichert Metadaten und Bild, aber weder Video-Objekt noch URL",
+   "status": "PASS"
+  },
+  {
+   "id": "L008",
+   "name": "K06/K07 · Kandidatenvergleich berücksichtigt Metadaten, Katalogschlüssel die Quellen-ID",
+   "status": "PASS"
+  },
+  {
+   "id": "L009",
+   "name": "QA-001 K07 · HTML · getrennte IDs, Bilder, Positionen, Neustart und Abgleich beider Quellen",
+   "status": "PASS"
+  },
+  {
+   "id": "L010",
+   "name": "QA-002 K06 · HTML · aktive, neue und getrennte Dateiobjekte mit denselben Daten",
+   "status": "PASS"
+  },
+  {
+   "id": "L011",
+   "name": "QA-001 K07 · Paket · getrennte IDs, Bilder, Positionen, Neustart und Abgleich beider Quellen",
+   "status": "PASS"
+  },
+  {
+   "id": "L012",
+   "name": "QA-002 K06 · Paket · aktive, neue und getrennte Dateiobjekte mit denselben Daten",
+   "status": "PASS"
+  },
+  {
+   "id": "L013",
+   "name": "QA-001 · Abbruch bei Hinzufügen, Aktualisieren und Entfernen verändert weder Katalog noch gespeicherte Zuordnung",
+   "status": "PASS"
+  },
+  {
+   "id": "L014",
+   "name": "QA-001 · bewusste Neuverbindung und Zurücksetzen nur bei geänderter Datei",
+   "status": "PASS"
+  },
+  {
+   "id": "L015",
+   "name": "QA-001 · gleicher Name, gleiche Metadaten und verschachtelte Pfade bleiben separat, Abgleich entfernt nur gewählte Quelle",
+   "status": "PASS"
+  },
+  {
+   "id": "L016",
+   "name": "QA-001 · echte Quelle mit Namenszusatz und neue Quelle erhalten verschiedene Katalognamen",
+   "status": "PASS"
+  },
+  {
+   "id": "L017",
+   "name": "QA-001/K10 · datenerhaltende Übernahme aus 1.6 ohne vorherige Quellen-ID",
+   "status": "PASS"
+  },
+  {
+   "id": "L018",
+   "name": "QA-002 · Abbruch einer Mehrfachauswahl übernimmt auch die erste Antwort nicht",
+   "status": "PASS"
+  },
+  {
+   "id": "L019",
+   "name": "QA-002 · gleiche Dateinamen innerhalb einer Mehrfachauswahl bleiben separat",
+   "status": "PASS"
+  },
+  {
+   "id": "L020",
+   "name": "QA-003 · X in beiden Ausgaben, Suche und Scrollposition bei Klick und Wischen in beiden Fensterformaten",
+   "status": "PASS"
+  },
+  {
+   "id": "L021",
+   "name": "K06 · nach Ordnerimport einzeln ausgewählt, bestehende Ordnerzuordnung und Position bleiben erhalten",
+   "status": "PASS"
+  },
+  {
+   "id": "L022",
+   "name": "K07 · fünf Sprachen, Quellenwahl bleibt nach geänderter Speicherreihenfolge eindeutig",
+   "status": "PASS"
+  },
+  {
+   "id": "L023",
+   "name": "K12 · 10.000 Einträge, 1 Treffer, nach Abbruch kein zusätzlicher Datensatz",
+   "status": "PASS"
+  },
+  {
+   "id": "L024",
+   "name": "QA-002 N09 HTML · Einzeldatei vor Ordner, Fortschritt, Bild, Pfad, Schlüsselwechsel",
+   "status": "PASS"
+  },
+  {
+   "id": "L025",
+   "name": "QA-002 N08 N09 HTML · Ordner vor Einzeldatei, Ordner bleibt zugeordnet",
+   "status": "PASS"
+  },
+  {
+   "id": "L026",
+   "name": "QA-002 N10 HTML · Einzeldatei vor Ordner, Fortschritt, Bild, Pfad, Schlüsselwechsel",
+   "status": "PASS"
+  },
+  {
+   "id": "L027",
+   "name": "QA-002 N08 N10 HTML · Ordner vor Einzeldatei, Ordner bleibt zugeordnet",
+   "status": "PASS"
+  },
+  {
+   "id": "L028",
+   "name": "QA-002 Neustart HTML · Einzeldatei vor Ordner, Fortschritt, Bild, Pfad, Schlüsselwechsel",
+   "status": "PASS"
+  },
+  {
+   "id": "L029",
+   "name": "QA-002 N08 Neustart HTML · Ordner vor Einzeldatei, Ordner bleibt zugeordnet",
+   "status": "PASS"
+  },
+  {
+   "id": "L030",
+   "name": "QA-002 HTML · verschiedene MOV mit denselben Metadaten · Ordner zuerst true · Neustart true",
+   "status": "PASS"
+  },
+  {
+   "id": "L031",
+   "name": "QA-002 HTML · verschiedene MOV mit denselben Metadaten · Ordner zuerst true · Neustart false",
+   "status": "PASS"
+  },
+  {
+   "id": "L032",
+   "name": "QA-002 HTML · verschiedene MOV mit denselben Metadaten · Ordner zuerst false · Neustart true",
+   "status": "PASS"
+  },
+  {
+   "id": "L033",
+   "name": "QA-002 HTML · verschiedene MOV mit denselben Metadaten · Ordner zuerst false · Neustart false",
+   "status": "PASS"
+  },
+  {
+   "id": "L034",
+   "name": "QA-002 N09 Paket · Einzeldatei vor Ordner, Fortschritt, Bild, Pfad, Schlüsselwechsel",
+   "status": "PASS"
+  },
+  {
+   "id": "L035",
+   "name": "QA-002 N08 N09 Paket · Ordner vor Einzeldatei, Ordner bleibt zugeordnet",
+   "status": "PASS"
+  },
+  {
+   "id": "L036",
+   "name": "QA-002 N10 Paket · Einzeldatei vor Ordner, Fortschritt, Bild, Pfad, Schlüsselwechsel",
+   "status": "PASS"
+  },
+  {
+   "id": "L037",
+   "name": "QA-002 N08 N10 Paket · Ordner vor Einzeldatei, Ordner bleibt zugeordnet",
+   "status": "PASS"
+  },
+  {
+   "id": "L038",
+   "name": "QA-002 Neustart Paket · Einzeldatei vor Ordner, Fortschritt, Bild, Pfad, Schlüsselwechsel",
+   "status": "PASS"
+  },
+  {
+   "id": "L039",
+   "name": "QA-002 N08 Neustart Paket · Ordner vor Einzeldatei, Ordner bleibt zugeordnet",
+   "status": "PASS"
+  },
+  {
+   "id": "L040",
+   "name": "QA-002 Paket · verschiedene MOV mit denselben Metadaten · Ordner zuerst true · Neustart true",
+   "status": "PASS"
+  },
+  {
+   "id": "L041",
+   "name": "QA-002 Paket · verschiedene MOV mit denselben Metadaten · Ordner zuerst true · Neustart false",
+   "status": "PASS"
+  },
+  {
+   "id": "L042",
+   "name": "QA-002 Paket · verschiedene MOV mit denselben Metadaten · Ordner zuerst false · Neustart true",
+   "status": "PASS"
+  },
+  {
+   "id": "L043",
+   "name": "QA-002 Paket · verschiedene MOV mit denselben Metadaten · Ordner zuerst false · Neustart false",
+   "status": "PASS"
+  },
+  {
+   "id": "L044",
+   "name": "QA-002 · Abbruch einer Aktualisierung nach Bestätigung von Entfernung und erster Zuordnung",
+   "status": "PASS"
+  },
+  {
+   "id": "L045",
+   "name": "QA-002 · exakte Referenz im zweiten Unterordner hat Vorrang, Fortschritt bleibt eindeutig",
+   "status": "PASS"
+  },
+  {
+   "id": "L046",
+   "name": "QA-002 · bei zwei Treffern jeden Eintrag nur einmal vergeben, Ziel-Unterordner, Suche und Sprung",
+   "status": "PASS"
+  },
+  {
+   "id": "L047",
+   "name": "QA-002/001 · bestehende getrennte Ordnerquellen bleiben bei Übernahme in die zweite unabhängig",
+   "status": "PASS"
+  },
+  {
+   "id": "L048",
+   "name": "QA-002 · Altbestand ohne Quellen-ID wird nach Bestätigung genau einmal unter neuem Schlüssel gespeichert",
+   "status": "PASS"
+  },
+  {
+   "id": "L049",
+   "name": "QA-002 · auch nach Abbruch im ersten Dialog bleiben alter Schlüssel und Zuordnung bestehen",
+   "status": "PASS"
+  },
+  {
+   "id": "L050",
+   "name": "QA-002 · übrige Einzelauswahl bleibt nach Teilübernahme erreichbar, alte Suche wird erneuert",
+   "status": "PASS"
+  },
+  {
+   "id": "L051",
+   "name": "QA-002 · gemeinsame Auswahl eines identischen Dateiobjekts erzeugt nur den Ordnerfilm",
+   "status": "PASS"
+  },
+  {
+   "id": "L052",
+   "name": "UX-01/02 · HTML · leer, zwei Quellen, langer Name, unabhängige Ordnerfilter und Zurück",
+   "status": "PASS"
+  },
+  {
+   "id": "L053",
+   "name": "UX-02 · HTML · Startsuche mit Alle zurücksetzen, vorherige Suche und Liste wiederherstellen",
+   "status": "PASS"
+  },
+  {
+   "id": "L054",
+   "name": "UX-03 · HTML · Deckung beim App-Wechsel, Abbruch, falsche und richtige PIN",
+   "status": "PASS"
+  },
+  {
+   "id": "L055",
+   "name": "UX-01/02 · Paket · leer, zwei Quellen, langer Name, unabhängige Ordnerfilter und Zurück",
+   "status": "PASS"
+  },
+  {
+   "id": "L056",
+   "name": "UX-02 · Paket · Startsuche mit Alle zurücksetzen, vorherige Suche und Liste wiederherstellen",
+   "status": "PASS"
+  },
+  {
+   "id": "L057",
+   "name": "UX-03 · Paket · Deckung beim App-Wechsel, Abbruch, falsche und richtige PIN",
+   "status": "PASS"
+  },
+  {
+   "id": "L058",
+   "name": "UX-01/02/06 · fünf Sprachen ohne Dateien-Hinweis und Text-Chips",
+   "status": "PASS"
+  },
+  {
+   "id": "L059",
+   "name": "UX-03 · PIN beim Start mit gespeichertem Katalog, Sperre bleibt auch nach asynchroner Wiederherstellung",
+   "status": "PASS"
+  },
+  {
+   "id": "L060",
+   "name": "Web · Name, Zeit, Gleichstand, unbekannt, globale Suche und Ordnerhierarchie",
+   "status": "PASS"
+  },
+  {
+   "id": "L061",
+   "name": "Web · ohne 12er- oder 48er-Grenze in Karussell, Galerie und Liste",
+   "status": "PASS"
+  },
+  {
+   "id": "L062",
+   "name": "Web · Einstellungen nur bei echtem Außentipp schließen",
+   "status": "PASS"
+  },
+  {
+   "id": "L063",
+   "name": "Einzeldatei · Name, Zeit, Gleichstand, unbekannt, globale Suche und Ordnerhierarchie",
+   "status": "PASS"
+  },
+  {
+   "id": "L064",
+   "name": "Einzeldatei · ohne 12er- oder 48er-Grenze in Karussell, Galerie und Liste",
+   "status": "PASS"
+  },
+  {
+   "id": "L065",
+   "name": "Einzeldatei · Einstellungen nur bei echtem Außentipp schließen",
+   "status": "PASS"
+  },
+  {
+   "id": "L066",
+   "name": "Ohne Plattform-Authentifizierung bleibt Schalter aus und deaktiviert",
+   "status": "PASS"
+  },
+  {
+   "id": "L067",
+   "name": "Falsche PIN, abgebrochene Einrichtung und fehlende Verifikation aktivieren nichts",
+   "status": "PASS"
+  },
+  {
+   "id": "L068",
+   "name": "Passkey-Simulation mit echter ES256-Signatur, Negativfällen und Deaktivierung",
+   "status": "PASS"
+  },
+  {
+   "id": "L069",
+   "name": "App-Wechsel entwertet Anmeldung, danach entsperrt die PIN",
+   "status": "PASS"
+  },
+  {
+   "id": "L070",
+   "name": "Passkey nach Entfernen der PIN und bei Neueinrichtung nicht mehr aktiv",
+   "status": "PASS"
+  },
+  {
+   "id": "L071",
+   "name": "Keine nachträgliche Aktivierung nach App-Wechsel während der Passkey-Einrichtung",
+   "status": "PASS"
+  },
+  {
+   "id": "L072",
+   "name": "Sortiermenü übersetzt, Navigation mit Pfeiltasten und Escape",
+   "status": "PASS"
+  },
+  {
+   "id": "L073",
+   "name": "1.8 · alle vier Reihenfolgen in Start, Galerie, Liste und Suche, Neustart",
+   "status": "PASS"
+  },
+  {
+   "id": "L074",
+   "name": "1.8 · Unterordner einschließlich tiefer Ebenen, Abbruch, Neuabgleich, Neustart, neu hinzufügen, letzter Ordner",
+   "status": "PASS"
+  },
+  {
+   "id": "L075",
+   "name": "1.8 · gleichnamige Zuordnungen getrennt, Suchbegriff, Verlauf",
+   "status": "PASS"
+  },
+  {
+   "id": "L076",
+   "name": "1.8 · Herunterziehen nur oben, vertikal, ausreichend weit und ohne Sperre",
+   "status": "PASS"
+  },
+  {
+   "id": "L077",
+   "name": "1.8 · erneutes Lesen mit vorhandener Ordnerberechtigung, nur ausgewählte Mediathek",
+   "status": "PASS"
+  },
+  {
+   "id": "L078",
+   "name": "1.8 · statische Fokusziele, klebende Filter und Toolbar",
+   "status": "PASS"
+  },
+  {
+   "id": "L079",
+   "name": "1.9.1 · gemischte Berechtigungen lesen gültige Ordner und bieten erneute Auswahl per Tipp an",
+   "status": "PASS"
+  },
+  {
+   "id": "L080",
+   "name": "iPad · negative Browser-Vorabprüfung ohne Prototyp-Methoden, binäre Registrierung und signierte Entsperrung",
+   "status": "PASS"
+  },
+  {
+   "id": "L081",
+   "name": "iPad · fehlende WebAuthn-API und eingebettete Ansicht bleiben gesperrt",
+   "status": "PASS"
+  },
+  {
+   "id": "L082",
+   "name": "PIN mit führender Null: automatisch genau bei voller Länge, Fehlversuch und erneute Eingabe",
+   "status": "PASS"
+  },
+  {
+   "id": "L083",
+   "name": "PIN vor 1.9 · Länge erst nach erfolgreichem manuellen Entsperren speichern",
+   "status": "PASS"
+  },
+  {
+   "id": "L084",
+   "name": "PIN · 6 und 8 Stellen sowie Bestätigung für die Einrichtung der Geräteanmeldung",
+   "status": "PASS"
+  },
+  {
+   "id": "L085",
+   "name": "10.000 Filme · durchgängige Liste mit begrenzten aktiven Kacheln beim Scrollen",
+   "status": "PASS"
+  },
+  {
+   "id": "L086",
+   "name": "1.9.1 · Browser ohne Ordnerverweise, ein Hinweis je Ansicht, kein Badge, Wiederverbinden und Einzeldateien",
+   "status": "PASS"
+  },
+  {
+   "id": "L087",
+   "name": "1.9.1 · erlaubte Verweise nach Neustart, Unterordner einmal geöffnet, geänderte Datei bleibt getrennt",
+   "status": "PASS"
+  },
+  {
+   "id": "L088",
+   "name": "1.9.1 · Erstzugriff nach PIN, bei Widerruf bzw. Rückfrage keine Leseversuche",
+   "status": "PASS"
+  },
+  {
+   "id": "L089",
+   "name": "1.9.1 · gespeicherte Einstellung aus unterbindet auch bei vorhandenem Verweis jeden Zugriff",
+   "status": "PASS"
+  },
+  {
+   "id": "L090",
+   "name": "1.9.1 · Verweis beim Import getrennt gespeichert und beim Entfernen gelöscht",
+   "status": "PASS"
+  },
+  {
+   "id": "L091",
+   "name": "1.9.1 · kompakte PIN-Höhe, verschobene Tastatur und aktives Feld im Dialog",
+   "status": "PASS"
+  },
+  {
+   "id": "L092",
+   "name": "1.9.1 · Fokus auf neutraler Fläche, keine automatische Vorauswahl von Aktionen",
+   "status": "PASS"
+  },
+  {
+   "id": "L093",
+   "name": "QA-004 / 005 · fünf Sprachen, Tooltip und Name, keine Übersetzung echter Ordner",
+   "status": "PASS"
+  },
+  {
+   "id": "L094",
+   "name": "UX191-02 · Verwaltung aus Einstellungen, Ausschluss rückgängig und bestätigtes Entfernen",
+   "status": "PASS"
+  },
+  {
+   "id": "L095",
+   "name": "UX191-03 · erneutes Verbinden behält fehlende Einträge, überspringt fremde und geänderte, je Ansicht ein Hinweis",
+   "status": "PASS"
+  },
+  {
+   "id": "L096",
+   "name": "UX191-03 · Einzeldatei gezielt verbinden, ohne Duplikate oder automatische Wiedergabe",
+   "status": "PASS"
+  },
+  {
+   "id": "L097",
+   "name": "UX191-05 · Geräteanmeldung ohne Autofokus im PIN-Feld, PIN-only fokussiert Eingabe",
+   "status": "PASS"
+  },
+  {
+   "id": "L098",
+   "name": "UX191-06 · Ordnerquelle auch außerhalb von iPadOS ohne Dateien-Aktion",
+   "status": "PASS"
+  },
+  {
+   "id": "L099",
+   "name": "Demo · Erststart, echte Clipdaten, vier Sortierungen, Demo-Suche, Langdruck und bewusster Abschluss",
+   "status": "PASS"
+  },
+  {
+   "id": "L100",
+   "name": "Demo · Einstellungen, Originale, Katalog, PIN, Verlauf, Suchfeld, Wiedergabe und Scrollposition bleiben getrennt",
+   "status": "PASS"
+  },
+  {
+   "id": "L101",
+   "name": "Demo · fehlende Assets, Wiederholung, defekte Daten, Offline-Cache und gezieltes Nachladen",
+   "status": "PASS"
+  },
+  {
+   "id": "L102",
+   "name": "Demo · Sperre hat Vorrang, auch bei verspäteter Antwort",
+   "status": "PASS"
+  },
+  {
+   "id": "L103",
+   "name": "Demo · Texte, bewusste Schritte, Abbruch in jeder Phase in allen Sprachen",
+   "status": "PASS"
+  },
+  {
+   "id": "L104",
+   "name": "Lokale Demo · eingebettete Originalclips, beide Einstiege und Ausgangskatalog ohne Netzwerk",
+   "status": "PASS"
+  },
+  {
+   "id": "L105",
+   "name": "Lokale Demo · Abbruch und fehlender Clip erlauben Rückkehr zur App",
+   "status": "PASS"
+  },
+  {
+   "id": "L106",
+   "name": "Privacy · HTML · disclosure while locked does not unlock or allow deletion",
+   "status": "PASS"
+  },
+  {
+   "id": "L107",
+   "name": "Privacy · HTML · cancel, then blocked deletion retains PIN",
+   "status": "PASS"
+  },
+  {
+   "id": "L108",
+   "name": "Privacy · HTML · cancel, then confirmed scoped deletion",
+   "status": "PASS"
+  },
+  {
+   "id": "L109",
+   "name": "Privacy · Web · disclosure while locked does not unlock or allow deletion",
+   "status": "PASS"
+  },
+  {
+   "id": "L110",
+   "name": "Privacy · Web · cancel, then blocked deletion retains PIN",
+   "status": "PASS"
+  },
+  {
+   "id": "L111",
+   "name": "Privacy · Web · cancel, then confirmed scoped deletion",
+   "status": "PASS"
+  },
+  {
+   "id": "L112",
+   "name": "1.12 RA-009 · Web · direkte Wechsel, gleiche Blattnamen, Verlauf, Suche und Ansichtswechsel",
+   "status": "PASS"
+  },
+  {
+   "id": "L113",
+   "name": "1.12 RA-016 · Web · OFF verhindert Start und alle Medienabrufe, auch nach erneutem Start",
+   "status": "PASS"
+  },
+  {
+   "id": "L114",
+   "name": "1.12 RA-008/010 · Web · erst abgelehnt, danach erneute Freigabe und vollständige Verbindung",
+   "status": "PASS"
+  },
+  {
+   "id": "L115",
+   "name": "1.12 RA-009 · HTML · direkte Wechsel, gleiche Blattnamen, Verlauf, Suche und Ansichtswechsel",
+   "status": "PASS"
+  },
+  {
+   "id": "L116",
+   "name": "1.12 RA-016 · HTML · OFF verhindert Start und alle Medienabrufe, auch nach erneutem Start",
+   "status": "PASS"
+  },
+  {
+   "id": "L117",
+   "name": "1.12 RA-008/010 · HTML · erst abgelehnt, danach erneute Freigabe und vollständige Verbindung",
+   "status": "PASS"
+  },
+  {
+   "id": "L118",
+   "name": "1.12 RA-012 · erfolgreiche automatische Geräteanmeldung genau einmal nach Rückkehr",
+   "status": "PASS"
+  },
+  {
+   "id": "L119",
+   "name": "1.12 RA-012 · kein automatischer Prompt-Loop, PIN und manuelle Anmeldung bleiben verfügbar",
+   "status": "PASS"
+  },
+  {
+   "id": "L120",
+   "name": "1.12 RA-018 · späte Abbruchereignisse beim Wechsel, echter Medienfehler und Wiederholung",
+   "status": "PASS"
+  },
+  {
+   "id": "L121",
+   "name": "1.13 Web · eight sorts, dates unknown, ties and metadata with search",
+   "status": "PASS"
+  },
+  {
+   "id": "L122",
+   "name": "1.13 Web · same names, real folder Favoriten, scopes and back, confirmation, exclusion, restart",
+   "status": "PASS"
+  },
+  {
+   "id": "L123",
+   "name": "1.13 Web · reconnect, refresh, absent originals, replacement and return",
+   "status": "PASS"
+  },
+  {
+   "id": "L124",
+   "name": "1.13 Web · no success after failed save, queued playback updates retain favorite",
+   "status": "PASS"
+  },
+  {
+   "id": "L125",
+   "name": "1.13 HTML · eight sorts, dates unknown, ties and metadata with search",
+   "status": "PASS"
+  },
+  {
+   "id": "L126",
+   "name": "1.13 HTML · same names, real folder Favoriten, scopes and back, confirmation, exclusion, restart",
+   "status": "PASS"
+  },
+  {
+   "id": "L127",
+   "name": "1.13 HTML · reconnect, refresh, absent originals, replacement and return",
+   "status": "PASS"
+  },
+  {
+   "id": "L128",
+   "name": "1.13 HTML · no success after failed save, queued playback updates retain favorite",
+   "status": "PASS"
+  },
+  {
+   "id": "L129",
+   "name": "Lokale Datei ist eigenständig und blockiert Netzverbindungen",
+   "status": "PASS"
+  },
+  {
+   "id": "L130",
+   "name": "Vorschau startet durch langes Drücken in der Kachel; kein Vorschau-Button",
+   "status": "PASS"
+  },
+  {
+   "id": "L131",
+   "name": "Vorschaubilder für sichtbare Kacheln werden begrenzt und aus Cache wiederhergestellt",
+   "status": "PASS"
+  },
+  {
+   "id": "L132",
+   "name": "Zurück stellt den vorherigen Bildschirm und Suchtext wieder her",
+   "status": "PASS"
+  },
+  {
+   "id": "L133",
+   "name": "Echte HTTP-Abrufe über Loopback, dann simulierte Offline-Antworten nach Serverstopp",
+   "status": "PASS"
+  },
+  {
+   "id": "L134",
+   "name": "Startseite und vollständige lokale Icon-Dateien in drei Größen",
+   "status": "PASS"
+  },
+  {
+   "id": "L135",
+   "name": "Offline-Status im simulierten Standalone-Fenster und bei fehlender Unterstützung",
+   "status": "PASS"
+  },
+  {
+   "id": "L136",
+   "name": "Katalog kann Metadaten und Vorschaubild ohne Video in neuer Instanz wiederherstellen",
+   "status": "PASS"
+  },
+  {
+   "id": "L137",
+   "name": "Löschen wartet auf vorangegangene Schreibvorgänge und belebt Einträge nicht wieder",
+   "status": "PASS"
+  },
+  {
+   "id": "L138",
+   "name": "Fehlender Zugriff auf IndexedDB wird gemeldet",
+   "status": "PASS"
+  },
+  {
+   "id": "L139",
+   "name": "Aktualisierung speichert neue und entfernt bestätigte Katalogeinträge gemeinsam",
+   "status": "PASS"
+  },
+  {
+   "id": "L140",
+   "name": "Verschiedene Wiedergabepositionen werden je Film ohne Video im simulierten IndexedDB gespeichert",
+   "status": "PASS"
+  },
+  {
+   "id": "L141",
+   "name": "Lokale HTML-Ausgabe startet eigenen Player und stellt den früheren Bildschirm wieder her",
+   "status": "PASS"
+  },
+  {
+   "id": "L142",
+   "name": "Einzeltipp mittig oder am Rand und automatische Ausblendung nach 2,9 Sekunden",
+   "status": "PASS"
+  },
+  {
+   "id": "L143",
+   "name": "Doppeltipp erhält den Wiedergabestatus, begrenzt Sprünge an beiden Enden",
+   "status": "PASS"
+  },
+  {
+   "id": "L144",
+   "name": "Vertikalwischen, Randgeste, abgebrochene Geste und Escape",
+   "status": "PASS"
+  },
+  {
+   "id": "L145",
+   "name": "Spulen trennt Vorschau und Hauptfilm. Kein zusätzliches Video-Objekt im Katalog",
+   "status": "PASS"
+  },
+  {
+   "id": "L146",
+   "name": "Sehr schnelle Bewegungen greifen nur die letzte angeforderte Stelle ab und aktualisieren danach weiter",
+   "status": "PASS"
+  },
+  {
+   "id": "L147",
+   "name": "Vorschaufehler lässt Zeit und Regler nutzbar. Pausierte Wiedergabe bleibt pausiert",
+   "status": "PASS"
+  },
+  {
+   "id": "L148",
+   "name": "Position pro Film, Fortsetzen, Neustart und Filmende",
+   "status": "PASS"
+  },
+  {
+   "id": "L149",
+   "name": "Ersetzte Originaldatei startet vorn. Gleiche Datei behält ihre Position",
+   "status": "PASS"
+  },
+  {
+   "id": "L150",
+   "name": "Geschwindigkeit, Stummschaltung, Tastatur und Systemplayer",
+   "status": "PASS"
+  },
+  {
+   "id": "L151",
+   "name": "Hintergrund während Spulen stoppt Wiedergabe, PIN schließt Player und gibt Quellen frei",
+   "status": "PASS"
+  },
+  {
+   "id": "L152",
+   "name": "Schließen entfernt ausstehende Gesten, spätes Play-Versprechen eines alten Films bleibt folgenlos",
+   "status": "PASS"
+  },
+  {
+   "id": "L153",
+   "name": "Bei abgelehnter Wiedergabe folgt ein Hinweis, beim erneuten Start verschwindet er",
+   "status": "PASS"
+  },
+  {
+   "id": "L154",
+   "name": "Vollbild mit unterstütztem Container, bei Ablehnung und ohne Schnittstelle",
+   "status": "PASS"
+  },
+  {
+   "id": "L155",
+   "name": "Kein ungültiger Zeitwert bei fehlenden Metadaten oder defektem Video",
+   "status": "PASS"
+  },
+  {
+   "id": "L156",
+   "name": "Fortsetzungsposition wird bei kurzen oder abgeschlossenen Filmen verworfen und bei Pause gesichert",
+   "status": "PASS"
+  },
+  {
+   "id": "L157",
+   "name": "Zeitleiste begrenzt das Vorschaubild am Rand. Freigabe und Abbruch bereinigen Medien",
+   "status": "PASS"
+  },
+  {
+   "id": "L158",
+   "name": "Speichern und erneutes Laden mit eigenem und Systemplayer verwenden denselben Zeitwert",
+   "status": "PASS"
+  },
+  {
+   "id": "L159",
+   "name": "Statische Kontrolle der mobilen Spieleransicht und Vorschauberechnung für Hoch- und Querformat",
+   "status": "PASS"
+  },
+  {
+   "id": "L160",
+   "name": "Ziehen auf der Pausetaste darf den Player weder schließen noch pausieren",
+   "status": "PASS"
+  },
+  {
+   "id": "L161",
+   "name": "Drei zentrale Bedienelemente springen in beiden Richtungen und belassen Pause oder Wiedergabe",
+   "status": "PASS"
+  },
+  {
+   "id": "L162",
+   "name": "Systemplayer: Wischen schließt, kurze und seitliche Gesten sowie die Zeitleiste bleiben unberührt",
+   "status": "PASS"
+  },
+  {
+   "id": "L163",
+   "name": "Bild in Bild beim App-Wechsel mit WebKit, PIN bleibt aktiv, keine zweite Filmquelle",
+   "status": "PASS"
+  },
+  {
+   "id": "L164",
+   "name": "Bild in Bild mit Standard-API, Abbruch, keine unsichtbare Wiedergabe, manuelles Öffnen und Schließen",
+   "status": "PASS"
+  },
+  {
+   "id": "L165",
+   "name": "Pausierter Film startet beim Wechsel nicht selbst und Spulen öffnet kein PiP",
+   "status": "PASS"
+  },
+  {
+   "id": "L166",
+   "name": "1.9.1 · manueller Safari-Aufruf wählt WebKit bei zwei Schnittstellen, Standardweg hätte abgelehnt",
+   "status": "PASS"
+  },
+  {
+   "id": "L167",
+   "name": "1.9.1 · WebKit wirft, Standardweg öffnet im selben Klick",
+   "status": "PASS"
+  },
+  {
+   "id": "L168",
+   "name": "1.9.1 · WebKit ohne Moduswechsel, Zeitlimit und alternativer Weg beim nächsten Tipp",
+   "status": "PASS"
+  },
+  {
+   "id": "L169",
+   "name": "1.9.1 · verzögerter Moduswechsel, kein Fehlhinweis nach Erfolg oder Filmwechsel",
+   "status": "PASS"
+  },
+  {
+   "id": "L170",
+   "name": "UX191-01 · horizontale und vertikale Rückkehr bei simuliertem Layoutwechsel über X und Wischen",
+   "status": "PASS"
+  },
+  {
+   "id": "L171",
+   "name": "UX191-04 · aktive PiP-Anzeige und Rückkehr im selben Player",
+   "status": "PASS"
+  },
+  {
+   "id": "L172",
+   "name": "Ausgeblendete Taste löst bei einem ersten Klick keine Pause aus",
+   "status": "PASS"
+  },
+  {
+   "id": "L173",
+   "name": "1.11.0 · Mausbewegung vor Klick in die ausgeblendete Mitte aktiviert keinen Button",
+   "status": "PASS"
+  },
+  {
+   "id": "L174",
+   "name": "Anwendungscode enthält keinen Video-Upload oder Schreibzugriff",
+   "status": "PASS"
+  },
+  {
+   "id": "L175",
+   "name": "Keine externen Skripte oder Dienste im HTML",
+   "status": "PASS"
+  },
+  {
+   "id": "L176",
+   "name": "Automatische Sprachwahl, Regionen, Laufzeitwechsel, Ersatzsprache und vollständige Texte",
+   "status": "PASS"
+  },
+  {
+   "id": "L177",
+   "name": "Eigener Player und optionale Systemsteuerung, keine doppelten Sprungtasten. Name und Symbol sind eingebunden.",
+   "status": "PASS"
+  },
+  {
+   "id": "L178",
+   "name": "Zeitpunkte sind bei kurzen Clips und langen Videos gültig, mit Vorrang für Sekunde 30",
+   "status": "PASS"
+  },
+  {
+   "id": "L179",
+   "name": "FFmpeg decodiert MP4-Testframes. Schwarz bei Sekunde 30 wird verworfen, bunt akzeptiert, reines Schwarz bleibt ohne Treffer",
+   "status": "PASS"
+  },
+  {
+   "id": "L180",
+   "name": "Katalogname, Version der Datenbank, Einstellungspräfix, App-ID, Startpfad und Icons bleiben kompatibel mit 1.2",
+   "status": "PASS"
+  },
+  {
+   "id": "L181",
+   "name": "Statischer und dynamischer Text in der eigenständigen Ausgabe, keine verwaisten Skriptlinks",
+   "status": "PASS"
+  },
+  {
+   "id": "L182",
+   "name": "Startlogik und Zurück-Taste im simulierten DOM",
+   "status": "PASS"
+  },
+  {
+   "id": "L183",
+   "name": "Keine doppelten IDs mehr, Zurück ist wirklich ein Button und Aktualisieren direkt neben Ordner",
+   "status": "PASS"
+  },
+  {
+   "id": "L184",
+   "name": "Bedienelemente durchlaufen Mediathek, Suche, Ordner, Unterordner, mehrfach Zurück",
+   "status": "PASS"
+  },
+  {
+   "id": "L185",
+   "name": "Kreispfeil öffnet Ersatz-Ordnerauswahl, aktualisiert ohne Duplikate und behält Ansicht",
+   "status": "PASS"
+  },
+  {
+   "id": "L186",
+   "name": "Abbruch, falsche Ordner, fehlende Pfade und abgelehnter Abgleich lassen Katalog unverändert",
+   "status": "PASS"
+  },
+  {
+   "id": "L187",
+   "name": "Bestätigter Abgleich entfernt nur fehlende Katalogeinträge des gewählten Ordners",
+   "status": "PASS"
+  },
+  {
+   "id": "L188",
+   "name": "Linker Rand führt zur letzten Ansicht, vertikales Scrollen und Karussells bleiben unberührt",
+   "status": "PASS"
+  },
+  {
+   "id": "L189",
+   "name": "Bei 1000 Dateien zunächst keine Objekt-URLs. Sichtbare Bilder zuerst, maximal zwei parallel, Player und Vorschau unterbrechen",
+   "status": "PASS"
+  },
+  {
+   "id": "L190",
+   "name": "Veraltete schwarze Vorschaubilder werden verworfen. Ein bestätigtes Motiv bleibt erhalten.",
+   "status": "PASS"
+  },
+  {
+   "id": "L191",
+   "name": "Simulierte Browserereignisse überspringen ein schwarzes Bild und speichern nur den brauchbaren Frame",
+   "status": "PASS"
+  },
+  {
+   "id": "L192",
+   "name": "Bestehender Katalogeintrag wird erneut verbunden und das gespeicherte Bild ohne Videozugriff übernommen",
+   "status": "PASS"
+  },
+  {
+   "id": "L193",
+   "name": "Filmmenü springt aus Suche in richtigen von zwei gleichnamigen Unterordnern und stellt Suchtext wieder her",
+   "status": "PASS"
+  },
+  {
+   "id": "L194",
+   "name": "Sprung zum 111. Film, erster und letzter Film durch Scrollen ansteuerbar",
+   "status": "PASS"
+  },
+  {
+   "id": "L195",
+   "name": "Apple-Mobilgerät mit relativem Ordnerpfad ohne Dateien-Aktion, keine externe Umleitung",
+   "status": "PASS"
+  },
+  {
+   "id": "L196",
+   "name": "Einzeldatei ohne Pfad zeigt kein falsches Ordnerziel",
+   "status": "PASS"
+  },
+  {
+   "id": "L197",
+   "name": "Teilen aus Menü und Player verwendet jeweils nur die gewählte Originaldatei",
+   "status": "PASS"
+  },
+  {
+   "id": "L198",
+   "name": "Teilen bei fehlenden Rechten, Abbruch, nicht unterstützter Datei und PIN-Sperre",
+   "status": "PASS"
+  },
+  {
+   "id": "L199",
+   "name": "Informationen zeigen Metadaten und kopiert wird nur der Dateiname",
+   "status": "PASS"
+  },
+  {
+   "id": "L200",
+   "name": "Schwarze Flächen und Chips ohne Icons, aktiv und inaktiv",
+   "status": "PASS"
+  },
+  {
+   "id": "L201",
+   "name": "Kachel, Galerie, Liste, Suche: einziges Menü am Titel, Dauer nur im Bild, keine Wiedergabe",
+   "status": "PASS"
+  },
+  {
+   "id": "L202",
+   "name": "Berechnung für 7 Bildschirmgrößen, 3 Menühöhen und 9 Positionen einschließlich Zoom-Versatz",
+   "status": "PASS"
+  },
+  {
+   "id": "L203",
+   "name": "Dateiname: Erfolg erst nach Bestätigung, bei Verweigerung manuelle Auswahl, kein alter Dialog nach Menüwechsel",
+   "status": "PASS"
+  },
+  {
+   "id": "L204",
+   "name": "Titel in Liste und Vorschaubild starten das gewählte Video, Menüschließen behält Scrollposition",
+   "status": "PASS"
+  },
+  {
+   "id": "L205",
+   "name": "Suchindex und Chips bleiben bei Eingabe stabil und werden nach Aktualisierung und Leeren erneuert",
+   "status": "PASS"
+  },
+  {
+   "id": "L206",
+   "name": "Später Treffer in großer Galerie, Zurück zur vollständigen Suche ohne Seitenknopf",
+   "status": "PASS"
+  },
+  {
+   "id": "L207",
+   "name": "Infodialog bricht Metadatenabruf beim Schließen ab und gibt die Objekt-URL frei",
+   "status": "PASS"
+  },
+  {
+   "id": "L208",
+   "name": "Codekontrolle: Reihenfolge der Aktionen, Zielgrößen, Radius, Dialog und Farben",
+   "status": "PASS"
+  },
+  {
+   "id": "L209",
+   "name": "Noch ausstehende Suche schließt das gerade angetippte Menü nicht und wird nach Schließen übernommen",
+   "status": "PASS"
+  },
+  {
+   "id": "L210",
+   "name": "Paket · jede Datei im Versionsverzeichnis mit passender Prüfsumme",
+   "status": "PASS"
+  },
+  {
+   "id": "L211",
+   "name": "Update · kein Punkt ohne neuere Version, Fehler offline und Wiederholung",
+   "status": "PASS"
+  },
+  {
+   "id": "L212",
+   "name": "Update · Fehler behält Punkt, Sperre und altes Paket, erfolgreiche Installation schaltet erst nach kompletter Prüfung um",
+   "status": "PASS"
+  },
+  {
+   "id": "L213",
+   "name": "UX-04 · berechnete CSS-Kontraste, beide Themen und System-Dunkel",
+   "status": "PASS"
+  },
+  {
+   "id": "L214",
+   "name": "UX-04 · Mindestmaße nach CSS-Deklarationen, einschließlich kleiner Ansichten",
+   "status": "PASS"
+  },
+  {
+   "id": "L215",
+   "name": "UX-01 · rechnerische Breitenreserve links inklusive Zurück und aller fünf Symbole",
+   "status": "PASS"
+  },
+  {
+   "id": "L216",
+   "name": "UX-03 · CSS deckt die ganze Fläche, kein Blur, Hintergrund ausgeblendet und Formular scrollbar",
+   "status": "PASS"
+  },
+  {
+   "id": "L217",
+   "name": "UX-05/06 · HTML · Dialoge, Beschreibungen und kein externer Ordnerabsprung",
+   "status": "PASS"
+  },
+  {
+   "id": "L218",
+   "name": "UX-05/06 · Paket · Dialoge, Beschreibungen und kein externer Ordnerabsprung",
+   "status": "PASS"
+  },
+  {
+   "id": "P001",
+   "name": "Echte HTTP-Abrufe über Loopback, dann simulierte Offline-Antworten nach Serverstopp",
+   "status": "PASS"
+  },
+  {
+   "id": "P002",
+   "name": "Startseite und vollständige lokale Icon-Dateien in drei Größen",
+   "status": "PASS"
+  },
+  {
+   "id": "P003",
+   "name": "Offline-Status im simulierten Standalone-Fenster und bei fehlender Unterstützung",
+   "status": "PASS"
+  },
+  {
+   "id": "C001",
+   "name": "RA-006 name",
+   "status": "PASS"
+  },
+  {
+   "id": "C002",
+   "name": "RA-006 reverse",
+   "status": "PASS"
+  },
+  {
+   "id": "C003",
+   "name": "RA-006 date",
+   "status": "PASS"
+  },
+  {
+   "id": "C004",
+   "name": "RA-006 old",
+   "status": "PASS"
+  },
+  {
+   "id": "C005",
+   "name": "RA-006 recent",
+   "status": "PASS"
+  },
+  {
+   "id": "C006",
+   "name": "RA-006 added",
+   "status": "PASS"
+  },
+  {
+   "id": "C007",
+   "name": "RA-006 short",
+   "status": "PASS"
+  },
+  {
+   "id": "C008",
+   "name": "RA-006 long",
+   "status": "PASS"
+  },
+  {
+   "id": "C009",
+   "name": "RA-013 old records do not get fake dates or hearts",
+   "status": "PASS"
+  },
+  {
+   "id": "C010",
+   "name": "RA-013 distinct local IDs and metadata round trip, no video copy",
+   "status": "PASS"
+  },
+  {
+   "id": "I001",
+   "name": "RA-019 · approved icon sizes and shell references",
+   "status": "PASS"
+  },
+  {
+   "id": "I002",
+   "name": "RA-019 · embedded personal edition",
+   "status": "PASS"
+  },
+  {
+   "id": "D001",
+   "name": "Closed list of runtime files, no analytics, remote components, forms or writable original files",
+   "status": "PASS"
+  },
+  {
+   "id": "D002",
+   "name": "Only same-scope update and demo GETs, no credentials. Check extensions to the storage inventory manually.",
+   "status": "PASS"
+  },
+  {
+   "id": "D003",
+   "name": "Legal pages, privacy on lock, demo disclosure and immutable hashes",
+   "status": "PASS"
+  },
+  {
+   "id": "D004",
+   "name": "Local HTML has the same legal pages and matches the release demo setting, without update checks",
+   "status": "PASS"
+  },
+  {
+   "id": "D005",
+   "name": "Reset only removes cache entries and the worker for the current app scope, and reports errors",
+   "status": "PASS"
+  },
+  {
+   "id": "E001",
+   "name": "Closed list of runtime files, no analytics, remote components, forms or writable original files",
+   "status": "PASS"
+  },
+  {
+   "id": "E002",
+   "name": "Only same-scope update and demo GETs, no credentials. Check extensions to the storage inventory manually.",
+   "status": "PASS"
+  },
+  {
+   "id": "E003",
+   "name": "Legal pages, privacy on lock, demo disclosure and immutable hashes",
+   "status": "PASS"
+  },
+  {
+   "id": "E004",
+   "name": "Local HTML has the same legal pages and matches the release demo setting, without update checks",
+   "status": "PASS"
+  },
+  {
+   "id": "E005",
+   "name": "Reset only removes cache entries and the worker for the current app scope, and reports errors",
+   "status": "PASS"
+  },
+  {
+   "id": "B001",
+   "name": "Web · storage blocked → no blind write",
+   "status": "PASS"
+  },
+  {
+   "id": "B002",
+   "name": "HTML · storage blocked → no blind write",
+   "status": "PASS"
+  },
+  {
+   "id": "B003",
+   "name": "Web · read abort after success → no partial restore",
+   "status": "PASS"
+  },
+  {
+   "id": "B004",
+   "name": "HTML · read abort after success → no partial restore",
+   "status": "PASS"
+  },
+  {
+   "id": "B005",
+   "name": "Web · atomic import · new + replacement · put 1/2 · throw + abort · reload + retry",
+   "status": "PASS"
+  },
+  {
+   "id": "B006",
+   "name": "HTML · atomic import · new + replacement · put 1/2 · throw + abort · reload + retry",
+   "status": "PASS"
+  },
+  {
+   "id": "B007",
+   "name": "Web · two sources · overlapping refresh / pull / auto · switch, lock, revoke, abort, retry",
+   "status": "PASS"
+  },
+  {
+   "id": "B008",
+   "name": "HTML · two sources · overlapping refresh / pull / auto · switch, lock, revoke, abort, retry",
+   "status": "PASS"
+  },
+  {
+   "id": "B009",
+   "name": "Web · deterministic projection · list, search, eight sorts, original order",
+   "status": "PASS"
+  },
+  {
+   "id": "B010",
+   "name": "HTML · deterministic projection · list, search, eight sorts, original order",
+   "status": "PASS"
+  },
+  {
+   "id": "B011",
+   "name": "Web · same title · list, menu, player · delayed writes, failure and retry",
+   "status": "PASS"
+  },
+  {
+   "id": "B012",
+   "name": "HTML · same title · list, menu, player · delayed writes, failure and retry",
+   "status": "PASS"
+  },
+  {
+   "id": "B013",
+   "name": "Web · twenty preview, playback and source cycles · release blob URLs",
+   "status": "PASS"
+  },
+  {
+   "id": "B014",
+   "name": "HTML · twenty preview, playback and source cycles · release blob URLs",
+   "status": "PASS"
+  }
+ ],
+ "version": "1.15.0",
+ "environment": "Linux / x86_64",
+ "node": "v24.24.0",
+ "python": "3.12.16",
+ "manifest": "3de7102c69383768a09d8bb05d44931db6bae64c6c650c0e1ee7febb5630dda7"
+}

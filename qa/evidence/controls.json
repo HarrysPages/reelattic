@@ -1,0 +1,94 @@
+{
+ "PASS": {
+  "ok": true,
+  "passed": 2,
+  "total": 2,
+  "suite_errors": [],
+  "cases": [
+   {
+    "id": "X001",
+    "name": "first",
+    "status": "PASS"
+   },
+   {
+    "id": "X002",
+    "name": "second",
+    "status": "PASS"
+   }
+  ]
+ },
+ "FAIL": {
+  "ok": false,
+  "passed": 1,
+  "total": 2,
+  "suite_errors": [
+   "X"
+  ],
+  "cases": [
+   {
+    "id": "X001",
+    "name": "first",
+    "status": "PASS"
+   },
+   {
+    "id": "X002",
+    "name": "second",
+    "status": "FAIL"
+   }
+  ]
+ },
+ "MISSING": {
+  "ok": false,
+  "passed": 1,
+  "total": 2,
+  "suite_errors": [],
+  "cases": [
+   {
+    "id": "X001",
+    "name": "first",
+    "status": "PASS"
+   },
+   {
+    "id": "X002",
+    "name": "second",
+    "status": "NOT RUN"
+   }
+  ]
+ },
+ "BLOCKED": {
+  "ok": false,
+  "passed": 1,
+  "total": 2,
+  "suite_errors": [],
+  "cases": [
+   {
+    "id": "X001",
+    "name": "first",
+    "status": "PASS"
+   },
+   {
+    "id": "X002",
+    "name": "second",
+    "status": "BLOCKED"
+   }
+  ]
+ },
+ "SKIP": {
+  "ok": false,
+  "passed": 1,
+  "total": 2,
+  "suite_errors": [],
+  "cases": [
+   {
+    "id": "X001",
+    "name": "first",
+    "status": "PASS"
+   },
+   {
+    "id": "X002",
+    "name": "second",
+    "status": "NOT RUN"
+   }
+  ]
+ }
+}

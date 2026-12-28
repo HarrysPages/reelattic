@@ -10,7 +10,7 @@ const store = {
 };
 // Catalogue data, thumbnails and optional directory references only. Never store File or video bytes.
 const persistence = (() => {
-  let opening;
+  let opening,readFailed=false;
   let writes = Promise.resolve();
   function open() {
     if(window.reelErasing)return Promise.resolve(null);
@@ -37,36 +37,52 @@ const persistence = (() => {
     return opening;
   }
   async function load() {
-    const db=await open();state.storageAvailable=!!db;if(!db)return [];
+    const db=await open();state.storageAvailable=!!db;
+    readFailed=!db && 'indexedDB' in window;
+    if(!db)return [];
     return new Promise(resolve => {
       let finished=false;
       const timeout=setTimeout(()=>finish([],false),8000);
-      function finish(records,ok){if(finished)return;finished=true;clearTimeout(timeout);if(!ok)state.storageAvailable=false;resolve(records);}
+      function finish(records,ok){if(finished)return;finished=true;clearTimeout(timeout);readFailed=!ok;state.storageAvailable=ok;resolve(records);}
       try { const tx=db.transaction('videos','readonly'); const request=tx.objectStore('videos').getAll();
-        request.onsuccess=()=>finish(Array.isArray(request.result)?request.result:[],true);
+        tx.onabort=tx.onerror=()=>finish([],false);
+        request.onsuccess=()=>{tx.oncomplete=()=>finish(Array.isArray(request.result)?request.result:[],true);};
         request.onerror=()=>finish([],false);
       } catch { finish([],false); }
     });
   }
+  function writeBatch(db,records,removed,favoriteChange){
+    return new Promise(resolve=>{
+      let tx;
+      const fail=()=>resolve(false);
+      try{
+        tx=db.transaction('videos','readwrite');
+        tx.onabort=tx.onerror=fail;
+        tx.oncomplete=()=>{
+          if(favoriteChange)favoriteChange.item.favorite=favoriteChange.value;
+          resolve(true);
+        };
+        const target=tx.objectStore('videos');
+        for(const key of removed)target.delete(key);
+        for(const record of records)target.put(record);
+      }catch{
+        // Synchronous exceptions (e.g. DataCloneError) do not roll back earlier puts.
+        try{tx?.abort();}catch{}
+        fail();
+      }
+    });
+  }
   function saveMany(items,removed=[],markers=[],favoriteChange=null) {
     items=items.filter(i=>!i.detached && !i.demo);
-    // Serialize snapshots with pending heart changes. A later poster/position
-    // write must see the committed result, even if a toggle was rolled back.
     const records=items.map(catalogRecord).concat(markers);
     writes=writes.then(async()=>{
-      const db=await open();if(!db){state.storageAvailable=false;return false;}
-      return new Promise(resolve=>{
-        for(let i=0;i<items.length;i++){
-          records[i].favorite=favoriteChange ? favoriteChange.value : !!items[i].favorite;
-        }
-        try {const tx=db.transaction('videos','readwrite');const target=tx.objectStore('videos');for(const key of removed)target.delete(key);for(const record of records)target.put(record);
-          tx.oncomplete=()=>{
-            if(favoriteChange)favoriteChange.item.favorite=favoriteChange.value;
-            resolve(true);
-          };tx.onerror=()=>{state.storageAvailable=false;resolve(false);};tx.onabort=()=>{state.storageAvailable=false;resolve(false);};
-        }catch{state.storageAvailable=false;resolve(false);}
-      });
-    });
+      if(readFailed || window.reelErasing)return false;
+      const db=await open();if(!db)return false;
+      for(let i=0;i<items.length;i++){
+        records[i].favorite=favoriteChange ? favoriteChange.value : !!items[i].favorite;
+      }
+      return writeBatch(db,records,removed,favoriteChange);
+    }).catch(()=>false);
     return writes;
   }
   function save(item) { return saveMany([item]); }
@@ -103,7 +119,7 @@ const persistence = (() => {
       req.onsuccess=()=>resolve();
     });
   }
-  return {load,save,saveMany,clear,directory,destroy};
+  return {load,save,saveMany,clear,directory,destroy,get readFailed(){return readFailed;}};
 })();
 const el = (tag,className,text) => {const e=document.createElement(tag);if(className)e.className=className;if(text!==undefined)e.textContent=text;return e;};
 const icon = (id,cls='') => {const e=document.createElementNS('http://www.w3.org/2000/svg','svg');if(cls)e.setAttribute('class',cls);e.setAttribute('aria-hidden','true');const use=document.createElementNS('http://www.w3.org/2000/svg','use');use.setAttribute('href','#'+id);e.append(use);return e;};
@@ -168,6 +184,13 @@ function describeOriginal(f){
   const bytes=new Intl.NumberFormat(locale,{style:'unit',unit:'byte'}).format(n);
   return (f.fileName??f.name)+' · '+bytes;
 }
+function indexSource(item,folders,sources){
+  const {sourceId,sourceName,root}=item;
+  if(!folders.has(sourceName))return;
+  if(!sources.has(sourceId))sources.set(sourceId,{sourceId,sourceName,root,files:new Map()});
+  const known=sources.get(sourceId).files;
+  if(!item.archived || !known.has(pathInSource(item)))known.set(pathInSource(item),item);
+}
 function sourceInventory(folders,loose){
   const sources=new Map(),singles=new Map(),unbound=new Map(),labels=new Set();
   // Index only the requested names and metadata. No file data is read.
@@ -183,11 +206,7 @@ function sourceInventory(folders,loose){
       }
       continue;
     }
-    const {sourceId,sourceName,root}=item;
-    if(!folders.has(sourceName))continue;
-    if(!sources.has(sourceId))sources.set(sourceId,{sourceId,sourceName,root,files:new Map()});
-    const known=sources.get(sourceId).files;
-    if(!item.archived || !known.has(pathInSource(item)))known.set(pathInSource(item),item);
+    indexSource(item,folders,sources);
   }
   const ordered=[...sources.values()].sort((a,b)=>folderSort.compare(a.root,b.root));
   return {sources:ordered,singles,unbound,labels};
@@ -237,13 +256,18 @@ function presentConflict(question){
 }
 function continueImport(plan,answer){
   if(state.locked || state.currentVideo){cancelImport();return;}
-  const step=plan.next(answer);
+  let step=plan.next(answer);
+  while(!step.done && step.value.confirmation){
+    if(!confirm(step.value.confirmation))return cancelImport();
+    step=plan.next(true);
+  }
   if(!step.done){
     pendingImport={plan,question:step.value};
     presentConflict(step.value);return;
   }
   cancelImport();
-  if(step.value)commitImport(step.value);
+  if(step.value?.error)return toast(step.value.error);
+  if(step.value)return commitImport(step.value);
 }
 function sourceRow(source,files,refresh,relink){
   let same=0,changed=0,sample=null;
@@ -261,263 +285,307 @@ function sourceRow(source,files,refresh,relink){
 }
 // Resolve the complete selection before any mutation. A cancelled question also
 // discards earlier answers, proposed removals and any uncommitted file references.
-function* planImport(entries,fallbackRoot,fromDirectory,refreshName,handle,knownId,relink){
-  const refreshing=refreshName!==null;
-  const folders=new Map(),loose=new Set();
-  if(refreshing)folders.set(refreshName,new Map());
-  for(const entry of entries){
-    const file=entry.file||entry;
-    if(!isVideo(file))continue;
-    const relative=entry.relative || file.webkitRelativePath || '';
-    if(!relative.includes('/')){loose.add(file);continue;}
-    const parts=relative.split('/'),name=parts.shift();
-    if(!name || parts.some(p=>!p || p==='.' || p==='..') || parts.at(-1)!==file.name){
-      toast(tr('badPath'));return;
-    }
-    if(!folders.has(name))folders.set(name,new Map());
-    const files=folders.get(name),path=parts.join('/');
-    if(files.has(path) && files.get(path)!==file){toast(tr('badPath'));return;}
-    files.set(path,file);
+function validRelative(name,parts,file){
+  return !!name && !parts.some(p=>!p || p==='.' || p==='..') && parts.at(-1)===file.name;
+}
+function collectEntry(folders,loose,entry){
+  const file=entry.file||entry;
+  if(!isVideo(file))return true;
+  const relative=entry.relative || file.webkitRelativePath || '';
+  if(!relative.includes('/')){loose.add(file);return true;}
+  const parts=relative.split('/'),name=parts.shift();
+  if(!validRelative(name,parts,file))return false;
+  if(!folders.has(name))folders.set(name,new Map());
+  const files=folders.get(name),path=parts.join('/');
+  if(files.has(path) && files.get(path)!==file)return false;
+  files.set(path,file);
+  return true;
+}
+function exactFiles(source,files){
+  if(!files.size)return false;
+  for(const [path,file] of files)if(source.files.get(path)?.file!==file)return false;
+  return true;
+}
+function unchangedSource(source,files,relink){
+  if(!relink?.sourceId || source.sourceId!==relink.sourceId || !files.size || files.size!==source.files.size)return false;
+  for(const [path,file] of files){
+    const item=source.files.get(path);
+    if(!item || item.archived || stamp(item)!==stamp(file))return false;
   }
-  if(refreshing && (folders.size!==1 || loose.size)){toast(tr('badPath'));return;}
-  const {sources,singles,unbound,labels}=sourceInventory(folders,loose);
-  const changes=[],removed=[],claimed=new Set();
-  // An exact File reference later in the selection takes precedence over
-  // a different file that happens to have the same metadata.
-  const inFolders=new WeakSet();
-  if(unbound.size || loose.size)for(const files of folders.values())for(const file of files.values())inFolders.add(file);
-  let refreshRoot=null,batches=state.batches;
-  for(const [name,files] of folders){
-    const activeRoot=state.folder?.split('/')[0] || state.root;
-    const candidates=sources.filter(s=>s.sourceName===name && (!knownId || s.sourceId===knownId));
-    if(refreshing && (!candidates.length || (activeRoot && !candidates.some(s=>s.root===activeRoot)))){toast(tr('wrongRoot',name));return;}
-    let selected=knownId?candidates[0]:candidates.find(s=>{
-      if(!files.size)return false;
-      for(const [path,file] of files)if(s.files.get(path)?.file!==file)return false;
-      return true;
-    });
-    // A user explicitly chose the original for one named source. Only skip
-    // the second confirmation for an unchanged, unambiguous FileList.
-    if(!selected && !handle && relink?.sourceId && candidates.length===1){
-      const source=candidates[0];
-      if(source.sourceId===relink.sourceId && files.size && files.size===source.files.size){
-        let matches=true;
-        for(const [path,file] of files){
-          const item=source.files.get(path);
-          if(!item || item.archived || stamp(item)!==stamp(file)){matches=false;break;}
-        }
-        if(matches)selected=source;
-      }
-    }
-    if(!selected && candidates.length){
-      // Name, size and timestamp are hints only. Even a perfect metadata
-      // match cannot establish that two parent directories are identical.
-      if(refreshing && candidates.length===1 && !files.size)selected=candidates[0];
-      else{
-        const first=files.values().next().value;
-        selected=yield {
-          title:relink?'linkWhich':refreshing?'refreshWhich':'folderClash',name,
-          explanation:refreshing?'refreshExplain':'folderExplain',
-          incoming:first?describeOriginal(first):tr('none'),
-          extra:refreshing?null:'extraFolder',rows:candidates.map(s=>sourceRow(s,files,refreshing && !relink,relink))
-        };
-      }
-    }
-    const source=selected||allocateSource(name,labels);
-    if(refreshing && !relink){
-      refreshRoot=source.root;
-      for(const [path,item] of source.files)if(!files.has(path) && !item.unavailable)removed.push(item);
-      if(removed.length && !confirm(tr('missing',refreshRoot,removed.length)+
-          (removed.some(i=>i.favorite)?' '+tr('keepFavorites'):'')))return;
-    }
-    for(const [path,file] of files){
-      if(isExcluded(source.sourceId,path))continue;
-      let existing=selected?.files.get(path);
-      if(existing?.archived)existing=undefined;
-      if(relink && (!existing || existing.file || stamp(existing)!==stamp(file)))continue;
-      if(existing?.file===file && !existing.failures && !refreshing)continue;
-      if(!existing && unbound.size){
-        const matches=unbound.get(stamp(file));
-        if(matches){
-          const possible=matches.filter(i=>!claimed.has(i) && (i.file===file || !inFolders.has(i.file)));
-          const exact=possible.filter(i=>i.file===file);
-          if(exact.length===1)existing=exact[0];
-          else if(possible.length)existing=yield fileQuestion(file,possible,source.root+'/'+path);
-        }
-      }
-      if(existing)claimed.add(existing);
-      changes.push({file,source,path,existing,fromFolder:true});
-    }
+  return true;
+}
+function folderQuestion(name,files,candidates,{refreshing,relink}){
+  const first=files.values().next().value;
+  return {title:relink?'linkWhich':refreshing?'refreshWhich':'folderClash',name,
+    explanation:refreshing?'refreshExplain':'folderExplain',
+    incoming:first?describeOriginal(first):tr('none'),extra:refreshing?null:'extraFolder',
+    rows:candidates.map(s=>sourceRow(s,files,refreshing && !relink,relink))};
+}
+function* chooseSource(name,files,candidates,ctx){
+  if(ctx.knownId)return candidates[0];
+  const exact=candidates.find(s=>exactFiles(s,files));
+  if(exact || !candidates.length)return exact;
+  if(candidates.length===1){
+    if(ctx.refreshing && !files.size)return candidates[0];
+    if(!ctx.handle && unchangedSource(candidates[0],files,ctx.relink))return candidates[0];
   }
+  return yield folderQuestion(name,files,candidates,ctx);
+}
+function* proposeAdoption(file,path,{unbound,claimed,inFolders}){
+  const matches=unbound.get(stamp(file))||[];
+  const possible=matches.filter(i=>!claimed.has(i) && (i.file===file || !inFolders.has(i.file)));
+  const exact=possible.filter(i=>i.file===file);
+  if(exact.length===1)return exact[0];
+  if(possible.length)return yield fileQuestion(file,possible,path);
+}
+function skipEntry(ctx,existing,file){
+  if(ctx.relink && (!existing || existing.file || stamp(existing)!==stamp(file)))return true;
+  return existing?.file===file && !existing.failures && !ctx.refreshing;
+}
+function* planFolder(ctx,name,files){
+  const active=state.folder?.split('/')[0] || state.root;
+  const candidates=ctx.sources.filter(s=>s.sourceName===name && (!ctx.knownId || s.sourceId===ctx.knownId));
+  if(ctx.refreshing && (!candidates.length || (active && !candidates.some(s=>s.root===active))))return false;
+  const selected=yield* chooseSource(name,files,candidates,ctx);
+  const source=selected||allocateSource(name,ctx.labels);
+  if(ctx.refreshing && !ctx.relink)yield* planMissing(ctx,source,files);
+  yield* planFolderFiles(ctx,source,files);
+  return true;
+}
+function* planMissing(ctx,source,files){
+  ctx.refreshRoot=source.root;
+  for(const [path,item] of source.files)if(!files.has(path) && !item.unavailable)ctx.removed.push(item);
+  if(ctx.removed.length)yield {confirmation:tr('missing',source.root,ctx.removed.length)+
+      (ctx.removed.some(i=>i.favorite)?' '+tr('keepFavorites'):'')};
+}
+function* planFolderFiles(ctx,source,files){
+  for(const [path,file] of files){
+    if(isExcluded(source.sourceId,path))continue;
+    let existing=source.files?.get(path);
+    if(existing?.archived)existing=undefined;
+    if(skipEntry(ctx,existing,file))continue;
+    if(!existing && ctx.unbound.size)existing=yield* proposeAdoption(file,source.root+'/'+path,ctx);
+    if(existing)ctx.claimed.add(existing);
+    ctx.changes.push({file,source,path,existing,fromFolder:true});
+  }
+}
+function nextBatch(ctx,name){
+  if(!name || ctx.labels.has(name)){
+    do{name='Dateiauswahl '+(++ctx.batches);}while(ctx.labels.has(name));
+  }
+  const m=/^Dateiauswahl (\d+)$/.exec(name);
+  if(m)ctx.batches=Math.max(ctx.batches,Number(m[1]));
+  return allocateSource(name,ctx.labels);
+}
+function* looseChoice(file,ctx){
+  if(ctx.inFolders.has(file))return false;
+  const matches=ctx.singles.get(stamp(file))||[];
+  if(matches.some(i=>i.file===file && !i.failures))return false;
+  const possible=matches.filter(i=>!ctx.claimed.has(i) && (!ctx.relink || (!i.file && !hasFolder(i))));
+  if(ctx.relink && !possible.length)return false;
+  const question=fileQuestion(file,possible);
+  if(ctx.relink)question.extra=null;
+  return possible.length ? yield question : null;
+}
+function* planLoose(ctx,loose,fallbackRoot){
   let batch=null;
-  const batchNames=new Set();
+  const names=new Set();
   for(const file of loose){
-    if(inFolders.has(file))continue;
-    const matches=singles.get(stamp(file))||[];
-    if(matches.some(i=>i.file===file && !i.failures))continue;
-    const possible=matches.filter(i=>!claimed.has(i) && (!relink || (!i.file && !hasFolder(i))));
-    if(relink && !possible.length)continue;
-    const question=fileQuestion(file,possible);
-    if(relink)question.extra=null;
-    const existing=possible.length ? yield question : null;
+    const existing=yield* looseChoice(file,ctx);
+    if(existing===false)continue;
     if(existing){
-      claimed.add(existing);
-      changes.push({file,existing,fromFolder:false});
-      continue;
-    }
-    if(!batch || batchNames.has(file.name)){
-      let name=!batch && fallbackRoot?fallbackRoot:'';
-      if(!name || labels.has(name)){
-        do{name='Dateiauswahl '+(++batches);}while(labels.has(name));
+      ctx.claimed.add(existing);ctx.changes.push({file,existing,fromFolder:false});
+    }else{
+      if(!batch || names.has(file.name)){
+        batch=nextBatch(ctx,batch?'':fallbackRoot);names.clear();
       }
-      const m=/^Dateiauswahl (\d+)$/.exec(name);
-      if(m)batches=Math.max(batches,Number(m[1]));
-      batch=allocateSource(name,labels);batchNames.clear();
+      names.add(file.name);ctx.changes.push({file,source:batch,path:file.name,fromFolder:false});
     }
-    batchNames.add(file.name);
-    changes.push({file,source:batch,path:file.name,fromFolder:false});
   }
-  return {changes,removed,refreshRoot,batches,handle,relink,noPaths:fromDirectory && loose.size>0,
-    selected:loose.size>0 || folders.size>0};
 }
+function folderReferences(folders){
+  const refs=new WeakSet();
+  for(const files of folders.values())for(const file of files.values())refs.add(file);
+  return refs;
+}
+function* planImport(entries,fallbackRoot,fromDirectory,refreshName,handle,knownId,relink){
+  const refreshing=refreshName!==null,folders=new Map(),loose=new Set();
+  if(refreshing)folders.set(refreshName,new Map());
+  for(const entry of entries)if(!collectEntry(folders,loose,entry))return {error:tr('badPath')};
+  if(refreshing && (folders.size!==1 || loose.size))return {error:tr('badPath')};
+  const ctx={...sourceInventory(folders,loose),changes:[],removed:[],claimed:new Set(),inFolders:folderReferences(folders),
+    refreshing,knownId,refreshRoot:null,batches:state.batches,handle,relink};
+  for(const [name,files] of folders){
+    if(!(yield* planFolder(ctx,name,files)))return {error:tr('wrongRoot',name)};
+  }
+  yield* planLoose(ctx,loose,fallbackRoot);
+  return {changes:ctx.changes,removed:ctx.removed,refreshRoot:ctx.refreshRoot,batches:ctx.batches,
+    handle,relink,noPaths:fromDirectory && loose.size>0,selected:loose.size+folders.size>0};
+}
+let importJob=null;
 function addFiles(entries,fallbackRoot='',fromDirectory=false,refreshName=null,handle=null,knownId=null,relink=null){
-  if(window.reelErasing || state.demo)return;
+  if(window.reelErasing || state.demo || importJob)return;
+  if(favoriteWrites.size)return toast(tr('loading'));
   if(state.locked || pendingImport || state.currentVideo || state.restoring)return;
-  continueImport(planImport(entries,fallbackRoot,fromDirectory,refreshName,handle,knownId,relink));
+  return continueImport(planImport(entries,fallbackRoot,fromDirectory,refreshName,handle,knownId,relink));
 }
-function commitImport({changes,removed,refreshRoot,batches,noPaths,selected,handle,relink}){
-  if(relink && !changes.length){toast(tr('noMatch'));return;}
-  const pos=relink?capturePosition(relink.target):null;
-  const sourceId=changes[0]?.source?.sourceId;
-  if(handle && sourceId)sessionFolders.set(sourceId,handle);
-  // A manual folder selection without a handle supersedes any previous reference.
-  const unlinked=new Set();
-  if(!handle)for(const {source,fromFolder} of changes){
-    if(fromFolder && source && (storedFolders.has(source.sourceId) || sessionFolders.has(source.sourceId) || refreshRoot)){
-      storedFolders.delete(source.sourceId);sessionFolders.delete(source.sourceId);
-      unlinked.add(directoryKey(source.sourceId));
-    }
+const archiveKey=(item,file)=>JSON.stringify(['missing',item.sourceId,pathInSource(item),stamp(file)]);
+function restoreArchive(d,item,file){
+  const original=d.archives.get(archiveKey(item,file));
+  item.addedAt=original?original.addedAt:d.time;
+  if(original){
+    item.favorite=true;item.watchedAt=original.watchedAt;
+    d.drop.add(original);d.keys.push(original.key);
   }
-  if(!changes.length && !removed.length){toast(tr(selected?'alreadyAdded':'none'));return;}
-  stopInlinePreview();
-  state.batches=batches;
-  // A missing file is not an explicit removal of its source.
-  const missingFavorites=removed.filter(i=>i.favorite);
-  for(const item of missingFavorites){
-    if(item.url)URL.revokeObjectURL(item.url);
-    item.file=item.url=null;item.unavailable=true;
+  return original;
+}
+function stageNew(d,{source,path,file,fromFolder}){
+  const {root,sourceId,sourceName}=source;
+  const {folder,folderName}=pathParts(fromFolder?root+'/'+path:'',root);
+  const key=catalogKey(root,folder,file.name,sourceId);
+  const item={id:'video-'+(++d.serial),file,url:null,sourceId,sourceName,root,folder,folderName,
+    fromFolder,name:file.name.replace(/\.[^.]+$/,''),fileName:file.name,size:file.size,
+    lastModified:file.lastModified,duration:NaN,poster:'',position:0,key,previewRequested:false};
+  restoreArchive(d,item,file);
+  d.extra.push(item);d.writes.push(item);d.added++;
+}
+function promoteItem(d,item,{source,path,file}){
+  const {root,sourceId,sourceName}=source;
+  const {folder,folderName}=pathParts(root+'/'+path,root);
+  d.keys.push(item.key);
+  d.promoted.push({oldRoot:item.root,root,folder});
+  Object.assign(item,{root,sourceId,sourceName,folder,folderName,fromFolder:true,
+    key:catalogKey(root,folder,file.name,sourceId)});
+  item.searchText=searchText(item);
+}
+function changeOriginal(d,item,file){
+  if(item.favorite){
+    const saved={...item,key:archiveKey(item,item),id:'video-'+(++d.serial),
+      file:null,url:null,archived:true,unavailable:true};
+    d.extra.push(saved);d.writes.push(saved);
   }
-  removed=removed.filter(i=>!i.favorite);
-  const archives=new Map(state.items.filter(i=>i.archived).map(i=>[i.key,i]));
-  const archiveKey=(item,file)=>JSON.stringify(['missing',item.sourceId,pathInSource(item),stamp(file)]);
-  const importedAt=Date.now();
-  const writes=[...missingFavorites],deletedKeys=removed.map(i=>i.key).concat([...unlinked]);
-  const promoted=[];
-  if(removed.length){
-    const remove=new Set(removed);
-    for(const item of removed){item.detached=true;if(item.url)URL.revokeObjectURL(item.url);}
-    state.items=state.items.filter(item=>!remove.has(item));
+  const original=restoreArchive(d,item,file);
+  item.favorite=!!original;item.watchedAt=original?.watchedAt??null;
+  Object.assign(item,{size:file.size,lastModified:file.lastModified,position:0,width:null,height:null,
+    verified:false,poster:'',duration:NaN});
+}
+function stageExisting(d,change){
+  const {existing,file,fromFolder}=change,item={...existing};
+  const changed=stamp(existing)!==stamp(file),adopt=fromFolder && !hasFolder(existing);
+  if(adopt)promoteItem(d,item,change);
+  Object.assign(item,{unavailable:false,file,url:null,failures:0,previewRequested:false});
+  if(changed)changeOriginal(d,item,file);
+  if(changed || adopt || existing.unavailable)d.writes.push(item);
+  d.edits.set(existing,item);d.relinked++;
+}
+function stageMissing(d,removed){
+  for(const item of removed){
+    if(item.favorite){
+      const copy={...item,file:null,url:null,unavailable:true};
+      d.writes.push(copy);d.edits.set(item,copy);
+    }else{d.drop.add(item);d.keys.push(item.key);d.removed++;}
   }
-  let added=0,relinked=0;
-  for(const {file,source,path,existing,fromFolder} of changes){
-    if(existing){
-      const changed=stamp(existing)!==stamp(file);
-      const adopt=fromFolder && !hasFolder(existing);
-      if(adopt){
-        const {root,sourceId,sourceName}=source;
-        const {folder,folderName}=pathParts(root+'/'+path,root);
-        deletedKeys.push(existing.key);
-        promoted.push({oldRoot:existing.root,root,folder});
-        Object.assign(existing,{root,sourceId,sourceName,folder,folderName,fromFolder:true,
-          key:catalogKey(root,folder,file.name,sourceId)});
-        existing.searchText=searchText(existing);
-      }
-      const recovered=existing.unavailable;
-      existing.unavailable=false;
-      if(existing.url)URL.revokeObjectURL(existing.url);
-      existing.file=file;existing.url=null;existing.failures=0;existing.previewRequested=false;
-      if(changed){
-        // A different file at the same path must not inherit a heart or watch history.
-        if(existing.favorite){
-          const saved={...existing,key:archiveKey(existing,existing),id:'video-'+(++state.serial),
-            file:null,url:null,archived:true,unavailable:true};
-          state.items.push(saved);writes.push(saved);
-        }
-        const original=archives.get(archiveKey(existing,file));
-        existing.favorite=!!original;
-        existing.watchedAt=original?.watchedAt??null;
-        existing.addedAt=original?original.addedAt:importedAt;
-        if(original){original.detached=true;deletedKeys.push(original.key);}
-        existing.size=file.size;existing.lastModified=file.lastModified;
-        existing.position=0;existing.width=existing.height=null;existing.verified=false;
-        existing.poster='';existing.duration=NaN;
-      }
-      if(changed || adopt || recovered)writes.push(existing);
-      relinked++;continue;
-    }
-    const {root,sourceId,sourceName}=source;
-    const {folder,folderName}=pathParts(fromFolder?root+'/'+path:'',root);
-    const key=catalogKey(root,folder,file.name,sourceId);
-    const item={id:'video-'+(++state.serial),file,url:null,sourceId,sourceName,root,folder,folderName,
-      fromFolder,name:file.name.replace(/\.[^.]+$/,''),fileName:file.name,size:file.size,
-      lastModified:file.lastModified,duration:NaN,poster:'',position:0,key,previewRequested:false};
-    const recovered=archives.get(archiveKey(item,file));
-    item.addedAt=recovered?recovered.addedAt:importedAt;
-    if(recovered){
-      item.favorite=true;item.watchedAt=recovered.watchedAt;
-      recovered.detached=true;deletedKeys.push(recovered.key);
-    }
-    state.items.push(item);writes.push(item);added++;
+}
+function restoreVacancies(d){
+  const occupied=new Set();
+  for(const item of [...state.items,...d.extra]){
+    if(!item.archived && !d.drop.has(item))occupied.add((d.edits.get(item)||item).key);
   }
-  if(archives.size){
-    state.items=state.items.filter(i=>!i.detached);
-    // If a replacement is itself removed, allow the original to reconnect again.
-    const occupied=new Set(state.items.filter(i=>!i.archived).map(i=>i.key));
-    for(const item of archives.values()){
-      if(item.detached)continue;
-      const key=catalogKey(item.root,item.folder,item.fileName,item.sourceId);
-      if(occupied.has(key))continue;
-      deletedKeys.push(item.key);item.archived=false;item.key=key;
-      writes.push(item);occupied.add(key);
-    }
+  for(const item of d.archives.values()){
+    const key=catalogKey(item.root,item.folder,item.fileName,item.sourceId);
+    if(d.drop.has(item)||occupied.has(key))continue;
+    const copy={...item,archived:false,key};
+    d.keys.push(item.key);d.edits.set(item,copy);d.writes.push(copy);occupied.add(key);
   }
-  if(removed.length && !changes.length){
+}
+function unlinkFolders(d,changes,refreshRoot){
+  for(const {source,fromFolder} of changes){
+    if(fromFolder && source && (storedFolders.has(source.sourceId)||sessionFolders.has(source.sourceId)||refreshRoot))
+      d.unlink.add(source.sourceId);
+  }
+}
+function stageDirectories(d,{changes,removed,handle,refreshRoot}){
+  if(!handle)unlinkFolders(d,changes,refreshRoot);
+  if(d.removed && !changes.length){
     const id=removed[0].sourceId;
-    if(!state.items.some(i=>i.sourceId===id)){
-      sessionFolders.delete(id);storedFolders.delete(id);deletedKeys.push(directoryKey(id));
-    }
+    if(!state.items.some(i=>!d.drop.has(i)&&i.sourceId===id))d.unlink.add(id);
   }
+  for(const id of d.unlink)d.keys.push(directoryKey(id));
+  if(handle && d.id)d.keys.push(directoryKey(d.id));
+}
+function stageImport(plan){
+  const d={edits:new Map(),drop:new Set(),extra:[],keys:[],writes:[],promoted:[],unlink:new Set(),
+    id:plan.changes[0]?.source?.sourceId,time:Date.now(),serial:state.serial,added:0,relinked:0,removed:0,
+    archives:new Map(state.items.filter(i=>i.archived).map(i=>[i.key,i]))};
+  stageMissing(d,plan.removed);
+  for(const change of plan.changes){
+    if(change.existing)stageExisting(d,change);else stageNew(d,change);
+  }
+  if(d.archives.size)restoreVacancies(d);
+  stageDirectories(d,plan);
+  return d;
+}
+function restorePromotion(promoted){
+  const moved=promoted.filter(p=>p.oldRoot===(state.folder || state.root)),target=moved[0];
+  if(!target || !moved.every(p=>p.root===target.root))return;
+  state.root=target.root;
+  state.folder=state.folder && moved.every(p=>p.folder===target.folder)?target.folder:null;
+}
+function repairNavigation(promoted){
+  const {roots,paths}=libraryIndex();
+  const valid=snap=>(!snap.root || roots.includes(snap.root)) && (!snap.folder || paths.has(snap.folder));
+  state.history=state.history.filter(valid);
+  if(!valid(state))restorePromotion(promoted);
+  if(valid(state))return;
+  const prev=state.history.pop();
+  state.favorites=!!prev?.favorites;state.root=prev?.root || null;state.folder=prev?.folder || null;
+  state.query=prev?.query || '';$('searchInput').value=state.query;
+}
+function publishItems(d){
+  for(const item of d.drop){
+    item.detached=true;
+    if(item.url)URL.revokeObjectURL(item.url);
+  }
+  for(const [item,copy] of d.edits){
+    if(item.url)URL.revokeObjectURL(item.url);
+    Object.assign(item,copy);
+  }
+  for(const item of d.extra)item.searchText=searchText(item);
+  state.serial=d.serial;
+  state.items=state.items.filter(i=>!d.drop.has(i)).concat(d.extra);
   catalogIndex=null;
-  if(writes.length || deletedKeys.length){
-    // Delete old keys and put the new folder records in one transaction.
-    persistence.saveMany(writes,deletedKeys).then(ok=>{if(!ok)toast(tr('saveFail'));});
-  }
-  if(handle && sourceId)rememberDirectory(sourceId,handle);
-  if(refreshRoot || promoted.length){
-    const {roots,paths}=libraryIndex();
-    const valid=snap=>(!snap.root || roots.includes(snap.root)) && (!snap.folder || paths.has(snap.folder));
-    state.history=state.history.filter(valid);
-    if(!valid(state) && promoted.length){
-      const moved=promoted.filter(p=>p.oldRoot===(state.folder || state.root));
-      const target=moved[0];
-      if(target && moved.every(p=>p.root===target.root)){
-        state.root=target.root;
-        state.folder=state.folder && moved.every(p=>p.folder===target.folder)?target.folder:null;
-      }
-    }
-    if(!valid(state)){
-      const prev=state.history.pop();
-      state.favorites=!!prev?.favorites;state.root=prev?.root || null;state.folder=prev?.folder || null;
-      state.query=prev?.query || '';$('searchInput').value=state.query;
-    }
-  }
+}
+function publishImport(plan,d){
+  if(window.reelErasing)return;
+  const {relink,handle,batches,refreshRoot,noPaths}=plan;
+  const pos=relink?capturePosition(relink.target):null;
+  stopInlinePreview();
+  state.batches=batches;publishItems(d);
+  for(const id of d.unlink){storedFolders.delete(id);sessionFolders.delete(id);}
+  if(handle && d.id){sessionFolders.set(d.id,handle);rememberDirectory(d.id,handle);}
+  if(refreshRoot || d.promoted.length)repairNavigation(d.promoted);
   render(relink?.target);
   if(pos)restorePosition(pos);
-  if(relink)toast(tr('linkedCount',relinked));
-  else if(refreshRoot)toast(tr('updated',refreshRoot,added,removed.length));
+  importMessage(plan,d);
+}
+function importMessage({relink,refreshRoot,noPaths},d){
+  if(relink)toast(tr('linkedCount',d.relinked));
+  else if(refreshRoot)toast(tr('updated',refreshRoot,d.added,d.removed));
   else if(noPaths)toast(tr('noPaths'));
   else if(state.storageAvailable===false)toast(tr('storageFail'));
-  else toast(tr('counts',added,relinked));
+  else toast(tr('counts',d.added,d.relinked));
+}
+function commitImport(plan){
+  if(plan.relink && !plan.changes.length)return toast(tr('noMatch'));
+  if(!plan.changes.length && !plan.removed.length)return toast(tr(plan.selected?'alreadyAdded':'none'));
+  if(persistence.readFailed)return toast(tr('storageFail'));
+  const d=stageImport(plan);
+  if(!state.storageAvailable || !(d.writes.length || d.keys.length))return publishImport(plan,d);
+  importJob=persistence.saveMany(d.writes,d.keys).then(ok=>{
+    if(ok)publishImport(plan,d);
+    else toast(tr('saveFail'));
+  }).finally(()=>{importJob=null;});
+  return importJob;
 }
 
 async function readFolderHandle(handle, prefix=handle.name, output=[]) {
@@ -530,7 +598,7 @@ async function readFolderHandle(handle, prefix=handle.name, output=[]) {
 async function chooseFolder(){if(state.demo)return demoNotice();
   closeDialog($('addDialog'));
   if(typeof window.showDirectoryPicker==='function') {
-    try {const handle=await window.showDirectoryPicker({mode:'read'});const entries=await readFolderHandle(handle);addFiles(entries,handle.name,true,null,handle);}
+    try {const handle=await window.showDirectoryPicker({mode:'read'});const entries=await readFolderHandle(handle);return addFiles(entries,handle.name,true,null,handle);}
     catch(e){if(e.name!=='AbortError')toast(tr('readFail'));}
   } else {
     $('folderInput').value='';$('folderInput').click();
@@ -666,7 +734,6 @@ function libraryIndex(){
     if(item.archived)continue;
     if(!item.file)offline=true;
     if(!hasFolder(item)){lacksPaths=true;generated.add(item.root);}
-    item.searchText ??= searchText(item);
     if(!grouped.has(item.folder))grouped.set(item.folder,[]);
     grouped.get(item.folder).push(item);
   }
@@ -684,7 +751,7 @@ function refreshFolder(entries,handleName='',handle=null,knownId=null,relink=nul
     toast(tr('badPath'));return;
   }
   showConnection();
-  addFiles(entries,'',true,root,handle,knownId,relink);
+  return addFiles(entries,'',true,root,handle,knownId,relink);
 }
 const storedFolders=new Map();
 const needsPermission=new WeakSet(),askedPermission=new WeakSet();
@@ -754,153 +821,187 @@ function pickOriginals(target=null){if(state.demo)return demoNotice();
   const input=$('filesInput');input.relink={target};input.value='';input.click();
 }
 // Reopen only known catalogue paths. No permissions prompt, source guessing or deletion.
-async function autoConnect(){
-  if(window.reelErasing || state.demo || !autoReconnect || !storedFolders.size || state.locked || document.visibilityState==='hidden')return;
-  if(connecting){repeatConnect=true;return;}
-  const visit=lockVisit;
-  const valid=()=>!window.reelErasing && !state.demo && document.visibilityState!=='hidden' && autoReconnect && visit===lockVisit && !state.locked && !pendingImport && !state.scanning;
-  if(!valid())return;
-  if(!state.items.some(i=>!i.file && storedFolders.has(i.sourceId)))return;
-  connecting=true;showConnection();
-  let changed=false;
+let sourceVisit=0;
+function connectionScope(){
+  const visit=lockVisit,source=sourceVisit;
+  return ()=>visit===lockVisit && source===sourceVisit && !state.locked && !state.demo && !window.reelErasing;
+}
+function disconnectedSources(){
+  const groups=new Map();
+  for(const item of state.items){
+    if(item.archived || item.file || !hasFolder(item) || !storedFolders.has(item.sourceId))continue;
+    if(!groups.has(item.sourceId))groups.set(item.sourceId,[]);
+    groups.get(item.sourceId).push(item);
+  }
+  return groups;
+}
+async function knownFile(handle,item,cache,current){
+  const parts=pathInSource(item).split('/'),name=parts.pop();
+  let dir=handle,path='';
+  for(const part of parts){
+    path+='/'+part;
+    if(!cache.has(path))cache.set(path,dir.getDirectoryHandle(part));
+    dir=await cache.get(path);
+    if(!current())return null;
+  }
+  const ref=await dir.getFileHandle(name);
+  return current()?ref.getFile():null;
+}
+async function linkKnown(item,ctx){
+  if(item.file || item.detached)return;
   try{
-    const groups=new Map();
-    for(const item of state.items){
-      if(item.archived || item.file || !hasFolder(item) || !storedFolders.has(item.sourceId))continue;
-      if(!groups.has(item.sourceId))groups.set(item.sourceId,[]);
-      groups.get(item.sourceId).push(item);
+    const file=await knownFile(ctx.handle,item,ctx.cache,ctx.current);
+    if(!file || !ctx.current() || item.file || item.detached || stamp(file)!==stamp(item))return;
+    item.file=file;item.failures=0;
+    if(item.unavailable){item.unavailable=false;saveArtwork(item);}
+    ctx.run.changed=true;catalogIndex=null;
+  }catch{/* Leave absent originals disconnected. */}
+}
+async function connectSource(id,items,run){
+  const handle=storedFolders.get(id);
+  const current=()=>run.valid() && !!handle && storedFolders.get(id)===handle;
+  if(!current())return;
+  try{
+    const permission=await handle.queryPermission({mode:'read'});
+    if(!current())return;
+    if(permission==='prompt')needsPermission.add(handle);else needsPermission.delete(handle);
+    if(permission!=='granted'){sessionFolders.delete(id);return;}
+    const ctx={handle,current,cache:new Map(),run};
+    let cursor=0;
+    async function worker(){
+      while(current() && cursor<items.length)await linkKnown(items[cursor++],ctx);
     }
-    // Bound the total parallel reads to four. A slow provider must not
-    // prevent the next library from being usable while its files load.
-    const queue=groups.entries(),lanes=Math.min(2,groups.size);
-    async function connectSource(id,items){
-      const handle=storedFolders.get(id);
-      const current=()=>valid() && !!handle && storedFolders.get(id)===handle;
-      if(!current())return;
-      try{
-        const permission=await handle.queryPermission({mode:'read'});
-        if(!current())return;
-        if(permission==='prompt')needsPermission.add(handle);
-        else needsPermission.delete(handle);
-        if(permission!=='granted'){sessionFolders.delete(id);return;}
-        const cache=new Map();
-        let cursor=0;
-        async function worker(){
-          while(current() && cursor<items.length){
-            const item=items[cursor++];
-            if(item.file || item.detached)continue;
-            try{
-              const parts=pathInSource(item).split('/'),name=parts.pop();
-              let dir=handle,path='';
-              for(const part of parts){
-                path+='/'+part;
-                if(!cache.has(path))cache.set(path,dir.getDirectoryHandle(part));
-                dir=await cache.get(path);
-                if(!current())return;
-              }
-              const file=await (await dir.getFileHandle(name)).getFile();
-              if(!current() || item.file || item.detached || stamp(file)!==stamp(item))continue;
-              item.file=file;item.failures=0;
-              if(item.unavailable){item.unavailable=false;saveArtwork(item);}
-              changed=true;catalogIndex=null;
-            }catch{/* Leave absent or unreadable originals disconnected. */}
-          }
-        }
-        await Promise.all(Array.from({length:Math.min(4/lanes,items.length)},worker));
-        if(current())sessionFolders.set(id,handle);
-      }catch{/* Revoked or unsupported handle. Keep the catalogue. */}
+    await Promise.all(Array.from({length:Math.min(4/run.lanes,items.length)},worker));
+    if(current())sessionFolders.set(id,handle);
+  }catch{if(current())sessionFolders.delete(id);}
+}
+function finishReconnect(changed,visit){
+  connecting=false;
+  if(changed && state.currentVideo)reconnectDirty=true;
+  if(changed && !state.currentVideo && !state.demo)render();else showConnection();
+  const retry=repeatConnect || visit!==lockVisit;
+  repeatConnect=false;
+  if(retry && !state.locked)void autoConnect();
+}
+async function autoConnect(){
+  const scope=connectionScope(),visit=lockVisit;
+  const valid=()=>scope() && document.visibilityState!=='hidden' && autoReconnect &&
+    !pendingImport && !state.scanning && !importJob;
+  if(!valid() || !storedFolders.size)return;
+  if(connecting){repeatConnect=true;return;}
+  const groups=disconnectedSources();
+  if(!groups.size)return;
+  const queue=groups.entries(),run={lanes:Math.min(2,groups.size),valid,changed:false};
+  connecting=true;showConnection();
+  async function nextSource(){
+    for(const [id,items] of queue){
+      if(!valid())return;
+      await connectSource(id,items,run);
     }
-    async function nextSource(){
-      for(const [id,items] of queue){
-        if(!valid())return;
-        await connectSource(id,items);
-      }
-    }
-    await Promise.all(Array.from({length:lanes},nextSource));
-  }finally{
-    connecting=false;
-    if(changed && state.currentVideo)reconnectDirty=true;
-    if(changed && !state.currentVideo && !state.demo)render();
-    else showConnection();
-    const retry=repeatConnect || visit!==lockVisit;
-    repeatConnect=false;
-    if(retry && !state.locked)void autoConnect();
+  }
+  try{await Promise.all(Array.from({length:run.lanes},nextSource));}
+  finally{finishReconnect(run.changed,visit);}
+}
+function activeSources(){
+  const root=state.folder?.split('/')[0] || state.root;
+  return new Set(state.items.filter(i=>hasFolder(i) && (!root || root===i.root)).map(i=>i.sourceId));
+}
+function setScanning(on){
+  state.scanning=on;$('refreshButton').disabled=on || state.restoring;
+  if(!on)$('pullHint').hidden=true;
+}
+function canRefresh(){
+  return !state.restoring && !state.scanning && !state.locked && !pendingImport && !importJob &&
+    !state.currentVideo && !document.querySelector?.('dialog[open]') && !window.reelErasing;
+}
+function promptHandle(relink,sources){
+  if(!relink || !sources.has(relink.sourceId))return null;
+  const saved=storedFolders.get(relink.sourceId);
+  if(!saved || !needsPermission.has(saved) || askedPermission.has(saved))return null;
+  return typeof saved.requestPermission==='function'?saved:null;
+}
+async function askForSource(saved,id,valid){
+  askedPermission.add(saved);
+  let permission;
+  try{permission=await saved.requestPermission({mode:'read'});}catch{}
+  if(!valid() || storedFolders.get(id)!==saved)return false;
+  if(permission==='granted')return true;
+  toast(tr('reselectRoot'));return false;
+}
+function showUnreadable(sources,valid){
+  if(valid() && [...sources].some(id=>!sessionFolders.has(id))){
+    showConnection();$('refreshChoice').hidden=!$('reconnectBar').hidden;
   }
 }
-
-async function requestRefresh(pickOnly=false,connectOnly=false,target=null,sourceId=target?.sourceId){if(state.demo)return demoNotice();
-  const relink=connectOnly?{target,sourceId}:null;
-  if(state.restoring || state.scanning || state.locked || pendingImport)return;
-  if(connecting){toast(tr('autoBusy'));return;}
-  $('refreshChoice').hidden=true;
-  if(!state.items.length || state.items.every(i=>!hasFolder(i)))return presentAdd();
-  if(state.currentVideo || document.querySelector?.('dialog[open]'))return;
-  const active=state.folder?.split('/')[0] || state.root;
-  const sources=new Set(state.items.filter(i=>hasFolder(i) && (!active || active===i.root)).map(i=>i.sourceId));
-  if(!sources.size)return presentAdd();
-  // Only an explicit tap for one identified folder may invoke the permission UI.
-  // Never ask on startup. If declined, the next tap opens the normal picker.
-  const saved=connectOnly && sources.has(sourceId) && storedFolders.get(sourceId);
-  if(saved && needsPermission.has(saved) && !askedPermission.has(saved) &&
-     typeof saved.requestPermission==='function'){
-    askedPermission.add(saved);
-    const visit=lockVisit;
-    try{
-      const answer=await saved.requestPermission({mode:'read'});
-      if(state.locked || visit!==lockVisit || storedFolders.get(sourceId)!==saved)return;
-      if(answer==='granted')return autoConnect();
-    }catch{/* A provider can require another folder selection instead. */}
-    toast(tr('reselectRoot'));return;
+async function scanSources(readable,sources,valid){
+  $('pullHint').textContent=tr('refreshBusy');$('pullHint').hidden=false;
+  for(const id of readable){
+    if(!valid())return;
+    const folder=sessionFolders.get(id);
+    let entries;
+    try{entries=await readFolderHandle(folder);}
+    catch{if(valid() && sessionFolders.get(id)===folder)sessionFolders.delete(id);continue;}
+    if(!valid() || folder!==sessionFolders.get(id))return;
+    if(state.items.some(i=>i.sourceId===id))await refreshFolder(entries,folder.name,folder,id);
   }
-  const readable=[...sources].filter(id=>sessionFolders.has(id));
-
-  if(pickOnly!==true && readable.length){
-    const visit=lockVisit;
-    state.scanning=true;$('refreshButton').disabled=true;
-    $('pullHint').textContent=tr('refreshBusy');$('pullHint').hidden=false;
-    try{
-      for(const id of readable){
-        const folder=sessionFolders.get(id);
-        let entries;
-        try{entries=await readFolderHandle(folder);}
-        catch{sessionFolders.delete(id);continue;}
-        if(visit!==lockVisit || state.locked || state.currentVideo || pendingImport || document.querySelector?.('dialog[open]'))break;
-        if(!state.items.some(i=>i.sourceId===id))continue;
-        refreshFolder(entries,folder.name,folder,id);
-      }
-      if(!state.locked && [...sources].some(id=>!sessionFolders.has(id))){
-        showConnection();
-        $('refreshChoice').hidden=!$('reconnectBar').hidden;
-      }
-    }catch{toast(tr('readFail'));}
-    finally{state.scanning=false;$('refreshButton').disabled=false;$('pullHint').hidden=true;}
-    return;
-  }
-  // A swipe may not provide transient activation for the system picker.
-  // Leave a real tap target available if the browser blocks it silently.
+  showUnreadable(sources,valid);
+}
+function refreshInput(relink,valid){
+  const picker=$('refreshInput');
+  if(!('webkitdirectory' in picker))return presentAdd();
+  picker.relink=relink;picker.value='';picker.validSelection=valid;
+  if(!relink && $('reconnectBar').hidden)$('refreshChoice').hidden=false;
+  try{if(picker.showPicker)picker.showPicker();else picker.click();}
+  catch{toast(tr('reselectRoot'));}
+}
+async function pickRefresh(relink,valid){
   showConnection();
-  if(typeof window.showDirectoryPicker==='function'){
-    try{
-      const handle=await window.showDirectoryPicker({mode:'read'});
-      state.scanning=true;$('refreshButton').disabled=true;
-      const entries=await readFolderHandle(handle);
-      if(!state.locked && !document.querySelector?.('dialog[open]'))refreshFolder(entries,handle.name,handle,null,relink);
-    }catch(error){
-      if(error.name==='SecurityError' && !connectOnly && $('reconnectBar').hidden)$('refreshChoice').hidden=false;
-      if(error.name!=='AbortError')toast(tr(error.name==='SecurityError'?'reselectRoot':'readFail'));
-    }
-    finally{state.scanning=false;$('refreshButton').disabled=state.restoring;}
-  }else{
-    const picker=$('refreshInput');
-    if(!('webkitdirectory' in picker)){presentAdd();return;}
-    picker.relink=relink;picker.value='';
-    if(!connectOnly && $('reconnectBar').hidden)$('refreshChoice').hidden=false;
-    try{
-      if(picker.showPicker)picker.showPicker();else picker.click();
-    }catch{toast(tr('reselectRoot'));}
+  try{
+    const handle=await window.showDirectoryPicker({mode:'read'});
+    if(!valid())return;
+    const entries=await readFolderHandle(handle);
+    if(valid())await refreshFolder(entries,handle.name,handle,null,relink);
+  }catch(error){
+    if(!valid() || error.name==='AbortError')return;
+    const denied=error.name==='SecurityError';
+    if(denied && !relink && $('reconnectBar').hidden)$('refreshChoice').hidden=false;
+    toast(tr(denied?'reselectRoot':'readFail'));
   }
+}
+async function requestRefresh(pickOnly=false,connectOnly=false,target=null,sourceId=target?.sourceId){
+  if(state.demo)return demoNotice();
+  if(!canRefresh())return;
+  if(connecting)return toast(tr('autoBusy'));
+  $('refreshChoice').hidden=true;
+  const sources=activeSources();
+  if(!sources.size)return presentAdd();
+  const relink=connectOnly?{target,sourceId}:null;
+  return runRefresh(sources,relink,sourceId,pickOnly);
+}
+function refreshScope(){
+  const scope=connectionScope();
+  return ()=>scope() && !state.currentVideo && !pendingImport && !document.querySelector?.('dialog[open]');
+}
+async function runRefresh(sources,relink,sourceId,pickOnly){
+  const valid=refreshScope();
+  const saved=promptHandle(relink,sources);
+  const readable=[...sources].filter(id=>sessionFolders.has(id));
+  // Preserve user activation for the picker. Never prompt in autoConnect.
+  if(!saved && (pickOnly || !readable.length) && typeof window.showDirectoryPicker!=='function'){
+    showConnection();return refreshInput(relink,valid);
+  }
+  setScanning(true);
+  let reconnect=false;
+  try{
+    if(saved)reconnect=await askForSource(saved,sourceId,valid);
+    else if(!pickOnly && readable.length)await scanSources(readable,sources,valid);
+    else await pickRefresh(relink,valid);
+  }catch{toast(tr('readFail'));}
+  finally{setScanning(false);}
+  if(reconnect)return autoConnect();
 }
 function remember(){
+  sourceVisit++;
   state.history.push({favorites:state.favorites,root:state.root,folder:state.folder,query:state.query,y:window.scrollY||0,
     chips:$('chips').scrollLeft||0,rows:rowPositions()});
 }
@@ -921,6 +1022,7 @@ function openFolder(folder){
   render();window.scrollTo({top:0,behavior:'auto'});
 }
 function goBack(){
+  sourceVisit++;
   const prev=state.history.pop();
   if(prev){state.favorites=!!prev.favorites;state.root=prev.root;state.folder=prev.folder;state.query=prev.query;}
   else if(state.favorites){state.favorites=false;state.query='';}
@@ -1033,6 +1135,8 @@ $('manageSettings').onclick=()=>{
 };
 $('manageAdd').onclick=()=>{closeDialog($('manageDialog'));presentAdd();};
 function removeAssignment({root,path}){
+  sourceVisit++;
+  if(importJob)return toast(tr('loading'));
   if(state.demo)return;
   if(state.locked || state.currentVideo || state.scanning || pendingImport || !$('removeDialog').open)return;
   closeDialog($('removeDialog'));closeDialog($('manageDialog'));
@@ -1091,34 +1195,47 @@ function toggleLibraryMenu(open){$('libraryMenu').hidden=!open;if(open)$('librar
 function favoriteItems(){
   return matchItems(state.items.filter(i=>i.favorite),state.root,null,state.query);
 }
-function render(targetItem=null){
-  if(window.reelErasing)return;
+// projection-start
+// Only derived arrays are ordered. No DOM access or mutation of inputs.
+function projectView(data,selection,compare){
+  const {items,root,folder,query,favorites}=selection;
+  if(favorites)return {matching:matchItems(items.filter(i=>i.favorite),root,null,query).sort(compare)};
+  if(query)return {matching:matchItems(data.searchOrder,root,folder,query)};
+  if(folder)return {matching:data.grouped.get(folder)||[]};
+  const sections=root?data.sections.filter(path=>data.grouped.get(path)[0].root===root):data.sections;
+  const hearts=items.filter(i=>i.favorite && (!root || i.root===root)).sort(compare);
+  return {matching:items,sections,hearts};
+}
+function prepareProjection(data){
+  if(state.query && !state.favorites && !data.searchOrder)
+    data.searchOrder=state.items.filter(i=>!i.archived).sort(compareVideos);
+  return projectView(data,state,compareVideos);
+}
+function resetSurface(){
   $('refreshChoice').hidden=true;
   if(actions.open)dismissActions();
   actionRevision++;
   clearTimeout(searchTimer);pendingSearch=false;
   slotObserver?.disconnect();eagerCards=0;favoriteShelf=null;
-  resetPosterQueue();
+  resetPosterQueue(true);
   stopInlinePreview();
   if(posterObserver)posterObserver.disconnect();
-  const has=state.items.length>0;
+}
+function updateToolbar(has){
   if(!has)state.favorites=false;
   $('emptyState').hidden=has;$('libraryContent').hidden=!has;$('back').hidden=state.history.length===0 && !state.favorites && !state.folder && !state.root && !state.query;
   $('refreshButton').disabled=state.restoring || !!state.scanning;
   $('storageWarning').hidden=state.storageAvailable!==false;
   $('searchInput').disabled=!has;
-  const data=libraryIndex();
-  if(renderedIndex!==data || renderedRoot!==state.root)buildMenu();
-  if(has && (renderedIndex!==data || renderedRoot!==state.root))buildChips();
+}
+function updateFilters(data,has){
+  const changed=renderedIndex!==data || renderedRoot!==state.root;
+  if(changed)buildMenu();
+  if(has && changed)buildChips();
   else if(has)syncOverviewChip();
   renderedIndex=data;renderedRoot=state.root;renderedFolder=state.folder;
-  if(!has)$('reconnectBar').hidden=true;
-  if(!has){chipByPath.clear();activeChip=null;$('catalog').replaceChildren();$('chips').replaceChildren();state.cards.clear();return;}
-  const matching=state.favorites ? favoriteItems().sort(compareVideos)
-    : state.query ? matchItems(data.searchOrder ??= state.items.filter(i=>!i.archived).sort(compareVideos),state.root,state.folder,state.query)
-    : state.folder ? (data.grouped.get(state.folder)||[]) : state.items;
-  scanDurations(matching);
-  const catalog=$('catalog');catalog.replaceChildren();state.cards.clear();
+}
+function emptyResults(matching){
   $('favEmpty').hidden=!state.favorites || !!matching.length;
   if(!$('favEmpty').hidden){
     const searching=!!state.query && state.items.some(i=>i.favorite && (!state.root || i.root===state.root));
@@ -1127,31 +1244,47 @@ function render(targetItem=null){
     $('discover').hidden=searching;
   }
   $('noResults').hidden=state.favorites || matching.length>0 || (!state.query && !state.folder);
+}
+function updateNotices(data){
   if(data.offline)showConnection();else $('reconnectBar').hidden=true;
   const lacksPaths=!data.offline && data.lacksPaths;
   $('selectionHint').hidden=!(lacksPaths || state.storageAvailable===false);
   $('selectionHint').textContent=state.storageAvailable===false?tr('storageFail'):lacksPaths?tr('noPaths'):'';
-  if(state.favorites || state.folder || state.query){
-    if(state.query){const h=el('h2','results-title',tr('results'));catalog.append(h);}
-    const container=el('div',state.view==='list'?'video-list':'video-grid');
-    catalog.append(container);
-    layoutCards(container,matching,targetItem);
-    return;
+}
+function drawResults(catalog,matching,targetItem){
+  if(state.query){const h=el('h2','results-title',tr('results'));catalog.append(h);}
+  const container=el('div',state.view==='list'?'video-list':'video-grid');
+  catalog.append(container);
+  layoutCards(container,matching,targetItem);
+}
+function drawFolder(catalog,folder,videos,targetItem){
+  const section=el('section','catalog-section');
+  const title=el('h2');const button=el('button','section-title');button.type='button';
+  button.append(document.createTextNode(folderLabel(folder)));const chev=el('span',null,'›');chev.setAttribute('aria-hidden','true');button.append(chev);button.onclick=()=>openFolder(folder);title.append(button);section.append(title);
+  const parts=folder.split('/');if(parts.length>1){section.append(el('p','section-path',parts.slice(0,-1).join(' / ')));}else{section.append(el('p','section-path',' '));}
+  const container=el('div',state.view==='list'?'video-list':'carousel');
+  container.dataset.folder=folder;
+  layoutCards(container,videos,targetItem);
+  section.append(container);catalog.append(section);
+}
+function render(targetItem=null){
+  if(window.reelErasing)return;
+  resetSurface();
+  const has=state.items.length>0;
+  updateToolbar(has);
+  const data=libraryIndex();
+  updateFilters(data,has);
+  const catalog=$('catalog');catalog.replaceChildren();state.cards.clear();
+  if(!has){
+    $('reconnectBar').hidden=true;chipByPath.clear();activeChip=null;$('chips').replaceChildren();return;
   }
-  addFavoriteShelf(catalog,targetItem);
-  const {grouped,sections}=data;
-  for(const folder of sections){
-    if(state.root && grouped.get(folder)[0].root!==state.root)continue;
-    const section=el('section','catalog-section');
-    const title=el('h2');const button=el('button','section-title');button.type='button';
-    button.append(document.createTextNode(folderLabel(folder)));const chev=el('span',null,'›');chev.setAttribute('aria-hidden','true');button.append(chev);button.onclick=()=>openFolder(folder);title.append(button);section.append(title);
-    const parts=folder.split('/');if(parts.length>1){section.append(el('p','section-path',parts.slice(0,-1).join(' / ')));}else{section.append(el('p','section-path',' '));}
-    const container=el('div',state.view==='list'?'video-list':'carousel');
-    container.dataset.folder=folder;
-    const videos=grouped.get(folder);
-    layoutCards(container,videos,targetItem);
-    section.append(container);catalog.append(section);
-  }
+  const view=prepareProjection(data);
+  scanDurations(view.matching);
+  emptyResults(view.matching);
+  updateNotices(data);
+  if(!view.sections)return drawResults(catalog,view.matching,targetItem);
+  if(view.hearts.length)layoutCards(createFavoriteShelf(catalog),view.hearts,targetItem,true);
+  for(const path of view.sections)drawFolder(catalog,path,data.grouped.get(path),targetItem);
 }
 // The shelf is a second view of the same objects. No additional catalogue rows.
 let favoriteShelf=null;
@@ -1165,10 +1298,6 @@ function createFavoriteShelf(catalog){
   section.append(title,row);catalog.prepend(section);
   favoriteShelf={section,row,positions:new Map()};
   return row;
-}
-function addFavoriteShelf(catalog,target){
-  const items=favoriteItems().sort(compareVideos);
-  if(items.length)layoutCards(createFavoriteShelf(catalog),items,target,true);
 }
 // Apply only committed changes to the current view. Other transactions may
 // already have finished, or the user may have changed libraries meanwhile.
@@ -1284,6 +1413,13 @@ function updatePresence(image,item,near,inView){
     if(cards.some(c=>visibleImages.has(c.image)))visible.add(item);else visible.delete(item);
   }
 }
+let posterTimer=null;
+function schedulePosters(){
+  // Local HTML: coalesce observer events before starting short-lived decoders.
+  if(globalThis.location?.protocol!=='file:')return runPosterQueue();
+  if(posterTimer!=null)return;
+  posterTimer=setTimeout(()=>{posterTimer=null;runPosterQueue();},60);
+}
 const posterObserver = 'IntersectionObserver' in window ? new IntersectionObserver(entries=>{
   for(const entry of entries){
     const item=posterTargets.get(entry.target);
@@ -1294,7 +1430,7 @@ const posterObserver = 'IntersectionObserver' in window ? new IntersectionObserv
       else verifyExisting(item);
     }
   }
-  runPosterQueue();
+  schedulePosters();
 },{rootMargin:'160px 100px',scrollMargin:'0px 140px'}) : null;
 const viewportObserver=posterObserver?new IntersectionObserver(entries=>{
   for(const entry of entries){
@@ -1302,7 +1438,7 @@ const viewportObserver=posterObserver?new IntersectionObserver(entries=>{
     if(!item || !entry.target.isConnected)continue;
     updatePresence(entry.target,item,undefined,entry.isIntersecting);
   }
-  runPosterQueue();
+  schedulePosters();
 }):null;
 function watchArtwork(image,item){
   if(posterObserver){
@@ -1313,12 +1449,20 @@ function watchArtwork(image,item){
     runPosterQueue();
   }
 }
-function resetPosterQueue(){
+function resetPosterQueue(keepActive=false){
+  if(posterTimer!=null){clearTimeout(posterTimer);posterTimer=null;}
   viewportObserver?.disconnect();
   nearby.clear();visible.clear();state.posterQueue=[];
-  pausePosters();
+  if(!keepActive || state.locked || window.reelErasing)return pausePosters();
+  // Keep the two active decoders across navigation. A finished job checks
+  // its source identity before publishing and only updates mounted cards.
+  durationJob?.abort();durationJob=null;
+  for(const [item,job] of probes){
+    if(item.detached || !state.items.includes(item) || item.file!==job.sourceFile)job.abort();
+  }
 }
 function pausePosters(){
+  if(posterTimer!=null){clearTimeout(posterTimer);posterTimer=null;}
   durationJob?.abort();durationJob=null;
   for(const job of probes.values())job.abort();
 }
@@ -1416,7 +1560,7 @@ function runPosterQueue(){
     if(!nearby.has(item) || !item.file || item.poster || probes.has(item))continue;
     const file=item.file;
     const job=new AbortController();
-    probes.set(item,job);state.posterRunning++;
+    job.sourceFile=file;probes.set(item,job);state.posterRunning++;
     loadMetadataAndPoster(item,file,job.signal).catch(()=>false).then(ok=>{
       if(job.signal.aborted || item.file!==file)return;
       if(ok){updateCards(item);saveArtwork(item);}
@@ -1434,6 +1578,7 @@ function runPosterQueue(){
   }
 }
 function saveArtwork(item){
+  if(importJob)return;
   if(item.demo)return;
   persistence.save(item).then(ok=>{
     if(!ok && !state.storageWarningShown){state.storageWarningShown=true;toast(tr('saveFail'));}
@@ -1708,61 +1853,89 @@ function paintHeart(button,item){
   button.setAttribute('aria-pressed',String(!!item.favorite));
   if(button===$('actionFavorite'))$('favoriteLabel').textContent=label;
 }
-const favoriteWrites=new Set();
-async function toggleFavorite(item){
-  if(!item || item.detached || state.locked || favoriteWrites.has(item) ||
-     window.reelErasing || !state.items.includes(item))return;
-  const value=!item.favorite,menu=actionItem===item;
-  favoriteWrites.add(item);
-  let ok=false;
-  try{
-    if(item.demo){item.favorite=value;ok=true;}
-    else if(!value && (item.archived || item.unavailable)){
-      const keys=[item.key],id=item.sourceId;
-      const last=!state.items.some(i=>i!==item && i.sourceId===id);
-      if(last)keys.push(exclusionKey(id),directoryKey(id));
-      ok=await persistence.saveMany([],keys);
-      if(ok && last){storedFolders.delete(id);sessionFolders.delete(id);excluded.delete(id);}
-      if(ok){
-        item.favorite=false;item.detached=true;
-        state.items=state.items.filter(i=>i!==item);catalogIndex=null;
-        const {roots,paths}=libraryIndex();
-        state.history=state.history.filter(i=>(!i.root || roots.includes(i.root)) && (!i.folder || paths.has(i.folder)));
-        if(state.root && !roots.includes(state.root)){state.root=null;state.favorites=false;}
-        if(state.folder && !paths.has(state.folder))state.folder=null;
-        if(!state.items.length){
-          state.history=[];state.query='';$('searchInput').value='';
-        }
-      }
-    }else ok=await persistence.saveMany([item],[],[],{item,value});
-  }finally{favoriteWrites.delete(item);}
-  if(window.reelErasing || !!state.demo!==!!item.demo)return;
-  const activeMenu=menu && item===actionItem && actions.open;
-  const key=ok?(value?'favAdded':'favRemoved'):'favError';
-  if(!ok){
-    if(state.locked)return;
-    if(activeMenu){
-      $('actionFavoriteError').textContent=tr(key);$('actionFavoriteError').hidden=false;
-      positionActions();
-    }else if(state.currentVideo===item)cinemaPlayer.notice(key);
-    else toast(tr(key));
-    return;
+const favoriteWrites=new Map();
+function forgetMissing(item){
+  item.favorite=false;item.detached=true;
+  state.items=state.items.filter(i=>i!==item);catalogIndex=null;
+  const {roots,paths}=libraryIndex();
+  state.history=state.history.filter(i=>(!i.root || roots.includes(i.root)) && (!i.folder || paths.has(i.folder)));
+  if(state.root && !roots.includes(state.root)){state.root=null;state.favorites=false;}
+  if(state.folder && !paths.has(state.folder))state.folder=null;
+  if(!state.items.length){
+    state.history=[];state.query='';$('searchInput').value='';
   }
-  if(activeMenu)dismissActions();
-  for(const card of state.cards.get(item.id)||[])if(card.heart)paintHeart(card.heart,item);
-  if(state.currentVideo===item){
-    paintHeart($('playerFavorite'),item);
-    if(!state.locked)cinemaPlayer.notice(key);
-  }else if(!state.locked)toast(tr(key));
+}
+async function deleteMissing(item){
+  const keys=[item.key],id=item.sourceId;
+  const last=!state.items.some(i=>i!==item && i.sourceId===id);
+  if(last)keys.push(exclusionKey(id),directoryKey(id));
+  if(!await persistence.saveMany([],keys))return false;
+  if(last){storedFolders.delete(id);sessionFolders.delete(id);excluded.delete(id);}
+  forgetMissing(item);
+  return true;
+}
+async function storeFavorite(item,value){
+  if(item.demo){item.favorite=value;return true;}
+  if(!value && (item.archived || item.unavailable))return deleteMissing(item);
+  return persistence.saveMany([item],[],[],{item,value});
+}
+function favoriteError(item,menu){
+  if(state.locked)return;
+  if(menu){
+    $('actionFavoriteError').textContent=tr('favError');$('actionFavoriteError').hidden=false;
+    positionActions();
+  }else if(state.currentVideo===item)cinemaPlayer.notice('favError');
+  else toast(tr('favError'));
+}
+function updateFavoriteView(item){
   const overview=!state.folder && !state.query && !state.favorites;
-  if(overview && !item.detached){
-    // Leave original cards, focus, scroll containers and in-flight video
-    // decoders intact. An inserted shelf shares the existing poster jobs.
-    syncFavoriteCard(item);
-  }else if(!state.currentVideo && (item.detached || state.favorites)){
+  if(overview && !item.detached)syncFavoriteCard(item);
+  else if(!state.currentVideo && (item.detached || state.favorites)){
     const pos=capturePosition(null);
     render();restorePosition(pos);
   }
+}
+function updateHearts(item,last,menu){
+  if(menu && last)dismissActions();
+  else if(actionItem===item && actions.open)paintHeart($('actionFavorite'),item);
+  for(const card of state.cards.get(item.id)||[])if(card.heart)paintHeart(card.heart,item);
+}
+function showFavorite(item,last,menu){
+  updateHearts(item,last,menu);
+  const player=state.currentVideo===item;
+  if(player)paintHeart($('playerFavorite'),item);
+  if(last && !state.locked){
+    const key=item.favorite?'favAdded':'favRemoved';
+    if(player)cinemaPlayer.notice(key);else toast(tr(key));
+  }
+  updateFavoriteView(item);
+}
+function isCurrentMenu(item,request){
+  return request.menu && item===actionItem && actions.open;
+}
+async function applyFavorite(item,request,prior){
+  try{
+    if(prior)await prior.done;
+    if(window.reelErasing || item.detached || !state.items.includes(item))return;
+    let ok=false;
+    try{ok=await storeFavorite(item,request.value);}catch{/* Show the original committed value. */}
+    if(window.reelErasing || !!state.demo!==!!item.demo)return;
+    const menu=isCurrentMenu(item,request);
+    if(ok)showFavorite(item,favoriteWrites.get(item)===request,menu);
+    else favoriteError(item,menu);
+  }finally{
+    if(favoriteWrites.get(item)===request)favoriteWrites.delete(item);
+  }
+}
+// Record the desired state at tap time. Only one write per title can be outstanding.
+function toggleFavorite(item){
+  if(importJob)return toast(tr('loading'));
+  if(!item || item.detached || state.locked || window.reelErasing || !state.items.includes(item))return;
+  const prior=favoriteWrites.get(item);
+  const request={value:!(prior?.value ?? item.favorite),menu:actionItem===item};
+  favoriteWrites.set(item,request);
+  request.done=applyFavorite(item,request,prior);
+  return request.done;
 }
 $('actionFavorite').onclick=()=>toggleFavorite(actionItem);
 $('playerFavorite').onclick=()=>toggleFavorite(state.currentVideo);
@@ -1918,6 +2091,7 @@ function restorePosition(pos){
   window.requestAnimationFrame?.(()=>{apply();window.requestAnimationFrame?.(apply);});
 }
 function openPlayer(item,origin){
+  if(importJob)return toast(tr("loading"));
   if(!!state.demo!==!!item.demo)return;
   if(state.locked || state.currentVideo)return;
   if(item.unavailable){toast(tr('favUnavailable'));return;}
@@ -1953,9 +2127,11 @@ $('refreshChoice').onclick=()=>requestRefresh(true);
 $('refreshInput').addEventListener('cancel',()=>{$('refreshChoice').hidden=true;});
 function pickFiles(event,consume){
   const input=event.target;
+  const valid=input.validSelection;input.validSelection=null;
+  if(valid && !valid()){input.value='';input.relink=null;return;}
   const files=Array.from(input.files||[]),relink=input.relink;input.relink=null;
   input.value='';
-  if(!state.locked && files.length)consume(files,relink);
+  if(!state.locked && files.length)return consume(files,relink);
 }
 $('refreshInput').addEventListener('change',e=>pickFiles(e,(files,relink)=>refreshFolder(files,'',null,null,relink)));
 $('emptyAdd').onclick=presentAdd;$('addButton').onclick=presentAdd;$('chooseFolder').onclick=chooseFolder;
@@ -2035,6 +2211,7 @@ $('clearLibrary').onclick=async()=>{
   showDialog($('removeDialog'));
 };
 async function clearConfirmed(){
+  if(importJob)return toast(tr('loading'));
   if(state.demo)return;
   if(state.locked || state.scanning || !$('manageDialog').open || !$('removeDialog').open)return;
   closeDialog($('removeDialog'));closeDialog($('manageDialog'));
@@ -2435,7 +2612,7 @@ async function restoreCatalog(){
     if(!record || seen.has(record.key))continue;
     const item=restoreRecord(record,'video-'+(++state.serial));
     if(!item || isExcluded(item.sourceId,pathInSource(item)))continue;
-    seen.add(item.key);state.items.push(item);
+    item.searchText=searchText(item);seen.add(item.key);state.items.push(item);
     const match=/^Dateiauswahl (\d+)$/.exec(item.root);if(match)state.batches=Math.max(state.batches,Number(match[1]));
   }
   catalogIndex=null;state.restoring=false;
