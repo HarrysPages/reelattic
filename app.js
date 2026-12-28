@@ -564,7 +564,12 @@ function fitSort(){
   const viewport=window.visualViewport;
   const height=viewport?.height || window.innerHeight;
   const anchor=$('sortButton').getBoundingClientRect();
-  const origin=menu.offsetParent?.getBoundingClientRect().top ?? anchor.top;
+  const group=menu.offsetParent?.getBoundingClientRect() || anchor;
+  const origin=group.top;
+  const edge=(viewport?.offsetLeft || 0)+8;
+  const left=Math.max(edge,group.right-menu.offsetWidth-4);
+  menu.style.setProperty('left',Math.ceil(left-group.left)+'px');
+  menu.style.setProperty('right','auto');
   const first=(viewport?.offsetTop || 0)+6;
   const bottom=first+height-14;
   // Keep the anchor when possible. Reserve room for even the tallest wrapped row.
@@ -896,7 +901,7 @@ async function requestRefresh(pickOnly=false,connectOnly=false,target=null,sourc
 }
 function remember(){
   state.history.push({favorites:state.favorites,root:state.root,folder:state.folder,query:state.query,y:window.scrollY||0,
-    chips:$('chips').scrollLeft||0,rows:Array.from(document.querySelectorAll('.carousel'),row=>row.scrollLeft)});
+    chips:$('chips').scrollLeft||0,rows:rowPositions()});
 }
 function selectRoot(root){
   if(state.root===root && !state.favorites && !state.folder && !state.query)return;
@@ -924,7 +929,7 @@ function goBack(){
   else return;
   $('searchInput').value=state.query;render();
   $('chips').scrollLeft=prev?.chips || 0;
-  if(prev?.rows)document.querySelectorAll('.carousel').forEach((row,i)=>row.scrollLeft=prev.rows[i]||0);
+  restoreRows(prev?.rows);
   window.scrollTo({top:prev?.y || 0,behavior:'auto'});
 }
 function folderLabel(path,full=false){
@@ -1132,6 +1137,7 @@ function render(targetItem=null){
     layoutCards(container,matching,targetItem);
     return;
   }
+  addFavoriteShelf(catalog,targetItem);
   const {grouped,sections}=data;
   for(const folder of sections){
     if(state.root && grouped.get(folder)[0].root!==state.root)continue;
@@ -1140,33 +1146,53 @@ function render(targetItem=null){
     button.append(document.createTextNode(folderLabel(folder)));const chev=el('span',null,'›');chev.setAttribute('aria-hidden','true');button.append(chev);button.onclick=()=>openFolder(folder);title.append(button);section.append(title);
     const parts=folder.split('/');if(parts.length>1){section.append(el('p','section-path',parts.slice(0,-1).join(' / ')));}else{section.append(el('p','section-path',' '));}
     const container=el('div',state.view==='list'?'video-list':'carousel');
+    container.dataset.folder=folder;
     const videos=grouped.get(folder);
     layoutCards(container,videos,targetItem);
     section.append(container);catalog.append(section);
   }
 }
+// The shelf is a second view of the same objects. No additional catalogue rows.
+function addFavoriteShelf(catalog,target){
+  const items=favoriteItems().sort(compareVideos);
+  if(!items.length)return;
+  const section=el('section','catalog-section favorite-shelf');
+  const title=el('h2'),button=el('button','section-title',tr('favorites'));
+  button.type='button';button.onclick=showFavorites;
+  const arrow=el('span',null,'›');arrow.setAttribute('aria-hidden','true');
+  button.append(arrow);title.append(button);
+  const row=el('div','carousel');
+  layoutCards(row,items,target,true);
+  section.append(title,row);catalog.append(section);
+}
 // One lightweight, correctly sized position per title keeps the scrollbar,
 // horizontal offsets, accessibility order and direct jumps stable. Only nearby
 // positions own artwork, listeners and a poster request.
-const slots=new WeakMap();
+const slots=new WeakMap(),shelfSlots=new WeakSet();
+function slotCard(slot,item){
+  return state.cards.get(item.id)?.find(card=>card.slot===slot);
+}
 let eagerCards=0;
 function fillSlot(slot){
   const item=slots.get(slot);
-  if(!item || state.cards.has(item.id))return;
+  if(!item || slotCard(slot,item))return;
   slot.className='video-card';
   slot.removeAttribute('tabindex');slot.removeAttribute('aria-label');
   makeCard(item,slot);
 }
 function releaseSlot(slot){
   const item=slots.get(slot);
-  if(!item || !state.cards.has(item.id) || slot.contains?.(document.activeElement) ||
+  const card=item && slotCard(slot,item);
+  if(!card || slot.contains?.(document.activeElement) ||
      (actions.open && slot.contains?.(actionAnchor)))return;
-  const image=state.cards.get(item.id)[0].image;
+  const {image}=card;
   if(inlinePreview?.image===image)stopInlinePreview();
   posterObserver?.unobserve(image);viewportObserver?.unobserve(image);
   posterTargets.delete(image);
-  nearby.delete(item);visible.delete(item);probes.get(item)?.abort();
-  state.cards.delete(item.id);
+  const cards=state.cards.get(item.id);
+  cards.splice(cards.indexOf(card),1);
+  if(!cards.length)state.cards.delete(item.id);
+  updatePresence(image,item,false,false);
   slot.replaceChildren();placeholder(slot,item);
 }
 function placeholder(slot,item){
@@ -1180,13 +1206,12 @@ const slotObserver='IntersectionObserver' in window ? new IntersectionObserver(e
     if(entry.isIntersecting)fillSlot(slot);else releaseSlot(slot);
   }
 },{rootMargin:'650px 600px',scrollMargin:'0px 450px'}) : null;
-function layoutCards(container,items,target){
+function layoutCards(container,items,target,shelf=false){
   for(const item of items){
-    if(!slotObserver){
-      const card=makeCard(item);slots.set(card,item);container.append(card);continue;
-    }
     const slot=el('article','video-card');
+    if(shelf)shelfSlots.add(slot);
     slots.set(slot,item);container.append(slot);
+    if(!slotObserver){makeCard(item,slot);continue;}
     if(item===target || eagerCards<24){
       eagerCards++;fillSlot(slot);
     }else placeholder(slot,item);
@@ -1197,21 +1222,33 @@ $('catalog').addEventListener('focusin',event=>{
   const slot=event.target;
   const item=slots.get(slot);
   if(!item)return;
-  fillSlot(slot);state.cards.get(item.id)?.[0].image.focus({preventScroll:true});
+  fillSlot(slot);slotCard(slot,item)?.image.focus({preventScroll:true});
 });
 let inlinePreview=null;
 const posterTargets=new WeakMap(),visible=new Set(),nearby=new Set(),probes=new Map();
+// A film can be on screen twice. Only cancel its shared artwork work when
+// the last visible or nearby instance has left its observer's range.
+const nearImages=new WeakSet(),visibleImages=new WeakSet();
+function updatePresence(image,item,near,inView){
+  const cards=state.cards.get(item.id)||[];
+  if(near!==undefined){
+    if(near)nearImages.add(image);else nearImages.delete(image);
+    if(cards.some(c=>nearImages.has(c.image)))nearby.add(item);
+    else{nearby.delete(item);probes.get(item)?.abort();}
+  }
+  if(inView!==undefined){
+    if(inView)visibleImages.add(image);else visibleImages.delete(image);
+    if(cards.some(c=>visibleImages.has(c.image)))visible.add(item);else visible.delete(item);
+  }
+}
 const posterObserver = 'IntersectionObserver' in window ? new IntersectionObserver(entries=>{
   for(const entry of entries){
     const item=posterTargets.get(entry.target);
     if(!item || !entry.target.isConnected)continue;
+    updatePresence(entry.target,item,entry.isIntersecting);
     if(entry.isIntersecting){
-      nearby.add(item);
       if(!item.poster || item.verified)queuePoster(item);
       else verifyExisting(item);
-    }else{
-      nearby.delete(item);visible.delete(item);
-      probes.get(item)?.abort();
     }
   }
   runPosterQueue();
@@ -1220,7 +1257,7 @@ const viewportObserver=posterObserver?new IntersectionObserver(entries=>{
   for(const entry of entries){
     const item=posterTargets.get(entry.target);
     if(!item || !entry.target.isConnected)continue;
-    if(entry.isIntersecting)visible.add(item);else visible.delete(item);
+    updatePresence(entry.target,item,undefined,entry.isIntersecting);
   }
   runPosterQueue();
 }):null;
@@ -1485,8 +1522,8 @@ function makeCard(item,card=el('article','video-card')){
     if(item.demo && inlinePreview?.image===image)stopInlinePreview();
   });
   image.addEventListener('contextmenu',e=>{e.preventDefault();if(!held){held=true;startInlinePreview(item,image);setTimeout(()=>{held=false;},700);}});
-  image.addEventListener('click',()=>{if(held){held=false;return;}openPlayer(item);});
-  const meta=el('div','video-meta'),wrap=el('div','title-wrap'),title=el('button','video-title',item.name);title.type='button';title.onclick=()=>openPlayer(item);
+  image.addEventListener('click',()=>{if(held){held=false;return;}openPlayer(item,image);});
+  const meta=el('div','video-meta'),wrap=el('div','title-wrap'),title=el('button','video-title',item.name);title.type='button';title.onclick=()=>openPlayer(item,image);
   const sub=el('div','video-subline');
   const path=folderLabel(item.folder,state.favorites);
   const label=el('span','folder-name',item.unavailable?tr('favUnavailable')+' · '+path:path);
@@ -1506,7 +1543,7 @@ function makeCard(item,card=el('article','video-card')){
   more.append(icon('dotsGlyph'));more.onclick=()=>showActions(item,more);
   meta.append(wrap);
   let heart=null;
-  if(state.view==='list'){
+  if(state.view==='list' && !shelfSlots.has(card)){
     heart=el('button','icon-button list-heart heart');heart.type='button';
     heart.append(icon('heartGlyph'));paintHeart(heart,item);
     heart.onclick=()=>toggleFavorite(item);
@@ -1514,7 +1551,7 @@ function makeCard(item,card=el('article','video-card')){
   }
   if(!item.demo)meta.append(more);
   card.append(image,meta);
-  if(!state.cards.has(item.id))state.cards.set(item.id,[]);state.cards.get(item.id).push({image,duration,heart});
+  if(!state.cards.has(item.id))state.cards.set(item.id,[]);state.cards.get(item.id).push({image,duration,heart,slot:card});
   if(item.poster && item.verified)updateCards(item);else watchArtwork(image,item);
   return card;
 }
@@ -1674,7 +1711,9 @@ async function toggleFavorite(item){
     paintHeart($('playerFavorite'),item);
     if(!state.locked)cinemaPlayer.notice(key);
   }else if(!state.locked)toast(tr(key));
-  if(!state.currentVideo && (item.detached || state.favorites)){
+  const overview=!state.folder && !state.query && !state.favorites;
+  if(state.currentVideo && overview)shelfChanged=true;
+  if(!state.currentVideo && (item.detached || state.favorites || overview)){
     const pos=capturePosition(null);
     render();restorePosition(pos);
   }
@@ -1799,12 +1838,22 @@ const cinemaPlayer=createReelPlayer({$,icon,tr,store,formatTime,showDialog,close
   save:saveArtwork,close:closePlayer,onMetadata:item=>{updateCards(item);if(durationSort() && catalogIndex)catalogIndex.order=null;},onStarted:played});
 // Preserve the underlying scroll containers even when opening a full-screen
 // dialog changes the scrollbar width or the browser restores an old focus.
-let playerOrigin=null,returnGeneration=0;
-function capturePosition(item){
-  const image=item && state.cards.get(item.id)?.[0]?.image;
+let playerOrigin=null,returnGeneration=0,shelfChanged=false;
+function rowPositions(){
+  return new Map(Array.from(document.querySelectorAll('.carousel'),row=>[row.dataset?.folder,row.scrollLeft]));
+}
+function restoreRows(rows){
+  if(!rows?.size)return;
+  document.querySelectorAll('.carousel').forEach(row=>{
+    const x=rows.get(row.dataset?.folder);
+    if(x!==undefined && row.scrollLeft!==x)row.scrollLeft=x;
+  });
+}
+function capturePosition(item,origin){
+  const image=origin || item && state.cards.get(item.id)?.[0]?.image;
   return {generation:++returnGeneration,root:state.root,folder:state.folder,query:state.query,
     y:window.scrollY||0,chips:$('chips').scrollLeft||0,anchor:image?.closest?.('.video-card'),
-    rows:Array.from(document.querySelectorAll('.carousel'),row=>row.scrollLeft)};
+    rows:rowPositions()};
 }
 function restorePosition(pos){
   if(!pos)return;
@@ -1812,9 +1861,7 @@ function restorePosition(pos){
     if(pos.generation!==returnGeneration || state.currentVideo || pos.root!==state.root ||
        pos.folder!==state.folder || pos.query!==state.query)return;
     $('chips').scrollLeft=pos.chips;
-    if(pos.rows.length)document.querySelectorAll('.carousel').forEach((row,i)=>{
-      if(pos.rows[i]!==undefined && row.scrollLeft!==pos.rows[i])row.scrollLeft=pos.rows[i];
-    });
+    restoreRows(pos.rows);
     if((window.scrollY||0)!==pos.y)window.scrollTo({top:pos.y,behavior:'instant'});
     if(pos.anchor?.isConnected && pos.anchor.getBoundingClientRect){
       const box=pos.anchor.getBoundingClientRect();
@@ -1824,12 +1871,12 @@ function restorePosition(pos){
   apply();
   window.requestAnimationFrame?.(()=>{apply();window.requestAnimationFrame?.(apply);});
 }
-function openPlayer(item){
+function openPlayer(item,origin){
   if(!!state.demo!==!!item.demo)return;
   if(state.locked || state.currentVideo)return;
   if(item.unavailable){toast(tr('favUnavailable'));return;}
   if(!item.file){if(connecting){toast(tr('autoBusy'));return;}if(!hasFolder(item))pickOriginals(item);else requestRefresh(true,true,item);return;}
-  playerOrigin=capturePosition(item);state.currentVideo=item;
+  playerOrigin=capturePosition(item,origin);state.currentVideo=item;
   document.documentElement.dataset.player='active';
   document.querySelector?.('meta[name=theme-color]')?.setAttribute('content','#000000');
   document.querySelector?.('meta[name=apple-mobile-web-app-status-bar-style]')?.setAttribute('content','black-translucent');
@@ -1850,8 +1897,8 @@ function closePlayer(){
   applySettings();
   if(state.demo){$('demoDock').append(coach);paintCoach();}
   const pos=playerOrigin;playerOrigin=null;
-  if(reconnectDirty || (state.favorites && !movie?.favorite) || state.sort==='recent' || durationSort())render();
-  reconnectDirty=false;
+  if(shelfChanged || reconnectDirty || (state.favorites && !movie?.favorite) || state.sort==='recent' || durationSort())render();
+  shelfChanged=reconnectDirty=false;
   restorePosition(pos);
   runPosterQueue();
 }
@@ -1893,7 +1940,40 @@ function allowBackdrop(panel){
 for(const panel of [settingsPanel,$('addDialog'),$('manageDialog')])allowBackdrop(panel);
 $('settingsButton').onclick=()=>{if(state.demo)return demoNotice();renderPinSettings();showDialog($('settingsDialog'));$('settingsContent').scrollTop=0;};$('back').onclick=goBack;
 let searchTimer,pendingSearch=false;
-$('searchInput').addEventListener('input',e=>{state.query=e.target.value;clearTimeout(searchTimer);pendingSearch=true;searchTimer=setTimeout(()=>{if(!actions.open)render();},120);});
+const searchField=$('searchInput');
+// Blur occurs between pointerdown and click. Keep the destination still until
+// the click is delivered, even when the keyboard closes on a narrow screen.
+let searchRelease;
+function releaseSearch(){
+  clearTimeout(searchRelease);
+  delete document.documentElement.dataset.searchHold;
+}
+window.addEventListener?.('pointerdown',event=>{
+  if(document.activeElement===searchField && !searchField.value && event.target!==searchField){
+    clearTimeout(searchRelease);
+    document.documentElement.dataset.searchHold='1';
+  }
+},true);
+window.addEventListener?.('pointerup',()=>{
+  if(document.documentElement.dataset.searchHold)searchRelease=setTimeout(releaseSearch,400);
+},true);
+window.addEventListener?.('pointercancel',releaseSearch,true);
+window.addEventListener?.('click',releaseSearch,true);
+window.addEventListener?.('blur',releaseSearch);
+
+searchField.addEventListener('input',event=>{
+  state.query=event.target.value;
+  clearTimeout(searchTimer);pendingSearch=true;
+  if(!state.query && !event.isComposing)searchField.blur?.();
+  searchTimer=setTimeout(()=>{if(!actions.open)render();},120);
+});
+searchField.addEventListener('keydown',event=>{
+  if(event.key!=='Enter' || event.isComposing || event.keyCode===229)return;
+  event.preventDefault();
+  searchField.blur();
+  if(pendingSearch && !actions.open)render();
+});
+searchField.addEventListener('search',()=>searchField.blur());
 $('viewButton').onclick=()=>setView(state.view==='grid'?'list':'grid');
 $('libraryButton').onclick=e=>{e.stopPropagation();closeSort();toggleLibraryMenu($('libraryMenu').hidden);};
 document.addEventListener('click',e=>{if(!e.target.closest('.menu-wrap'))toggleLibraryMenu(false);});

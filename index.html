@@ -56,7 +56,6 @@
     </div>
   </div>
   <div class="toolbar-trailing">
-    <label class="search-shell" id="searchShell"><svg><use href="#search"/></svg><span class="sr-only" data-i="searchVideos">Videos suchen</span><input id="searchInput" type="search" data-i-placeholder="search" placeholder="Suchen" autocomplete="off" enterkeyhint="search"></label>
     <div class="action-group">
       <button class="icon-button" id="viewButton" data-i-aria-label="listView" aria-label="Zur Listenansicht wechseln" data-i-title="view" title="Ansicht ändern"><svg><use href="#list"/></svg></button>
       <button class="icon-button" id="sortButton" data-i-aria-label="sort" aria-label="Sortieren" data-i-title="sort" title="Sortieren" aria-expanded="false" aria-haspopup="menu" aria-controls="sortMenu"><svg aria-hidden="true"><use href="#sortingGlyph"/></svg></button>
@@ -75,6 +74,7 @@
         <button id="sortLong" role="menuitemradio" aria-checked="false" tabindex="-1"><svg aria-hidden="true"><use href="#tickGlyph"/></svg><span><span data-i="sortLength">Videodauer</span><small data-i="longFirst">Längste zuerst</small></span></button>
       </div>
     </div>
+    <label class="search-shell" id="searchShell"><svg aria-hidden="true"><use href="#search"/></svg><span class="sr-only" data-i="searchVideos">Videos suchen</span><input id="searchInput" type="search" data-i-placeholder="search" placeholder="Suchen" autocomplete="off" enterkeyhint="search"></label>
   </div>
 </header>
 <div id="installNote" role="status" hidden></div>
@@ -187,7 +187,7 @@
     <button class="text-button" id="openLicence" data-i="licences">Lizenzen</button>
     <button class="text-button" id="resetOpen" data-i="resetTitle">Alle ReelAttic-Daten löschen</button>
   </div>
-  <div class="settings-block" id="offlinePanel"><h3>WebApp · <span id="appVersion">1.13.1</span></h3><p class="muted" id="updateStatus" role="status"></p><button id="updateCheck" class="text-button" data-i="checkUpdate">Auf Updates prüfen</button><button id="updateApply" class="primary-button" data-i="applyUpdate" hidden>Jetzt aktualisieren</button><p class="muted" id="offlineStatus" data-i="checking">Offline-Start wird geprüft …</p></div>
+  <div class="settings-block" id="offlinePanel"><h3>WebApp · <span id="appVersion">1.14.0</span></h3><p class="muted" id="updateStatus" role="status"></p><button id="updateCheck" class="text-button" data-i="checkUpdate">Auf Updates prüfen</button><button id="updateApply" class="primary-button" data-i="applyUpdate" hidden>Jetzt aktualisieren</button><p class="muted" id="offlineStatus" data-i="checking">Offline-Start wird geprüft …</p></div>
   </div>
 </dialog>
 <dialog id="movieActions" class="movie-actions" aria-label="Video">
@@ -288,7 +288,7 @@
 <article lang="de" id="privacyPage" hidden>
 <h3>Datenschutzerklärung – ReelAttic</h3>
 <p>Stand: 27. Dezember 2026</p>
-<p>Geltungsbereich: ReelAttic 1.13.1 (WebApp über GitHub Pages und lokale HTML-Ausgabe)</p>
+<p>Geltungsbereich: ReelAttic 1.14.0 (WebApp über GitHub Pages und lokale HTML-Ausgabe)</p>
 <h4>1. Verantwortlicher und Kontakt</h4>
 <p>Verantwortlich für die Datenverarbeitung im Zusammenhang mit ReelAttic ist der unter <a href="#noticePage" data-notice>„Rechtliche Hinweise“</a> genannte Betreiber. Die Kontaktinformationen für Datenschutzanfragen und die Ausübung von Betroffenenrechten sind den <a href="#noticePage" data-notice>„Rechtlichen Hinweisen“</a> zu entnehmen.</p>
 <h4>2. Zweck und Nutzung</h4>
@@ -354,12 +354,12 @@
 </article>
 <article lang="de" id="licencePage" hidden>
 <h3>Lizenzen und Urheberrechte</h3>
-<p>Stand: 27. Dezember 2026 · ReelAttic 1.13.1</p>
+<p>Stand: 27. Dezember 2026 · ReelAttic 1.14.0</p>
 <h4>Über ReelAttic</h4>
 <p>ReelAttic ist ein unabhängiges, nicht kommerzielles Softwareprojekt für die persönliche Verwaltung und Wiedergabe eigener Videos.</p>
 <p>Für den projektspezifischen Programmcode, die Gestaltung und die Projektinhalte wird keine allgemeine Open-Source-Lizenz eingeräumt. Soweit Rechte daran bestehen, bleiben diese den jeweiligen Rechteinhabern vorbehalten. Gesetzlich zulässige Nutzungen und die für die auf GitHub öffentlich bereitgestellten Inhalte geltenden GitHub-Nutzungsbedingungen bleiben unberührt.</p>
 <h4>Software und Schriftarten</h4>
-<p>ReelAttic verwendet HTML, CSS, JavaScript und die Funktionen des jeweiligen Browsers und Betriebssystems. In Version 1.13.1 sind keine separat eingebundenen Drittanbieter-Softwarebibliotheken oder mitgelieferten Schriftdateien identifiziert. Die Darstellung verwendet die auf dem Gerät verfügbaren Systemschriften.</p>
+<p>ReelAttic verwendet HTML, CSS, JavaScript und die Funktionen des jeweiligen Browsers und Betriebssystems. In Version 1.14.0 sind keine separat eingebundenen Drittanbieter-Softwarebibliotheken oder mitgelieferten Schriftdateien identifiziert. Die Darstellung verwendet die auf dem Gerät verfügbaren Systemschriften.</p>
 <p>Die Rechte an Browsern, Betriebssystemen, Systemschriften und deren Bestandteilen verbleiben bei den jeweiligen Rechteinhabern.</p>
 <h4>Symbole und Gestaltung</h4>
 <p>Die Benutzeroberfläche verwendet lokal definierte SVG-Symbole sowie das ReelAttic-Filmstreifenmotiv als App-Symbol. Die Rechte an geschützten Gestaltungselementen verbleiben bei den jeweiligen Rechteinhabern.</p>

@@ -520,3 +520,25 @@ html[data-player=active] #playerDialog{
  .video-list .video-meta{gap:0}
  .movie-top{gap:5px}
 }
+
+/* Search keeps a real, directly tappable search input in both states. */
+.topbar{--tool-size:52px}
+.search-shell{height:var(--tool-size);border-radius:18px;position:relative}
+.search-shell input{height:100%;margin:0;padding:0}
+.search-shell svg{pointer-events:none}
+:root:not([data-search-hold]) .search-shell:has(input:placeholder-shown):not(:focus-within){
+ width:var(--tool-size);justify-self:end;justify-content:center;padding:0;color:var(--text)
+}
+:root:not([data-search-hold]) .search-shell:has(input:placeholder-shown):not(:focus-within) input{
+ position:absolute;inset:0;cursor:text;appearance:none;border-radius:inherit
+}
+.search-shell:not(:focus-within) input:placeholder-shown::placeholder{color:transparent}
+@media(max-width:740px){.topbar{--tool-size:50px}}
+@media(max-width:600px){
+ :root:not([data-search-hold]) .topbar:has(.search-shell input:placeholder-shown:not(:focus)){
+   grid-template-columns:minmax(0,1fr) var(--tool-size);column-gap:8px
+ }
+ :root:not([data-search-hold]) .topbar:has(.search-shell input:placeholder-shown:not(:focus)) .toolbar-leading{grid-column:1/-1;grid-row:1}
+ :root:not([data-search-hold]) .topbar:has(.search-shell input:placeholder-shown:not(:focus)) .action-group{grid-column:1;grid-row:2;justify-self:end}
+ :root:not([data-search-hold]) .search-shell:has(input:placeholder-shown):not(:focus-within){grid-column:2;grid-row:2}
+}

@@ -3,6 +3,7 @@
 Im Repository mit Node.js 24 ausführen. Für die zusätzliche Prüfung der Einzeldatei ihren aktuellen Pfad angeben.
 
     node --test qa/catalog.mjs
+    node qa/icons.mjs /pfad/zur/ReelAttic.html
     node qa/privacy.mjs
     node qa/privacy.mjs /pfad/zur/ReelAttic.html
 
@@ -43,3 +44,9 @@ Beide Ausgaben mit synthetischen Testfilmen prüfen. Umgebung, Berechtigung und 
 - RA-010 · Dateiauswahl laden, neu starten, Suche fokussieren und zur Verbindungsaktion scrollen. Deren Oberkante muss unter der Chipleiste und die Unterkante im sichtbaren Bereich liegen. Aktion auslösen und abbrechen. Bei vollständigem Zugriff verschwindet die Statuszeile. Alle Designs sowie Tastatur und Rotation am iPad prüfen.
 - RA-008 · Zwei Ordner mit Unterordnern hinzufügen, offline neu starten und per PIN entsperren. Bei zwei lesbaren gespeicherten Ordnerverweisen beide Filme ohne Auswahl abspielen. Eine langsame Quelle darf den zweiten Ordner nicht aufhalten. Während der Verbindung einen verfügbaren Film starten und wieder schließen. Danach den zweiten abspielen.
 - Bei erforderlicher Freigabe erst nach gezielter Nutzeraktion nachfragen. Ablehnung darf keine Schleife auslösen. Teilzugriff, deaktivierte Automatik, unveränderte Favoriten und Fortschritt prüfen. Ohne wiederverwendbaren Verweis den Originalordner gezielt erneut wählen. Nur bei einer eindeutig adressierten, vollständig passenden Auswahl entfällt die zweite Bestätigung. Bei gleichnamigen Quellen oder Abweichungen die Zuordnung prüfen. Ein wiederhergestellter Katalog allein ist kein Nachweis für Dateizugriff.
+
+## Nachtests ab 1.14.0
+
+- RA-019 · Quelle ist die am 27.12.2026 freigegebene quadratische Vorlage „Vergrößertes schwarzes Filmstreifen-Logo.png“ (SHA-256 7ec7cd2c13a75193bbf1a9d40a4ab96273362be361bf1c7083960802e6470af2). Für die spätere native App dasselbe Original verwenden. Im Web 180, 192 und 512 px ohne Beschnitt mit Lanczos abgeleitet. Favicon und Apple-Touch-Icon in der HTML-Datei eingebettet. Nach Update und Offline-Neustart auch bei bestehender Homescreen-Installation prüfen. Keinen Speicher löschen.
+- RA-020 · Suche und Aktionsgruppe im geschlossenen Zustand oben und unten ausrichten. Lupe antippen, live suchen, Enter drücken, Treffer und Suchtext kontrollieren. Fokus muss enden. Erneut tippen, löschen, leere Suche absenden und ohne Zwischentipp eine Aktion auslösen. Schmale Fenster ab 320 px sowie beide Ausrichtungen, alle Designs und VoiceOver prüfen.
+- RA-021 · Zwei Mediatheken mit Unterordnern und einem echten Ordner „Favoriten“ verwenden. Die zusätzliche Reihe in Alle zeigt die markierten Videos der aktuellen Auswahl, zusätzlich zu den bisherigen Ordnern. Menü, Liste, Player, letzte Entfernung, Sortierung, Vorschau, Ordnerwechsel, Rückkehr und horizontales Scrollen prüfen. Nach Neuverbindung, Aktualisierung und Offline-Neustart genau ein Katalogeintrag je Original. Gesperrte App und Demo bleiben getrennt.
