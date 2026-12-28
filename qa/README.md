@@ -1,3 +1,9 @@
+# Entwicklungstests für 1.15.1
+
+Ergänzung zur Anleitung für 1.15.0. Die Befehle und die Testumgebung gelten weiterhin. Die Freigabeprüfung erwartet 259 Testfälle einschließlich B015 und B016. Die beiden neuen Fälle starten die gebauten Dateien ohne den App-Adapter. Sie halten eine unabhängige IndexedDB-Transaktion offen, wählen B aus und versuchen erneut, Hinzufügen zu öffnen. Nach dem Abschluss testen sie Dialogabbruch, einen erzwungenen Schreibabbruch bei C, erneute Auswahl und Neustart. Das Verfahren prüft den zuletzt gemeldeten Fehler RA-024 in beiden Varianten. Die simulierte nächste Updateversion ist 1.15.2. Die erneute Upgradeprüfung zielt auf 1.15.1.
+
+Die Ergebnisse für 1.15.1 stehen unter qa/evidence/1.15.1. Die Dateien unmittelbar in qa/evidence dokumentieren weiterhin den Stand 1.15.0.
+
 # Entwicklungstests für 1.15.0
 
 ## Frischer Projektstand

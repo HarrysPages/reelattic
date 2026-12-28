@@ -164,7 +164,11 @@ function applySettings() {
   $('viewButton').replaceChildren(icon(state.view==='grid'?'list':'grid'));
 }
 function setView(value) {state.view=value;if(!state.demo)store.set('view',value);applySettings();render();}
-function presentAdd() {if(state.demo)return demoNotice(); if(state.restoring){toast(tr('loading'));return;}showDialog($('addDialog')); }
+function presentAdd(){
+  if(state.demo)return demoNotice();
+  if(selectionBusy())return;
+  showDialog($('addDialog'));
+}
 // Display roots are unique local labels. Only the source ID and the path within
 // that source identify a movie. Never infer the parent path from a folder name.
 let sourceSerial=0,pendingImport=null;
@@ -422,9 +426,17 @@ function* planImport(entries,fallbackRoot,fromDirectory,refreshName,handle,known
   return {changes:ctx.changes,removed:ctx.removed,refreshRoot:ctx.refreshRoot,batches:ctx.batches,
     handle,relink,noPaths:fromDirectory && loose.size>0,selected:loose.size+folders.size>0};
 }
-let importJob=null;
+let importJob=null,readingSelection=false;
+// Guard before opening a picker. Never accept a selection and silently drop
+// it just because an earlier IndexedDB transaction has not completed.
+function selectionBusy(){
+  if(importJob || readingSelection || state.scanning){toast(tr('importBusy'));return true;}
+  if(state.restoring || favoriteWrites.size){toast(tr('loading'));return true;}
+  return false;
+}
 function addFiles(entries,fallbackRoot='',fromDirectory=false,refreshName=null,handle=null,knownId=null,relink=null){
-  if(window.reelErasing || state.demo || importJob)return;
+  if(window.reelErasing || state.demo)return;
+  if(importJob)return toast(tr('importBusy'));
   if(favoriteWrites.size)return toast(tr('loading'));
   if(state.locked || pendingImport || state.currentVideo || state.restoring)return;
   return continueImport(planImport(entries,fallbackRoot,fromDirectory,refreshName,handle,knownId,relink));
@@ -597,9 +609,16 @@ async function readFolderHandle(handle, prefix=handle.name, output=[]) {
 }
 async function chooseFolder(){if(state.demo)return demoNotice();
   closeDialog($('addDialog'));
+  if(selectionBusy())return;
   if(typeof window.showDirectoryPicker==='function') {
-    try {const handle=await window.showDirectoryPicker({mode:'read'});const entries=await readFolderHandle(handle);return addFiles(entries,handle.name,true,null,handle);}
+    readingSelection=true;
+    try{
+      const handle=await window.showDirectoryPicker({mode:'read'});
+      const entries=await readFolderHandle(handle);
+      return addFiles(entries,handle.name,true,null,handle);
+    }
     catch(e){if(e.name!=='AbortError')toast(tr('readFail'));}
+    finally{readingSelection=false;}
   } else {
     $('folderInput').value='';$('folderInput').click();
   }
@@ -818,6 +837,7 @@ function showConnection(){
 }
 function pickOriginals(target=null){if(state.demo)return demoNotice();
   if(state.locked || connecting || state.currentVideo || pendingImport)return;
+  if(selectionBusy())return;
   const input=$('filesInput');input.relink={target};input.value='';input.click();
 }
 // Reopen only known catalogue paths. No permissions prompt, source guessing or deletion.
@@ -970,6 +990,7 @@ async function pickRefresh(relink,valid){
 }
 async function requestRefresh(pickOnly=false,connectOnly=false,target=null,sourceId=target?.sourceId){
   if(state.demo)return demoNotice();
+  if(importJob || readingSelection)return toast(tr('importBusy'));
   if(!canRefresh())return;
   if(connecting)return toast(tr('autoBusy'));
   $('refreshChoice').hidden=true;
@@ -1136,7 +1157,7 @@ $('manageSettings').onclick=()=>{
 $('manageAdd').onclick=()=>{closeDialog($('manageDialog'));presentAdd();};
 function removeAssignment({root,path}){
   sourceVisit++;
-  if(importJob)return toast(tr('loading'));
+  if(importJob)return toast(tr('importBusy'));
   if(state.demo)return;
   if(state.locked || state.currentVideo || state.scanning || pendingImport || !$('removeDialog').open)return;
   closeDialog($('removeDialog'));closeDialog($('manageDialog'));
@@ -1929,7 +1950,7 @@ async function applyFavorite(item,request,prior){
 }
 // Record the desired state at tap time. Only one write per title can be outstanding.
 function toggleFavorite(item){
-  if(importJob)return toast(tr('loading'));
+  if(importJob)return toast(tr('importBusy'));
   if(!item || item.detached || state.locked || window.reelErasing || !state.items.includes(item))return;
   const prior=favoriteWrites.get(item);
   const request={value:!(prior?.value ?? item.favorite),menu:actionItem===item};
@@ -2091,7 +2112,7 @@ function restorePosition(pos){
   window.requestAnimationFrame?.(()=>{apply();window.requestAnimationFrame?.(apply);});
 }
 function openPlayer(item,origin){
-  if(importJob)return toast(tr("loading"));
+  if(importJob)return toast(tr('importBusy'));
   if(!!state.demo!==!!item.demo)return;
   if(state.locked || state.currentVideo)return;
   if(item.unavailable){toast(tr('favUnavailable'));return;}
@@ -2135,7 +2156,11 @@ function pickFiles(event,consume){
 }
 $('refreshInput').addEventListener('change',e=>pickFiles(e,(files,relink)=>refreshFolder(files,'',null,null,relink)));
 $('emptyAdd').onclick=presentAdd;$('addButton').onclick=presentAdd;$('chooseFolder').onclick=chooseFolder;
-$('chooseFiles').onclick=()=>{closeDialog($('addDialog'));$('filesInput').relink=null;$('filesInput').value='';$('filesInput').click();};
+$('chooseFiles').onclick=()=>{
+  closeDialog($('addDialog'));
+  if(selectionBusy())return;
+  $('filesInput').relink=null;$('filesInput').value='';$('filesInput').click();
+};
 $('filesInput').addEventListener('change',e=>pickFiles(e,(files,relink)=>addFiles(files,'',false,null,null,null,relink)));
 $('folderInput').addEventListener('change',e=>pickFiles(e,files=>addFiles(files,'',true)));
 // The native modal blocks underlying controls until the final click is consumed.
@@ -2211,7 +2236,7 @@ $('clearLibrary').onclick=async()=>{
   showDialog($('removeDialog'));
 };
 async function clearConfirmed(){
-  if(importJob)return toast(tr('loading'));
+  if(importJob)return toast(tr('importBusy'));
   if(state.demo)return;
   if(state.locked || state.scanning || !$('manageDialog').open || !$('removeDialog').open)return;
   closeDialog($('removeDialog'));closeDialog($('manageDialog'));

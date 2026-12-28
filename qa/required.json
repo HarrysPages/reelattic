@@ -268,6 +268,8 @@
   "Web · same title · list, menu, player · delayed writes, failure and retry",
   "HTML · same title · list, menu, player · delayed writes, failure and retry",
   "Web · twenty preview, playback and source cycles · release blob URLs",
-  "HTML · twenty preview, playback and source cycles · release blob URLs"
+  "HTML · twenty preview, playback and source cycles · release blob URLs",
+  "Web · RA-024 · slow import, guarded selection, cancel, abort, retry and reload",
+  "HTML · RA-024 · slow import, guarded selection, cancel, abort, retry and reload"
  ]
 }

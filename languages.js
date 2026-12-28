@@ -363,6 +363,13 @@ const strings={
   "Sblocca",
   "Desbloquear"
  ],
+ "importBusy": [
+  "Import läuft. Bitte warte, bis er abgeschlossen ist.",
+  "Import in progress. Please wait until it finishes.",
+  "Importation en cours. Merci de patienter.",
+  "Importazione in corso. Attendi il completamento.",
+  "Importación en curso. Espera a que termine."
+ ],
  "loading": [
   "Katalog wird geladen …",
   "Loading library…",

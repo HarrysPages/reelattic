@@ -16,13 +16,13 @@ globalThis.lab={state,addFiles,planImport,store,persistence,autoConnect,requestR
   }
  }
 };`;
-async function start(root,local,setup){
+async function start(root,local,setup,plain=false){
  const tmp=fs.mkdtempSync(path.join(process.cwd(),'lab-'));
  fs.cpSync(path.join(root,'dist'),tmp,{recursive:true});
- fs.appendFileSync(tmp+'/app.js',adapter);
+ if(!plain)fs.appendFileSync(tmp+'/app.js',adapter);
  const html=fs.readFileSync(path.join(root,'local.html'),'utf8');
  const end=html.lastIndexOf('</script>');
- fs.writeFileSync(tmp+'/index-local.html',html.slice(0,end)+adapter+html.slice(end));
+ fs.writeFileSync(tmp+'/index-local.html',plain?html:html.slice(0,end)+adapter+html.slice(end));
  const server=http.createServer((req,res)=>{
   const n=path.basename(req.url.split('?')[0])||'index.html';
   if(!/^[a-zA-Z0-9._-]+$/.test(n)||!fs.statSync(tmp+'/'+n,{throwIfNoEntry:false})?.isFile()){res.writeHead(404);res.end();return}
@@ -45,7 +45,7 @@ async function start(root,local,setup){
  if(setup)await setup(p);
  const hits=new Set();
  const save=async()=>{for(const id of await p.evaluate(()=>[...__hits]))hits.add(id)};
- const load=async()=>{await p.waitForFunction(()=>window.lab&&!lab.state.restoring)};
+ const load=async()=>{await p.waitForFunction(raw=>raw?!document.querySelector('#refreshButton').disabled:window.lab&&!lab.state.restoring,plain)};
  const reload=async()=>{await save();await p.reload();await load()};
  async function finish(){
   try{await p.waitForTimeout(120);await save();if(hits.size)fs.writeFileSync('hits-'+path.basename(tmp)+'.json',JSON.stringify([...hits]));assert.deepEqual(errors,[])}

@@ -62,13 +62,13 @@ async function run(local){
   basedir=after+'/dist';await click('#settingsButton');await click('#updateCheck');await page.waitForSelector('#updateApply');
   await Promise.all([page.waitForNavigation(),click('#updateApply')]);
  }
- await page.waitForFunction(()=>document.querySelector('#settingsDialog').textContent.includes('1.15.0')&&!document.querySelector('#refreshButton').disabled);
+ await page.waitForFunction(()=>document.querySelector('#settingsDialog').textContent.includes('1.15.1')&&!document.querySelector('#refreshButton').disabled);
  assert.deepEqual(await snapshot(),original);
  await page.context().setOffline(true);await page.reload();await page.waitForSelector('.favorite-shelf');
  assert.deepEqual(await snapshot(),original);
  assert.equal(await page.locator('.favorite-shelf .video-card').count(),1);
  assert.deepEqual(errors,[]);
- console.log(local?'HTML':'Web','1.14.1 → 1.15.0 offline, 2 sources, sort, heart, progress PASS');
+ console.log(local?'HTML':'Web','1.14.1 → 1.15.1 offline, 2 sources, sort, heart, progress PASS');
  if(local)fs.unlinkSync(target);
 }
 (async()=>{

@@ -59,7 +59,7 @@ test('Update · kein Punkt ohne neuere Version, Fehler offline und Wiederholung'
  assert.equal(n.updateApply.hidden,false);
 });
 test('Update · Fehler behält Punkt, Sperre und altes Paket, erfolgreiche Installation schaltet erst nach kompletter Prüfung um',async()=>{
- const {opt,page,read,storage,maps}=mock();opt.version='1.15.1';
+ const {opt,page,read,storage,maps}=mock();opt.version='1.15.2';
  const n=await page();assert.equal(n.settingsButton.dataset.update,'yes');
  opt.corrupt=true;await n.updateApply.onclick();
  assert.equal(opt.reloads,0);assert.match(n.updateStatus.textContent,/installError/);
@@ -69,7 +69,7 @@ test('Update · Fehler behält Punkt, Sperre und altes Paket, erfolgreiche Insta
  opt.network=true;opt.corrupt=false;
  const p=n.updateApply.onclick();assert.ok(n.updateApply.disabled);await n.updateApply.onclick();await p;
  assert.equal(opt.reloads,1);
- assert.match(await (await read('')).text(),/id="appVersion">1.15.1/);
+ assert.match(await (await read('')).text(),/id="appVersion">1.15.2/);
  for(const name of Object.keys(current.files))assert.ok((await read(name)).ok);
  const after=await page(opt.version);assert.equal(after.settingsButton.dataset.update,'no');
  assert.equal(after.updateStatus.textContent,'noUpdate');assert.deepEqual([...storage],[['mediathek.pin','test'],['mediathek.sort','old']]);

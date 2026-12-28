@@ -189,3 +189,56 @@ both('twenty preview, playback and source cycles · release blob URLs',async({p}
  });
  assert.deepEqual(result,[0,0,null]);
 });
+
+// Do not inject a test adapter into the app. Hold an independent, real
+// readwrite transaction until the next attempt to add a movie.
+for(const local of [false,true])test((local?'HTML':'Web')+' · RA-024 · slow import, guarded selection, cancel, abort, retry and reload',async()=>{
+ const {p,reload,finish}=await start(process.cwd(),local,null,true);
+ const add=async name=>{
+  await p.click('#addButton');
+  const dialog=p.waitForEvent('filechooser');
+  await p.click('#chooseFiles');
+  await (await dialog).setFiles({name:name+'.mp4',mimeType:'video/mp4',buffer:require('node:fs').readFileSync('color.mp4')});
+ };
+ const titles=()=>p.locator('.video-title').allTextContents().then(v=>v.sort());
+ const ready=async n=>p.waitForFunction(n=>document.querySelectorAll('.video-title').length===n,n);
+ try{
+  await add('A');await ready(1);
+  await p.evaluate(()=>new Promise((resolve,reject)=>{
+   const open=indexedDB.open('mediathek-lokal-katalog-v1');
+   open.onerror=()=>reject(open.error);
+   open.onsuccess=()=>{
+    const db=open.result,tx=db.transaction('videos','readwrite'),os=tx.objectStore('videos');
+    let running=true;window.releaseWrite=()=>{running=false};
+    const pump=()=>{if(running)os.get('gate').onsuccess=pump};
+    tx.oncomplete=()=>db.close();pump();resolve();
+   };
+  }));
+  await add('B');await p.click('#addButton');
+  const guarded=await p.evaluate(()=>!document.querySelector('#addDialog').open&&
+   !document.querySelector('#toast').hidden&&document.querySelector('#toast').textContent.includes('Import'));
+  if(!guarded){
+   if(await p.locator('#addDialog').isVisible())await p.setInputFiles('#filesInput',{name:'C.mp4',mimeType:'video/mp4',buffer:Buffer.from('C')});
+   await p.evaluate(()=>releaseWrite());await ready(2);await reload();
+   throw Error('Selection not guarded. Reload: '+JSON.stringify(await titles()));
+  }
+  assert.deepEqual(await titles(),['A']);
+  await p.evaluate(()=>releaseWrite());await ready(2);
+  await p.click('#addButton');await p.waitForSelector('#addDialog');
+  await p.keyboard.press('Escape');await p.waitForSelector('#addDialog',{state:'hidden'});
+  assert.deepEqual(await titles(),['A','B']);
+  await p.evaluate(()=>{
+   const put=IDBObjectStore.prototype.put;
+   IDBObjectStore.prototype.put=function(record,...args){
+    const req=put.call(this,record,...args);
+    if(record.fileName==='C.mp4'){IDBObjectStore.prototype.put=put;this.transaction.abort()}
+    return req;
+   };
+  });
+  await add('C');
+  await p.waitForFunction(()=>document.querySelector('#toast').textContent.includes('nicht gespeichert'));
+  assert.deepEqual(await titles(),['A','B']);
+  await add('C');await ready(3);await reload();
+  assert.deepEqual(await titles(),['A','B','C']);
+ }finally{await finish()}
+});
