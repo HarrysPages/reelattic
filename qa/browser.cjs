@@ -312,6 +312,7 @@ both('RA-030 · offline backup, merge, duplicate, replace, failure and retry',as
  await p.click('#backupReplace');await p.click('#backupCancel');
  assert.deepEqual(await flags(p),[true,false,true]);
  for(const replace of [false,true]){
+  await openSettings(p);
   await preview(p,data);
   if(replace)await p.click('#backupReplace');
   const before=await flags(p);
@@ -324,11 +325,13 @@ both('RA-030 · offline backup, merge, duplicate, replace, failure and retry',as
    };
   });
   await p.click('#backupMain');await p.waitForSelector('#backupFeedback:not(:empty)');
+  assert.equal(await p.isVisible('#settingsDialog'),false);
+  assert.equal(await p.evaluate(()=>document.activeElement.id),'backupTitle');
   assert.deepEqual(await flags(p),before);
   assert.deepEqual(await p.evaluate(async()=> (await lab.records()).filter(x=>x.fileName).map(r=>r.favorite).sort()),[...before].sort());
   await submit(p);assert.deepEqual(await flags(p),[true,true,!replace]);
  }
- await closeSettings(p);
+ assert.equal(await p.evaluate(()=>document.activeElement.id),'main');
  assert.equal(await p.locator('.favorite-shelf .video-card').count(),2);
  await reload();assert.deepEqual(await flags(p),[true,true,false]);
  assert.equal(await p.evaluate(()=>lab.state.items.find(x=>x.folder==='A/Ort').position),17);
@@ -412,3 +415,50 @@ both('RA-030 · separate edition, offline, storage rollback, reset and lock',asy
  assert.ok(await p.isVisible('#lockDialog'));assert.equal(await p.isVisible('#backupDialog'),false);
  assert.deepEqual(await saved(),[]);
 });
+both('RA-030 · AK7 · merge returns focus to library after storage',async({p})=>{
+ await startFocusTest(p);
+ await p.tap('#backupMain');
+ await p.waitForSelector('#backupDialog',{state:'hidden'});
+ await expectLibrary(p);
+ assert.deepEqual(await flags(p),[true]);
+ assert.equal(await p.innerText('#toast'),'Favoriten gespeichert.');
+ assert.ok((await p.evaluate(()=>focusTest.writeChecks.length))>0);
+});
+both('RA-030 · AK7 · replacement confirmation and cancellation',async({p})=>{
+ await startFocusTest(p);
+ await p.focus('#backupReplace');await p.keyboard.press('Enter');
+ await p.waitForTimeout(100);
+ assert.equal(await p.isVisible('#settingsDialog'),false);
+ assert.equal(await p.isVisible('#backupDialog'),true);
+ assert.equal(await p.evaluate(()=>document.activeElement.id),'backupTitle');
+ assert.deepEqual(await flags(p),[false]);
+ await p.tap('#backupCancel');await expectLibrary(p);
+ assert.deepEqual(await flags(p),[false]);
+});
+async function startFocusTest(p){
+ await p.evaluate(()=>lab.addFiles([movie('A/a.mp4')]));
+ const data=await p.evaluate(()=>{
+  const a=lab.state.items[0];
+  return {format:'ReelAttic.favorites',version:1,favorites:[
+   {source:a.sourceId,folder:'A',path:'a.mp4',size:a.size,modified:a.lastModified}]};
+ });
+ await openSettings(p);await preview(p,data);
+ await p.evaluate(()=>{
+  const settings=document.getElementById('settingsDialog');
+  window.focusTest={badFocus:[],writeChecks:[]};
+  document.addEventListener('focusin',e=>{
+   if(settings.contains(e.target)||e.target.id==='settingsButton')focusTest.badFocus.push(e.target.id);
+  },true);
+  const put=IDBObjectStore.prototype.put;
+  IDBObjectStore.prototype.put=function(row,...args){
+   if(row.fileName==='a.mp4'&&row.favorite)focusTest.writeChecks.push(settings.open);
+   return put.call(this,row,...args);
+  };
+ });
+}
+async function expectLibrary(p){
+ await p.waitForTimeout(100);
+ const result=await p.evaluate(()=>[document.getElementById('settingsDialog').open,
+  document.getElementById('backupDialog').open,document.activeElement.id,focusTest.badFocus,focusTest.writeChecks.includes(true)]);
+ assert.deepEqual(result,[false,false,'main',[],false]);
+}

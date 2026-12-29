@@ -2063,11 +2063,19 @@ function backupReady(){
   return backupAllowed() && !backupBusy && !importJob && !pendingImport && !state.scanning &&
     !favoriteWrites.size && !connecting && !readingSelection;
 }
+// The import dialog owns the operation after a choice. Close the underlying
+// settings dialog while focus is still inside the topmost modal.
+function leaveImportSettings(){
+  $('backupTitle').focus({preventScroll:true});
+  closeDialog(settingsPanel);
+}
 function cancelTransfer(){
+  const returnToLibrary=backupPanel.open && !settingsPanel.open && !state.locked && !window.reelErasing;
   transfer=null;
   $('backupFile').value='';
   if(backupTransaction)try{backupTransaction.abort();}catch{}
   closeDialog(backupPanel);
+  if(returnToLibrary)$('main').focus({preventScroll:true});
 }
 function backupStatus(key){
   $('backupStatus').textContent=key?tr(key):'';
@@ -2156,6 +2164,7 @@ async function readBackup(){
 }
 function confirmReplacement(){
   if(!transfer?.plan || transfer.plan.pending.length || backupBusy)return;
+  leaveImportSettings();
   showTransfer('replace','backupReplace',importSummary(transfer.plan),tr('backupConfirm'),'backupConfirmButton');
 }
 function favoriteChanges(hits,replace){
@@ -2194,6 +2203,7 @@ async function submitBackup(){
   const job=transfer;
   if(!job || !backupPanel.open || !backupAllowed())return;
   if(job.mode==='export')return sendBackup(job);
+  leaveImportSettings();
   if(!backupReady()){$('backupFeedback').textContent=tr('importBusy');return;}
   const plan=planFavorites(job.refs),replace=job.mode==='replace';
   if(needsReview(plan,job))return previewFavorites(job.refs);
@@ -2202,7 +2212,7 @@ async function submitBackup(){
   if(transfer!==job)return;
   setSaving(false);
   if(!ok){$('backupFeedback').textContent=tr('saveFail');return;}
-  cancelTransfer();backupStatus('backupDone');
+  cancelTransfer();toast(tr('backupDone'));
 }
 async function resolveWaiting(){
   if(!waitingFavorites.length || !backupReady() || transfer)return;
@@ -2442,11 +2452,17 @@ function allowBackdrop(panel){
   panel.addEventListener('click',e=>{
     const dismiss=startedOutside && outside(e) && !(panel===backupPanel && backupBusy);startedOutside=false;
     if(!dismiss)return;
-    e.stopPropagation();e.preventDefault();closeDialog(panel);
+    e.stopPropagation();e.preventDefault();
+    if(panel===backupPanel)cancelTransfer();
+    else closeDialog(panel);
   });
   panel.addEventListener('close',()=>{
     startedOutside=false;
-    if(panel===settingsPanel && !panel.open){$('pinState').replaceChildren();backupStatus('');transfer=null;}
+    if(panel===settingsPanel && !panel.open){
+      $('pinState').replaceChildren();backupStatus('');
+      // A delayed close event must not discard an active import or retry.
+      if(transfer?.mode==='reading')transfer=null;
+    }
   });
 }
 for(const panel of [backupPanel,settingsPanel,$('addDialog'),$('manageDialog')])allowBackdrop(panel);

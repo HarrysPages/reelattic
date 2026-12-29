@@ -278,6 +278,10 @@
   "Web · RA-030 · invalid, ambiguous, missing, reconnect and restart",
   "HTML · RA-030 · invalid, ambiguous, missing, reconnect and restart",
   "Web · RA-030 · separate edition, offline, storage rollback, reset and lock",
-  "HTML · RA-030 · separate edition, offline, storage rollback, reset and lock"
+  "HTML · RA-030 · separate edition, offline, storage rollback, reset and lock",
+  "Web · RA-030 · AK7 · merge returns focus to library after storage",
+  "HTML · RA-030 · AK7 · merge returns focus to library after storage",
+  "Web · RA-030 · AK7 · replacement confirmation and cancellation",
+  "HTML · RA-030 · AK7 · replacement confirmation and cancellation"
  ]
 }

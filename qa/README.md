@@ -1,3 +1,9 @@
+# Entwicklungstests für 1.16.1
+
+RA-030 · AK7 zur Fokusführung beim Import. Die vier neuen Fälle B025–B028 prüfen in WebApp und HTML das Schließen der Einstellungen vor dem Schreiben, den Fokus der Ersetzen-Bestätigung und die Rückkehr zur Mediathek. B019/B020 prüfen zusätzlich Speicherfehler, erneuten Versuch und Ersetzen. Das Verzeichnis umfasst jetzt 271 Pflichtfälle. Der simulierte Folgeupdate-Stand ist 1.16.2.
+
+Für den Upgrade-Test die beiden Stände 1.16.0 und 1.16.1 getrennt mit `python3 qa/prepare.py <Ausgabeordner>` vorbereiten. Im Checkout 1.16.1 mit gesetztem CHROME `node qa/upgrade.cjs <Ordner-1.16.0> <Ordner-1.16.1>` ausführen. Für den gezielten Nachtest im vorbereiteten Ordner 1.16.1 mit `node --test --test-name-pattern='RA-030' <Pfad-zum-Checkout>/qa/browser.cjs` starten. Gesamtprüfung und Abdeckungsmessung wie unten nacheinander durchführen. Ergebnisse und offene Gerätetests in qa/evidence/1.16.1/DEV.md.
+
 # Entwicklungstests für 1.16.0
 
 Die Befehle und die Umgebung unten gelten weiter. 267 Pflichtfälle einschließlich B017–B018 für die Suche und B019–B024 für lokale Favoritensicherungen. RA-019 erweitert die bestehende Symbolprüfung. Der simulierte Folgeupdate-Stand ist 1.16.1.
