@@ -242,3 +242,173 @@ for(const local of [false,true])test((local?'HTML':'Web')+' · RA-024 · slow im
   assert.deepEqual(await titles(),['A','B','C']);
  }finally{await finish()}
 });
+
+both('RA-031 · frame, focus, clear, filter, Enter and touch',async({p})=>{
+ await p.evaluate(async()=>{
+  await lab.addFiles([movie('A/Ort/1.mp4'),movie('A/Ort/2.mp4'),movie('B/3.mp4')]);
+  lab.openFolder('A/Ort');lab.setSort('reverse');
+ });
+ const input=p.locator('#searchInput'),clear=p.locator('#clearSearch');
+ const inspect=async(state,show,focused)=>{
+  const result=await p.evaluate(()=>{
+   const box=sel=>document.querySelector(sel).getBoundingClientRect();
+   const a=box('#searchShell'),b=box('.action-group'),x=box('#clearSearch');
+   return [innerWidth,a.height,b.height,a.top,b.top,x.width,x.height,document.activeElement.id,a.width,document.body.scrollWidth]
+  });
+  const [w,a,b,y,z,width,height,id,size,scroll]=result;
+  const msg=state+' '+result;
+  assert.equal(a,b,msg);assert.ok(a>=46 && scroll<=w,msg);
+  if(w>600 || state==='closed')assert.equal(y,z,msg);
+  if(state==='closed')assert.equal(size,a,msg);else assert.ok(size>a,msg);
+  assert.equal(width,show?44:0,msg);assert.equal(height,show?44:0,msg);
+  assert.equal(id==='searchInput',focused,msg);
+ };
+ for(const width of [320,375,390,430,600,601,740,741,820,1180]){
+  await p.setViewportSize({width,height:width>900?820:970});
+  await inspect('closed',false,false);await input.tap();await inspect('empty',false,true);
+  await input.fill('Suchtext'.repeat(30));await inspect('typed',true,true);
+  assert.equal(await clear.getAttribute('aria-label'),'Suchtext löschen');
+  await clear.tap();await inspect('clear',false,true);
+  await input.fill('1');await input.press('Enter');await inspect('return',true,false);
+  await clear.tap();await inspect('clear after return',false,false);
+  assert.deepEqual(await p.evaluate(()=>[lab.state.query,lab.state.folder,lab.state.sort,lab.state.cards.size]),['','A/Ort','reverse',2]);
+  await input.tap();await input.press('Enter');
+ }
+});
+async function openSettings(p){
+ await p.click('#settingsButton');await p.waitForSelector('#backupExport');
+}
+async function preview(p,body){
+ await p.setInputFiles('#backupFile',{name:'data.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(body))});
+ await p.waitForSelector('#backupDialog[open]');
+}
+async function exportData(p){
+ await p.click('#backupExport');
+ const [file]=await Promise.all([p.waitForEvent('download'),p.click('#backupMain')]);
+ assert.match(file.suggestedFilename(),/^ReelAttic_Favoriten_\d{4}-\d\d-\d\d.json$/);
+ return JSON.parse(require('node:fs').readFileSync(await file.path(),'utf8'));
+}
+const flags=p=>p.evaluate(()=>[...lab.state.items].sort((a,b)=>a.folder.localeCompare(b.folder)).map(i=>!!i.favorite));
+const closeSettings=p=>p.click('[data-close="settingsDialog"]');
+const submit=async p=>{await p.click('#backupMain');await p.waitForSelector('#backupDialog',{state:'hidden'})};
+both('RA-030 · offline backup, merge, duplicate, replace, failure and retry',async({p,reload})=>{
+ await p.evaluate(async()=>{
+  await lab.addFiles([movie('A/Ort/Film.mp4'),movie('B/Ort/Film.mp4'),movie('C/C.mp4')]);
+  for(const item of lab.state.items.slice(0,2))await lab.toggleFavorite(item);
+ });
+ await openSettings(p);
+ const data=await exportData(p);
+ assert.equal(data.version,1);assert.equal(data.favorites.length,2);
+ for(const ref of data.favorites)assert.deepEqual(Object.keys(ref).sort(),['folder','modified','path','size','source']);
+ await closeSettings(p);
+ await p.evaluate(async()=>{
+  const [a,b,c]=lab.state.items;await lab.toggleFavorite(b);await lab.toggleFavorite(c);
+  a.position=17;await lab.persistence.save(a);
+ });
+ await openSettings(p);
+ data.favorites.push(data.favorites[0]);
+ await preview(p,data);
+ assert.equal(await p.textContent('#backupSummary'),'Neue Favoriten: 1\nBereits vorhanden: 1\nNoch nicht zugeordnet: 0');
+ await p.click('#backupReplace');await p.click('#backupCancel');
+ assert.deepEqual(await flags(p),[true,false,true]);
+ for(const replace of [false,true]){
+  await preview(p,data);
+  if(replace)await p.click('#backupReplace');
+  const before=await flags(p);
+  await p.evaluate(()=>{
+   const put=IDBObjectStore.prototype.put;
+   IDBObjectStore.prototype.put=function(record,...args){
+    const req=put.call(this,record,...args);
+    if(record.fileName==='Film.mp4'&&record.folder==='B/Ort'&&record.favorite===true||record.fileName==='C.mp4'&&record.favorite===false){IDBObjectStore.prototype.put=put;this.transaction.abort()}
+    return req;
+   };
+  });
+  await p.click('#backupMain');await p.waitForSelector('#backupFeedback:not(:empty)');
+  assert.deepEqual(await flags(p),before);
+  assert.deepEqual(await p.evaluate(async()=> (await lab.records()).filter(x=>x.fileName).map(r=>r.favorite).sort()),[...before].sort());
+  await submit(p);assert.deepEqual(await flags(p),[true,true,!replace]);
+ }
+ await closeSettings(p);
+ assert.equal(await p.locator('.favorite-shelf .video-card').count(),2);
+ await reload();assert.deepEqual(await flags(p),[true,true,false]);
+ assert.equal(await p.evaluate(()=>lab.state.items.find(x=>x.folder==='A/Ort').position),17);
+});
+both('RA-030 · invalid, ambiguous, missing, reconnect and restart',async({p,reload})=>{
+ await openSettings(p);await p.click('#backupExport');await p.waitForSelector('#backupStatus:not(:empty)');
+ await p.evaluate(async()=>{await lab.addFiles([movie('A/F.mp4')]);await lab.toggleFavorite(lab.state.items[0]);});
+ const data=await exportData(p),ref=data.favorites[0];
+ for(const invalid of [{...data,version:9},{...data,favorites:[]},{...data,favorites:[ref,{...ref,path:'../F.mp4'}]},{...data,favorites:[{...ref,pin:'0000'}]}]){
+  await p.click('#backupImport');
+  await p.setInputFiles('#backupFile',{name:'data.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(invalid))});
+  await p.waitForFunction(()=>document.querySelector('#backupStatus').textContent.includes('kompatibel'));
+  assert.equal(await p.isVisible('#backupDialog'),false);
+ }
+ await closeSettings(p);await p.evaluate(()=>lab.toggleFavorite(lab.state.items[0]));
+ await reload();await openSettings(p);
+ const missing={...ref,source:'unbound',folder:'B'};
+ const conflict={...ref,source:'ambiguous',folder:'C'};
+ const pack={...data,favorites:[ref,missing,conflict,{...conflict,source:'other'}]};
+ await preview(p,pack);assert.ok(await p.isDisabled('#backupReplace'));
+ await submit(p);assert.deepEqual(await flags(p),[false]);
+ await reload();
+ await p.evaluate(async()=>{
+  await lab.addFiles([movie('A/F.mp4')],'',true,'A',null,lab.state.items[0].sourceId);
+  for(const dir of ['B','C'])await lab.addFiles([movie(dir+'/F.mp4')]);
+ });
+ assert.deepEqual(await flags(p),[true,true,false]);
+ await reload();assert.deepEqual(await flags(p),[true,true,false]);
+ assert.equal(await p.evaluate(async()=> (await lab.records()).find(r=>r.refs).refs.length),2);
+});
+both('RA-030 · separate edition, offline, storage rollback, reset and lock',async({p,reload})=>{
+ // Produce a real download in the opposite edition in a different profile.
+ const other=await start(process.cwd(),!p.url().startsWith('file:'));
+ let data;
+ try{
+  await other.p.evaluate(async()=>{
+   await lab.addFiles([movie('A/a.mp4'),movie('B/b.mp4')]);
+   for(const i of lab.state.items)await lab.toggleFavorite(i);
+  });
+  await openSettings(other.p);data=await exportData(other.p);
+ }finally{await other.finish()}
+ await p.evaluate(()=>lab.addFiles([movie('A/a.mp4')]));
+ await p.context().setOffline(true);
+ await openSettings(p);await preview(p,data);
+ assert.match(await p.textContent('#backupSummary'),/Neue Favoriten: 1.*\n.*\nNoch nicht zugeordnet: 1/);
+ await submit(p);assert.deepEqual(await flags(p),[true]);
+ await p.context().setOffline(false);await reload();
+ const saved=async()=>p.evaluate(async()=>(await lab.records()).filter(x=>x.refs).map(x=>x.refs));
+ const prev=await saved();assert.equal(prev[0].length,1);
+ await p.evaluate(()=>lab.addFiles([movie('C/c.mp4')]));
+ await openSettings(p);
+ const item={...data.favorites[0],folder:'C',path:'c.mp4'};
+ for(const replace of [false,true]){
+  const refs=replace?[item]:[item,{...item,folder:'D'}];
+  await preview(p,{...data,favorites:refs});
+  if(replace)await p.click('#backupReplace');
+  await p.evaluate(()=>{
+   const put=IDBObjectStore.prototype.put;
+   IDBObjectStore.prototype.put=function(r,...args){
+    const req=put.call(this,r,...args);
+    if(r.fileName==='c.mp4'&&r.favorite===true){IDBObjectStore.prototype.put=put;this.transaction.abort()}
+    return req;
+   };
+  });
+  await p.click('#backupMain');await p.waitForSelector('#backupFeedback:not(:empty)');
+  assert.deepEqual(await saved(),prev);
+  await reload();assert.deepEqual(await flags(p),[true,false]);assert.deepEqual(await saved(),prev);
+  await openSettings(p);
+  if(!replace){
+   await p.evaluate(()=>lab.addFiles([movie('C/c.mp4')],'',true,'C',null,lab.state.items.find(x=>x.root==='C').sourceId));
+  }
+ }
+ await p.click('#resetOpen');await p.click('#resetConfirm');await p.waitForSelector('#resetRestart');
+ await reload();assert.deepEqual(await saved(),[]);assert.deepEqual(await flags(p),[]);
+ await openSettings(p);await preview(p,data);
+ await p.evaluate(()=>{
+  localStorage['mediathek.pin']=JSON.stringify({version:1,digits:4,salt:[],hash:[]});
+  Object.defineProperty(document,'visibilityState',{configurable:true,value:'hidden'});
+  document.dispatchEvent(new Event('visibilitychange'));
+ });
+ assert.ok(await p.isVisible('#lockDialog'));assert.equal(await p.isVisible('#backupDialog'),false);
+ assert.deepEqual(await saved(),[]);
+});

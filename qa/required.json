@@ -270,6 +270,14 @@
   "Web · twenty preview, playback and source cycles · release blob URLs",
   "HTML · twenty preview, playback and source cycles · release blob URLs",
   "Web · RA-024 · slow import, guarded selection, cancel, abort, retry and reload",
-  "HTML · RA-024 · slow import, guarded selection, cancel, abort, retry and reload"
+  "HTML · RA-024 · slow import, guarded selection, cancel, abort, retry and reload",
+  "Web · RA-031 · frame, focus, clear, filter, Enter and touch",
+  "HTML · RA-031 · frame, focus, clear, filter, Enter and touch",
+  "Web · RA-030 · offline backup, merge, duplicate, replace, failure and retry",
+  "HTML · RA-030 · offline backup, merge, duplicate, replace, failure and retry",
+  "Web · RA-030 · invalid, ambiguous, missing, reconnect and restart",
+  "HTML · RA-030 · invalid, ambiguous, missing, reconnect and restart",
+  "Web · RA-030 · separate edition, offline, storage rollback, reset and lock",
+  "HTML · RA-030 · separate edition, offline, storage rollback, reset and lock"
  ]
 }

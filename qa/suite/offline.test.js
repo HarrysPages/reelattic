@@ -29,7 +29,7 @@ test('Echte HTTP-Abrufe über Loopback, dann simulierte Offline-Antworten nach S
  const run=(type,data={})=>new Promise((yes,no)=>handlers[type]({...data,waitUntil:p=>p.then(yes,no)}));
  await run('install');await run('activate');
  await new Promise(resolve=>server.close(resolve));
- assert.equal(storage.size,11);
+ assert.equal(storage.size,15);
  let check;
  const checkReady=()=>run('message',{data:'check-180',ports:[{postMessage:msg=>check=msg}]});
  await checkReady();assert.equal(check,'mediathek-ready-180');

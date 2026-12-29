@@ -12,6 +12,10 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; media-src blob:; worker-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
   <link rel="manifest" href="./manifest.webmanifest?v=1bccbe0a">
   <link rel="icon" href="./icon-192.png?v=f73030ae" sizes="192x192" type="image/png">
+  <link rel="icon" href="./filmstreifen-64.png" sizes="64x64" type="image/png">
+  <link rel="icon" href="./filmstreifen-48.png" sizes="48x48" type="image/png">
+  <link rel="icon" href="./filmstreifen-16.png" sizes="16x16" type="image/png">
+  <link rel="icon" href="./filmstreifen-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="./icon-180.png?v=e3f14b37" sizes="180x180">
   <link rel="stylesheet" href="./app.css">
   <title>ReelAttic</title>
@@ -56,7 +60,7 @@
     </div>
   </div>
   <div class="toolbar-trailing">
-    <label class="search-shell" id="searchShell"><svg aria-hidden="true"><use href="#search"/></svg><span class="sr-only" data-i="searchVideos">Videos suchen</span><input id="searchInput" type="search" data-i-placeholder="search" placeholder="Suchen" autocomplete="off" enterkeyhint="search"></label>
+    <div class="search-shell" id="searchShell"><svg aria-hidden="true"><use href="#search"/></svg><label class="sr-only" for="searchInput" data-i="searchVideos">Videos suchen</label><input id="searchInput" type="search" data-i-placeholder="search" placeholder="Suchen" autocomplete="off" enterkeyhint="search"><button id="clearSearch" type="button" data-i-aria-label="clearSearch" aria-label="Suchtext löschen" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor" stroke="none"/><path d="m9 9 6 6m0-6-6 6" fill="none" stroke="var(--raised)" stroke-width="2" stroke-linecap="round"/></svg></button></div>
     <div class="action-group">
       <button class="icon-button" id="viewButton" data-i-aria-label="listView" aria-label="Zur Listenansicht wechseln" data-i-title="view" title="Ansicht ändern"><svg><use href="#list"/></svg></button>
       <button class="icon-button" id="sortButton" data-i-aria-label="sort" aria-label="Sortieren" data-i-title="sort" title="Sortieren" aria-expanded="false" aria-haspopup="menu" aria-controls="sortMenu"><svg aria-hidden="true"><use href="#sortingGlyph"/></svg></button>
@@ -173,6 +177,13 @@
     <p class="muted" id="autoHint"></p>
     <button class="text-button" id="manageSettings" data-i="manage">Mediatheken verwalten</button>
   </div>
+  <div class="settings-block" id="backupSettings">
+    <h3 data-i="favorites">Favoriten</h3>
+    <button id="backupExport"><svg aria-hidden="true"><use href="#shareGlyph"/></svg><span><strong data-i="backupExport">Favoriten exportieren</strong><small data-i="backupAsFile"></small></span></button>
+    <button id="backupImport"><svg aria-hidden="true"><use href="#heartGlyph"/></svg><span><strong data-i="backupImport">Favoriten importieren</strong><small data-i="backupRestore"></small></span></button>
+    <input id="backupFile" type="file" accept=".json,application/json" hidden>
+    <p id="backupStatus" role="status" class="muted"></p>
+  </div>
   <div class="settings-block pin-settings"><h3 data-i="lock">App-Sperre</h3><p class="muted" data-i="pinNote">Eine optionale PIN sperrt diese Ansicht auf diesem Gerät. Die Originaldateien bleiben in der Dateien-App zugänglich.</p><div id="pinState"></div>
     <button id="deviceToggle" class="device-toggle" type="button" role="switch" aria-checked="false" aria-describedby="deviceHint" disabled>
       <svg aria-hidden="true"><use href="#faceGlyph"/></svg><span data-i="faceEnable">Face ID aktivieren</span><span class="switch-track" aria-hidden="true"></span>
@@ -187,8 +198,19 @@
     <button class="text-button" id="openLicence" data-i="licences">Lizenzen</button>
     <button class="text-button" id="resetOpen" data-i="resetTitle">Alle ReelAttic-Daten löschen</button>
   </div>
-  <div class="settings-block" id="offlinePanel"><h3>WebApp · <span id="appVersion">1.15.1</span></h3><p class="muted" id="updateStatus" role="status"></p><button id="updateCheck" class="text-button" data-i="checkUpdate">Auf Updates prüfen</button><button id="updateApply" class="primary-button" data-i="applyUpdate" hidden>Jetzt aktualisieren</button><p class="muted" id="offlineStatus" data-i="checking">Offline-Start wird geprüft …</p></div>
+  <div class="settings-block" id="offlinePanel"><h3>WebApp · <span id="appVersion">1.16.0</span></h3><p class="muted" id="updateStatus" role="status"></p><button id="updateCheck" class="text-button" data-i="checkUpdate">Auf Updates prüfen</button><button id="updateApply" class="primary-button" data-i="applyUpdate" hidden>Jetzt aktualisieren</button><p class="muted" id="offlineStatus" data-i="checking">Offline-Start wird geprüft …</p></div>
   </div>
+</dialog>
+<dialog id="backupDialog" class="panel-dialog" aria-labelledby="backupTitle" aria-describedby="backupSummary backupHint">
+  <div class="dialog-header"><h2 id="backupTitle" tabindex="-1" autofocus></h2>
+    <button class="icon-button" id="backupClose" data-i-aria-label="close" aria-label="Schließen"><svg aria-hidden="true"><use href="#close"/></svg></button>
+  </div>
+  <p id="backupSummary"></p>
+  <p class="muted" id="backupHint"></p>
+  <p id="backupFeedback" role="alert"></p>
+  <button id="backupMain" class="primary-button"></button>
+  <button id="backupReplace" class="text-button" data-i="backupReplace" hidden></button>
+  <button id="backupCancel" class="text-button" data-i="cancelImport"></button>
 </dialog>
 <dialog id="movieActions" class="movie-actions" aria-label="Video">
   <div class="action-list" tabindex="-1" autofocus>
@@ -287,8 +309,8 @@
 </article>
 <article lang="de" id="privacyPage" hidden>
 <h3>Datenschutzerklärung – ReelAttic</h3>
-<p>Stand: 27. Dezember 2026</p>
-<p>Geltungsbereich: ReelAttic 1.15.1 (WebApp über GitHub Pages und lokale HTML-Ausgabe)</p>
+<p>Stand: 29. Dezember 2026</p>
+<p>Geltungsbereich: ReelAttic 1.16.0 (WebApp über GitHub Pages und lokale HTML-Ausgabe)</p>
 <h4>1. Verantwortlicher und Kontakt</h4>
 <p>Verantwortlich für die Datenverarbeitung im Zusammenhang mit ReelAttic ist der unter <a href="#noticePage" data-notice>„Rechtliche Hinweise“</a> genannte Betreiber. Die Kontaktinformationen für Datenschutzanfragen und die Ausübung von Betroffenenrechten sind den <a href="#noticePage" data-notice>„Rechtlichen Hinweisen“</a> zu entnehmen.</p>
 <h4>2. Zweck und Nutzung</h4>
@@ -326,6 +348,7 @@
 <p>In Ausgaben mit aktiviertem Demomodus verwendet die App neun fest vorgegebene Beispielvideos. In der Online-WebApp werden diese bei Bedarf ausschließlich von ihrem GitHub-Pages-Verzeichnis abgerufen, auf Integrität geprüft und gegebenenfalls im Browsercache vorgehalten. Der Demokatalog und seine Wiedergabepositionen bleiben von der persönlichen Mediathek getrennt und werden beim Beenden der Demo verworfen. Bereits zwischengespeicherte Demovideos können im Cache verbleiben.</p>
 <p>Die Online-WebApp prüft beim Start sowie wiederkehrend während der Nutzung und bei Bedarf auf verfügbare Aktualisierungen. Dabei ruft sie Versionsinformationen und beim von dir ausgelösten Update die erforderlichen App-Dateien vom selben Hosting-Ursprung ab. Persönliche Dateinamen, Vorschaubilder, Suchbegriffe, PIN und Inhaltsdaten eigener Videos sind nicht Bestandteil dieser Update-Anfragen. Der Hostinganbieter erhält bei diesen Abrufen die technisch erforderlichen Zugriffsdaten nach Abschnitt 3.</p>
 <h4>8. Teilen und Zwischenablage</h4>
+<p>Beim Export der Favoriten entsteht eine separate JSON-Datei mit lokalen Quellenkennungen, relativen Pfaden, Dateinamen, Dateigrößen und Änderungszeiten. Diese Angaben können vertraulich sein. Du wählst das Speicherziel. Eine externe Sicherung bleibt auch nach dem Löschen der App-Daten erhalten. Beim Import speichert ReelAttic noch nicht zugeordnete Verweise lokal in IndexedDB. Es werden keine Videos in die Sicherung aufgenommen.</p>
 <p>Wenn du die Funktion „Teilen“ auswählst, übergibt ReelAttic die ausgewählte Originaldatei an das System-Teilen-Menü. Ob und an wen die Datei anschließend weitergegeben oder hochgeladen wird, hängt von deiner Auswahl und dem jeweiligen Zielanbieter ab. Beim Kopieren eines Dateinamens wird dieser an die Systemzwischenablage übergeben, soweit der Browser dies unterstützt. Für die anschließende Verarbeitung durch andere Apps oder Dienste gelten deren eigene Datenschutzinformationen.</p>
 <h4>9. Lokale HTML-Ausgabe</h4>
 <p>Bei ausschließlicher Ausführung der dafür vorgesehenen lokalen HTML-Einzeldatei sind die Anwendungsressourcen eingebettet. Nur Ausgaben mit aktiviertem Demomodus enthalten auch die Demovideos. Diese Ausgabe enthält keine automatische Online-Update-Prüfung und keinen Service Worker; ausgehende Netzwerkverbindungen des App-Codes sind gesperrt. Der GitHub-Pages-Hostingabschnitt betrifft dann nicht den rein lokalen Betrieb dieser Datei.</p>
@@ -354,12 +377,12 @@
 </article>
 <article lang="de" id="licencePage" hidden>
 <h3>Lizenzen und Urheberrechte</h3>
-<p>Stand: 27. Dezember 2026 · ReelAttic 1.15.1</p>
+<p>Stand: 29. Dezember 2026 · ReelAttic 1.16.0</p>
 <h4>Über ReelAttic</h4>
 <p>ReelAttic ist ein unabhängiges, nicht kommerzielles Softwareprojekt für die persönliche Verwaltung und Wiedergabe eigener Videos.</p>
 <p>Für den projektspezifischen Programmcode, die Gestaltung und die Projektinhalte wird keine allgemeine Open-Source-Lizenz eingeräumt. Soweit Rechte daran bestehen, bleiben diese den jeweiligen Rechteinhabern vorbehalten. Gesetzlich zulässige Nutzungen und die für die auf GitHub öffentlich bereitgestellten Inhalte geltenden GitHub-Nutzungsbedingungen bleiben unberührt.</p>
 <h4>Software und Schriftarten</h4>
-<p>ReelAttic verwendet HTML, CSS, JavaScript und die Funktionen des jeweiligen Browsers und Betriebssystems. In Version 1.15.1 sind keine separat eingebundenen Drittanbieter-Softwarebibliotheken oder mitgelieferten Schriftdateien identifiziert. Die Darstellung verwendet die auf dem Gerät verfügbaren Systemschriften.</p>
+<p>ReelAttic verwendet HTML, CSS, JavaScript und die Funktionen des jeweiligen Browsers und Betriebssystems. In Version 1.16.0 sind keine separat eingebundenen Drittanbieter-Softwarebibliotheken oder mitgelieferten Schriftdateien identifiziert. Die Darstellung verwendet die auf dem Gerät verfügbaren Systemschriften.</p>
 <p>Die Rechte an Browsern, Betriebssystemen, Systemschriften und deren Bestandteilen verbleiben bei den jeweiligen Rechteinhabern.</p>
 <h4>Symbole und Gestaltung</h4>
 <p>Die Benutzeroberfläche verwendet lokal definierte SVG-Symbole sowie das ReelAttic-Filmstreifenmotiv als App-Symbol. Die Rechte an geschützten Gestaltungselementen verbleiben bei den jeweiligen Rechteinhabern.</p>

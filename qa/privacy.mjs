@@ -13,7 +13,7 @@ const page=src('index.html'),offline=src('offline.js'),worker=src('sw.js');
 const manifest=JSON.parse(src('DEMO_MANIFEST.json')),version=JSON.parse(src('version.json'));
 const legal=html=>html.split('<article lang="de" id="noticePage"')[1].split('</dialog>')[0];
 test('Closed list of runtime files, no analytics, remote components, forms or writable original files',()=>{
- const assets=['app.js','app.css','index.html','catalog-model.js','languages.js','offline.js','reel-player.js','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
+ const assets=['app.js','app.css','index.html','catalog-model.js','languages.js','offline.js','reel-player.js','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png','filmstreifen-16.png','filmstreifen-32.png','filmstreifen-48.png','filmstreifen-64.png'];
  assert.deepEqual(Object.keys(version.files).sort(),assets.sort());
  for(const key of assets)assert.equal(sha(file(key)),version.files[key]);
  assert.deepEqual(readdirSync(root).filter(n=>/\.(js|css|html|woff2?|ttf|svg|png)$/i.test(n)).sort(),[...assets.filter(n=>!n.endsWith('.webmanifest')),'sw.js'].sort());

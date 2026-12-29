@@ -885,7 +885,7 @@ test('UX191-02 · Verwaltung aus Einstellungen, Ausschluss rückgängig und best
  $('clearLibrary').click();await $('removeSource').onclick();await flush();
  assert.equal(db.data.size,0);assert.equal(h.state.items.length,0);assert.ok(!$('manageDialog').open);
  const settings=release.split('<dialog id="settingsDialog"')[1].split('</dialog>')[0];
- assert.equal((settings.match(/<h3/g)||[]).length,7);
+ assert.equal((settings.match(/<h3/g)||[]).length,8);
  assert.match(settings,/id="demoHelp".*id="demoSettings"/);
  assert.equal((settings.match(new RegExp(JSON.parse(read('../dist/version.json')).version.replaceAll('.', '[.]'),'g'))||[]).length,1);assert.ok(!settings.includes('clearLibrary'));
 });

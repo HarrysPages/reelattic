@@ -5,6 +5,7 @@
   const show=(msg,ok=false)=>{
     if(window.reelErasing)return;
     panel.textContent=msg;
+    if(panel.dataset)panel.dataset.ready=ok?'yes':'no';
     if(!ok || !sessionStorageRead()){
       note.textContent=msg;
       note.hidden=false;
@@ -14,6 +15,25 @@
   };
   function sessionStorageRead(){try{return sessionStorage.getItem('mediathek.ready.180');}catch{return false;}}
   const unavailable=tr('offlineFail');
+  // The 1.15.x installer only downloaded the original eleven shell files.
+  // Wait for the worker that can serve the new tab icons before claiming readiness.
+  async function ensureIcons(worker,registration){
+    if(!registration.update || !('caches' in window))return;
+    const cache=await caches.open('mediathek-ipad-shell-180');
+    const icon=new URL('filmstreifen-32.png',location.href).href;
+    const previous=worker.controller;
+    if(await cache.match(icon))return;
+    if(window.reelErasing)throw Error();
+    await registration.update();
+    if(worker.controller===previous){
+      await new Promise((resolve,reject)=>{
+        const done=()=>{clearTimeout(timer);resolve();};
+        const timer=setTimeout(()=>{worker.removeEventListener('controllerchange',done);reject(Error());},9000);
+        worker.addEventListener('controllerchange',done,{once:true});
+      });
+    }
+    if(!await cache.match(icon))throw Error();
+  }
   async function check(){
     if(window.reelErasing)return;
     if(!window.isSecureContext || !('serviceWorker' in navigator))return show(unavailable);
@@ -30,6 +50,7 @@
       await worker.ready;
       if(!worker.controller)await new Promise(resolve=>worker.addEventListener('controllerchange',resolve,{once:true}));
       if(worker.controller?.scriptURL!==path)throw Error();
+      await ensureIcons(worker,registration);
       const channel=new MessageChannel();
       channel.port1.onmessage=e=>{
         clearTimeout(timer);
@@ -58,7 +79,7 @@
   const scope=new URL('./',location.href).href;
   const manifest=scope+'version.json',pointer=scope+'.installed-shell';
   const base='mediathek-ipad-shell-180',prefix='reelattic-bundle:'+scope;
-  const files=['index.html','app.css','app.js','reel-player.js','languages.js','catalog-model.js','offline.js','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
+  const files=['index.html','app.css','app.js','reel-player.js','languages.js','catalog-model.js','offline.js','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png','filmstreifen-16.png','filmstreifen-32.png','filmstreifen-48.png','filmstreifen-64.png'];
   const versionRE=/^\d{1,5}\.\d{1,5}\.\d{1,5}$/;
   const newer=(a,b)=>{
     const l=a.split('.').map(Number),r=b.split('.').map(Number);
@@ -219,7 +240,7 @@ window.eraseOfflineData=async()=>{
           const cache=await caches.open(name);
           for(const req of await cache.keys()){
             const url=new URL(req.url);
-            if(url.href.startsWith(scope) && /^(index\.html|\.installed-shell|icon-(180|192|512)\.png|manifest\.webmanifest|app\.css|(app|catalog-model|reel-player|offline|languages)\.js)$/.test(url.href.slice(scope.length))){
+            if(url.href.startsWith(scope) && /^(index\.html|\.installed-shell|filmstreifen-(16|32|48|64)\.png|icon-(180|192|512)\.png|manifest\.webmanifest|app\.css|(app|catalog-model|reel-player|offline|languages)\.js)$/.test(url.href.slice(scope.length))){
               if(!await cache.delete(req))failed=true;
             }
           }

@@ -61,7 +61,7 @@ test('UX-03 · CSS deckt die ganze Fläche, kein Blur, Hintergrund ausgeblendet 
 });
 for(const [version,markup] of [['HTML',local],['Paket',page]]){
  test('UX-05/06 · '+version+' · Dialoge, Beschreibungen und kein externer Ordnerabsprung',()=>{
-  const dialogs=markup.match(/<dialog [^>]+>/g);assert.equal(dialogs.length,13);
+  const dialogs=markup.match(/<dialog [^>]+>/g);assert.equal(dialogs.length,14);
   for(const s of dialogs)assert.match(s,/aria-label(?:ledby)?="[^"]+"/);
   for(const [id,title] of [['addDialog','addTitle'],['settingsDialog','settingsTitle'],['lockDialog','lockTitle']]){
    const dlg=markup.split('<dialog id="'+id+'"')[1].split('</dialog>')[0];

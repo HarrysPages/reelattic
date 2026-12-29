@@ -1,3 +1,9 @@
+# Entwicklungstests für 1.16.0
+
+Die Befehle und die Umgebung unten gelten weiter. 267 Pflichtfälle einschließlich B017–B018 für die Suche und B019–B024 für lokale Favoritensicherungen. RA-019 erweitert die bestehende Symbolprüfung. Der simulierte Folgeupdate-Stand ist 1.16.1.
+
+Für die zusätzliche Upgradeprüfung zuerst 1.15.1 und danach 1.16.0 jeweils aus ihrem eigenen Checkout per `python3 qa/prepare.py <Ausgabeordner>` in zwei getrennten Verzeichnissen vorbereiten. Im Checkout 1.16.0 mit gesetztem CHROME anschließend `node qa/upgrade.cjs <Ordner-1.15.1> <Ordner-1.16.0>` ausführen. Die Prüfung umfasst das Dekodieren der Tab-Symbole nach Offline-Neustart. Testläufe und Abdeckungsmessung nacheinander starten. Ergebnisse und offene Gerätetests in qa/evidence/1.16.0/DEV.md.
+
 # Entwicklungstests für 1.15.1
 
 Ergänzung zur Anleitung für 1.15.0. Die Befehle und die Testumgebung gelten weiterhin. Die Freigabeprüfung erwartet 259 Testfälle einschließlich B015 und B016. Die beiden neuen Fälle starten die gebauten Dateien ohne den App-Adapter. Sie halten eine unabhängige IndexedDB-Transaktion offen, wählen B aus und versuchen erneut, Hinzufügen zu öffnen. Nach dem Abschluss testen sie Dialogabbruch, einen erzwungenen Schreibabbruch bei C, erneute Auswahl und Neustart. Das Verfahren prüft den zuletzt gemeldeten Fehler RA-024 in beiden Varianten. Die simulierte nächste Updateversion ist 1.15.2. Die erneute Upgradeprüfung zielt auf 1.15.1.

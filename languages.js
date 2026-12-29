@@ -2028,6 +2028,155 @@ Object.assign(strings,{
     "Los favoritos que faltan siguen marcados como no disponibles."
   ]
 });
+Object.assign(strings,{
+  "clearSearch": [
+    "Suchtext löschen",
+    "Clear search text",
+    "Effacer la recherche",
+    "Cancella ricerca",
+    "Borrar búsqueda"
+  ],
+  "backupExport": [
+    "Favoriten exportieren",
+    "Export favorites",
+    "Exporter les favoris",
+    "Esporta preferiti",
+    "Exportar favoritos"
+  ],
+  "backupImport": [
+    "Favoriten importieren",
+    "Import favorites",
+    "Importer les favoris",
+    "Importa preferiti",
+    "Importar favoritos"
+  ],
+  "backupAsFile": [
+    "Als Datei sichern",
+    "Save as a file",
+    "Enregistrer dans un fichier",
+    "Salva come file",
+    "Guardar como archivo"
+  ],
+  "backupRestore": [
+    "Aus einer Sicherungsdatei wiederherstellen",
+    "Restore from a backup file",
+    "Restaurer une sauvegarde",
+    "Ripristina da un backup",
+    "Restaurar desde una copia"
+  ],
+  "backupSave": [
+    "In Dateien sichern",
+    "Save to Files",
+    "Enregistrer dans Fichiers",
+    "Salva su File",
+    "Guardar en Archivos"
+  ],
+  "backupCounts": [
+    "Favoriten: {0} · Mediatheken: {1}",
+    "Favorites: {0} · Libraries: {1}",
+    "Favoris : {0} · Bibliothèques : {1}",
+    "Preferiti: {0} · Librerie: {1}",
+    "Favoritos: {0} · Bibliotecas: {1}"
+  ],
+  "backupPrivacy": [
+    "Enthält auch vorgemerkte Favoriten und möglicherweise vertrauliche Dateinamen und Ordnerpfade. Keine Videos, Vorschaubilder oder PINs. Wähle einen lokalen Speicherort. Je nach Browser startet ein Download.",
+    "Includes pending favorites and potentially sensitive file names and paths. No videos, images or PINs. Choose local storage. Your browser may start a download.",
+    "Inclut les favoris en attente et des noms ou chemins potentiellement confidentiels. Sans vidéos, images ni code PIN. Choisissez un emplacement local. Le navigateur peut lancer un téléchargement.",
+    "Include preferiti in attesa, nomi e percorsi potenzialmente riservati. Nessun video, immagine o PIN. Scegli una posizione locale. Il browser potrebbe avviare un download.",
+    "Incluye favoritos pendientes y nombres y rutas que pueden ser confidenciales. Sin vídeos, imágenes ni PIN. Elige un destino local. El navegador puede iniciar una descarga."
+  ],
+  "backupEmpty": [
+    "Noch keine Favoriten zum Sichern.",
+    "No favorites to export yet.",
+    "Aucun favori à exporter.",
+    "Nessun preferito da esportare.",
+    "No hay favoritos para exportar."
+  ],
+  "backupCheck": [
+    "Prüfe in „Dateien“ oder „Downloads“, ob die Sicherung gespeichert wurde. Manche Dateivorschauen unterstützen kein Speichern.",
+    "Check Files or Downloads for the backup. Some viewers cannot save files.",
+    "Vérifiez la sauvegarde dans Fichiers ou Téléchargements. Certains lecteurs ne permettent pas l’enregistrement.",
+    "Verifica il backup in File o Download. Alcuni visualizzatori non supportano il salvataggio.",
+    "Comprueba la copia en Archivos o Descargas. Algunos visores no permiten guardar."
+  ],
+  "backupUnsupported": [
+    "Speichern hier nicht möglich. Versuche es in einem Browser mit Download-Unterstützung.",
+    "Cannot save here. Try a browser with download support.",
+    "Enregistrement impossible ici. Essayez un navigateur prenant en charge le téléchargement.",
+    "Salvataggio non disponibile. Prova un browser che supporti i download.",
+    "No se puede guardar aquí. Usa un navegador con descargas."
+  ],
+  "backupLimit": [
+    "Die Sicherung überschreitet die Grenze von 16 MiB.",
+    "The backup exceeds 16 MiB.",
+    "La sauvegarde dépasse 16 Mio.",
+    "Il backup supera 16 MiB.",
+    "La copia supera 16 MiB."
+  ],
+  "backupInvalid": [
+    "Die Sicherung ist leer, beschädigt oder nicht kompatibel. Es wurde nichts geändert.",
+    "The backup is empty, damaged or incompatible. Nothing changed.",
+    "Sauvegarde vide, endommagée ou incompatible. Aucune modification.",
+    "Backup vuoto, danneggiato o incompatibile. Nessuna modifica.",
+    "Copia vacía, dañada o incompatible. No se modificó nada."
+  ],
+  "backupSummaryText": [
+    "Neue Favoriten: {0}\nBereits vorhanden: {1}\nNoch nicht zugeordnet: {2}",
+    "New favorites: {0}\nAlready present: {1}\nNot matched yet: {2}",
+    "Nouveaux favoris : {0}\nDéjà présents : {1}\nEn attente : {2}",
+    "Nuovi preferiti: {0}\nGià presenti: {1}\nNon abbinati: {2}",
+    "Favoritos nuevos: {0}\nYa guardados: {1}\nSin asignar: {2}"
+  ],
+  "backupPending": [
+    "Ersetzen ist gesperrt, solange Zuordnungen fehlen. Beim Zusammenführen bleiben offene Einträge lokal vorgemerkt, bis du die Originale eindeutig verbindest.",
+    "Replace is unavailable while matches are missing. Merge keeps unresolved entries locally until originals can be matched uniquely.",
+    "Remplacement indisponible tant que des liens manquent. La fusion conserve ces entrées localement jusqu’à la reconnexion sans ambiguïté.",
+    "Sostituzione non disponibile. L’unione conserva in locale le voci in attesa finché gli originali non sono identificati univocamente.",
+    "No se puede reemplazar si faltan coincidencias. Al combinar se guardan las pendientes hasta identificar los originales sin dudas."
+  ],
+  "backupMergeHelp": [
+    "Zusammenführen ergänzt deine Favoriten. Vorhandene Markierungen bleiben erhalten.",
+    "Merge adds favorites and keeps existing ones.",
+    "La fusion ajoute les favoris sans supprimer les anciens.",
+    "L’unione aggiunge preferiti e mantiene quelli esistenti.",
+    "Combinar añade favoritos y conserva los actuales."
+  ],
+  "backupMerge": [
+    "Favoriten zusammenführen",
+    "Merge favorites",
+    "Fusionner les favoris",
+    "Unisci preferiti",
+    "Combinar favoritos"
+  ],
+  "backupReplace": [
+    "Bestehende Favoriten ersetzen",
+    "Replace existing favorites",
+    "Remplacer les favoris existants",
+    "Sostituisci preferiti esistenti",
+    "Reemplazar favoritos actuales"
+  ],
+  "backupConfirm": [
+    "Alle bisherigen Markierungen und Vormerkungen werden durch diese Sicherung ersetzt. Deine Videos bleiben unverändert.",
+    "This backup will replace all current and pending favorites. Videos stay unchanged.",
+    "Cette sauvegarde remplacera tous les favoris actuels et en attente. Vos vidéos restent intactes.",
+    "Questo backup sostituirà i preferiti attuali e in attesa. I video resteranno invariati.",
+    "Esta copia reemplazará los favoritos actuales y pendientes. Los vídeos no cambiarán."
+  ],
+  "backupConfirmButton": [
+    "Jetzt ersetzen",
+    "Replace now",
+    "Remplacer maintenant",
+    "Sostituisci ora",
+    "Reemplazar ahora"
+  ],
+  "backupDone": [
+    "Favoriten gespeichert.",
+    "Favorites saved.",
+    "Favoris enregistrés.",
+    "Preferiti salvati.",
+    "Favoritos guardados."
+  ]
+});
 const supported=['de','en','fr','it','es'];
 function preferredLanguage(nav){
   for(const entry of [...(nav.languages||[]),nav.language||'']){

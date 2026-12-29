@@ -8,7 +8,7 @@ const scope='https://test.invalid/reelattic/';
 const current=JSON.parse(file('version.json'));
 const sha=body=>createHash('sha256').update(body).digest('hex');
 test('Paket · jede Datei im Versionsverzeichnis mit passender Prüfsumme',()=>{
- assert.equal(Object.keys(current.files).length,11);
+ assert.equal(Object.keys(current.files).length,15);
  for(const [name,hash] of Object.entries(current.files))assert.equal(sha(file(name)),hash);
 });
 function mock(){
@@ -54,12 +54,12 @@ test('Update · kein Punkt ohne neuere Version, Fehler offline und Wiederholung'
  assert.equal(n.updateStatus.textContent,'noUpdate');assert.equal(n.settingsButton.dataset.update,'no');
  opt.network=false;await n.updateCheck.onclick();assert.equal(n.updateStatus.textContent,'updateError');
  assert.equal(n.updateApply.hidden,true);assert.equal(n.updateCheck.disabled,false);
- opt.network=true;opt.version='1.16.0';await n.updateCheck.onclick();
+ opt.network=true;opt.version='1.17.0';await n.updateCheck.onclick();
  assert.equal(n.settingsButton.dataset.update,'yes');assert.match(n.settingsButton['aria-label'],/hasUpdate/);
  assert.equal(n.updateApply.hidden,false);
 });
 test('Update · Fehler behält Punkt, Sperre und altes Paket, erfolgreiche Installation schaltet erst nach kompletter Prüfung um',async()=>{
- const {opt,page,read,storage,maps}=mock();opt.version='1.15.2';
+ const {opt,page,read,storage,maps}=mock();opt.version='1.16.1';
  const n=await page();assert.equal(n.settingsButton.dataset.update,'yes');
  opt.corrupt=true;await n.updateApply.onclick();
  assert.equal(opt.reloads,0);assert.match(n.updateStatus.textContent,/installError/);
@@ -69,7 +69,7 @@ test('Update · Fehler behält Punkt, Sperre und altes Paket, erfolgreiche Insta
  opt.network=true;opt.corrupt=false;
  const p=n.updateApply.onclick();assert.ok(n.updateApply.disabled);await n.updateApply.onclick();await p;
  assert.equal(opt.reloads,1);
- assert.match(await (await read('')).text(),/id="appVersion">1.15.2/);
+ assert.match(await (await read('')).text(),/id="appVersion">1.16.1/);
  for(const name of Object.keys(current.files))assert.ok((await read(name)).ok);
  const after=await page(opt.version);assert.equal(after.settingsButton.dataset.update,'no');
  assert.equal(after.updateStatus.textContent,'noUpdate');assert.deepEqual([...storage],[['mediathek.pin','test'],['mediathek.sort','old']]);

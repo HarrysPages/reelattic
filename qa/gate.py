@@ -45,7 +45,7 @@ def check_controls():
         if result['total']!=2 or result['ok']!=(mode=='PASS'):raise RuntimeError('gate: '+mode)
 def run(w,report):
     expected=json.loads((QA/'required.json').read_text())
-    if hashlib.sha256((QA/'required.json').read_bytes()).hexdigest()!='cc556b07b4d9aaaa72800549555c76a6792f3d217e95d4790daaed5707da93e6':
+    if hashlib.sha256((QA/'required.json').read_bytes()).hexdigest()!='d2a78da358b45d8335d1629c2f9610bb48bbd158e882aff137aca567a782815e':
         raise RuntimeError('Test inventory changed: review IDs and counts before packaging')
     observed={}
     try:

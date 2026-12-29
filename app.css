@@ -524,10 +524,10 @@ html[data-player=active] #playerDialog{
 .search-shell{height:var(--tool-size);border-radius:18px;position:relative}
 .search-shell input{height:100%;margin:0;padding:0}
 .search-shell svg{pointer-events:none}
-:root:not([data-search-hold]) .search-shell:has(input:placeholder-shown):not(:focus-within){
+:root:not([data-search-hold]):not([data-search-cleared]) .search-shell:has(input:placeholder-shown):not(:focus-within){
  width:var(--tool-size);justify-self:end;justify-content:center;padding:0;color:var(--text)
 }
-:root:not([data-search-hold]) .search-shell:has(input:placeholder-shown):not(:focus-within) input{
+:root:not([data-search-hold]):not([data-search-cleared]) .search-shell:has(input:placeholder-shown):not(:focus-within) input{
  position:absolute;inset:0;cursor:text;appearance:none;border-radius:inherit
 }
 .search-shell:not(:focus-within) input:placeholder-shown::placeholder{color:transparent}
@@ -536,10 +536,10 @@ html[data-player=active] #playerDialog{
    group if the leading controls (including Back) really need the space. */
 .topbar .library-button{min-width:44px}
 @media(max-width:600px){
- :root:not([data-search-hold]) .topbar:has(.search-shell input:placeholder-shown:not(:focus)){
+ :root:not([data-search-hold]):not([data-search-cleared]) .topbar:has(.search-shell input:placeholder-shown:not(:focus)){
    display:flex;flex-wrap:wrap
  }
- :root:not([data-search-hold]) .topbar:has(.search-shell input:placeholder-shown:not(:focus)) .toolbar-trailing{
+ :root:not([data-search-hold]):not([data-search-cleared]) .topbar:has(.search-shell input:placeholder-shown:not(:focus)) .toolbar-trailing{
    display:flex;margin-inline-start:auto
  }
  .toolbar-leading{min-width:44px}
@@ -558,3 +558,26 @@ html[data-player=active] #playerDialog{
  .topbar{column-gap:2px;padding-inline:max(2px,env(safe-area-inset-left)) max(2px,env(safe-area-inset-right))}
  .toolbar-trailing{gap:2px}
 }
+
+.action-group{height:var(--tool-size)}
+.search-shell{padding-right:0;gap:6px;overflow:hidden}
+.search-shell input{flex:1;appearance:none;-webkit-appearance:none;padding-right:8px}
+.search-shell input::-webkit-search-cancel-button{appearance:none;-webkit-appearance:none;display:none}
+.search-shell input::-webkit-search-decoration{display:none}
+.search-shell:has(#clearSearch:not([hidden])) input{padding-right:0}
+#clearSearch{width:44px;height:44px;flex:none;display:grid;place-items:center;color:var(--muted);background:none;border:none;padding:0}
+#clearSearch:focus-visible{outline-offset:-4px;border-radius:14px}
+#clearSearch svg{width:20px;height:20px}
+:root[data-search-cleared] .search-shell input:placeholder-shown::placeholder{color:var(--muted)}
+#backupSettings button{width:100%;display:flex;align-items:center;text-align:left;gap:14px;padding:12px 0;color:var(--link);background:none;border:none}
+#backupSettings button+button{border-top:1px solid var(--line)}
+#backupSettings button svg{flex:none}
+#backupSettings strong{font-weight:550}
+#backupSettings small{display:block;color:var(--muted);font-size:14px;margin-top:3px}
+#backupDialog{width:min(440px,calc(100vw - 32px));overflow-wrap:anywhere}
+#backupSummary{white-space:pre-line;background:var(--raised);padding:16px;border-radius:16px;line-height:1.55}
+#backupDialog>button{display:block;width:100%;height:auto;min-height:46px;padding:10px;margin:6px 0 0;white-space:normal}
+#backupReplace,#backupFeedback{color:var(--error)}
+#backupReplace:disabled{color:var(--muted)}
+#backupMain.confirm-danger{background:#b8202e;color:white}
+#backupStatus:empty,#backupFeedback:empty{display:none}
