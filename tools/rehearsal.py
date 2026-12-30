@@ -78,6 +78,16 @@ def reserve(db,key):
         con.execute("CREATE TABLE IF NOT EXISTS reservations (id TEXT PRIMARY KEY)")
         con.execute("INSERT INTO reservations VALUES (?)",(key,))
 
+def claim(root, pin):
+    # The receipt is reserved before any prospective side effect. Never release on error.
+    # A new runner must first restore the reservation from the previous job.
+    if os.environ.get("RESTORED")=="1":
+        require((root/"reserved").read_text()==pin)
+    with (root/"reserved").open("x") as f:
+        f.write(pin)
+        f.flush()
+        os.fsync(f.fileno())
+
 def crash_test(pin):
     # Exercise persistent reservations across process death on ONE Linux runner.
     with tempfile.TemporaryDirectory() as tmp:
@@ -117,12 +127,23 @@ if __name__=="__main__":
             (root/n).write_bytes(data)
         (root/"receipt.json").write_bytes(raw)
         print("pin="+digest(raw))
-    elif mode=="verify":
+    elif mode in ("verify","recover"):
         files={str(f.relative_to(root)):f.read_bytes() for f in root.rglob("*") if f.is_file()}
         raw=files.pop("receipt.json")
         verify(files,head,raw,arg)
+        ledger=root.parent/"ledger"
+        if mode=="recover":
+            require(os.environ.get("RESTORED")=="1")
+            try:
+                claim(ledger,arg)
+            except FileExistsError:
+                print("PASS restored reservation rejected duplicate on recovery runner")
+                sys.exit(0)
+            raise RuntimeError("replay accepted")
         negative(files,head,raw,arg)
         crash_test(arg)
+        ledger.mkdir(exist_ok=True)
+        claim(ledger,arg)
         print("PASS rehearsal only",head,arg)
     else:
         raise ValueError(mode)

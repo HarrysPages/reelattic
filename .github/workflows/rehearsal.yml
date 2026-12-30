@@ -98,6 +98,8 @@ jobs:
           retention-days: 7
 
   verify:
+    outputs:
+      reservation: ${{ steps.reserve.outputs.artifact-id }}
     needs: build
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -119,3 +121,39 @@ jobs:
           head=$(git ls-remote --exit-code origin "$GITHUB_REF" | cut -f1)
           python3 tools/rehearsal.py verify "$RUNNER_TEMP/received" "$head" "$PIN"
           test "$(git ls-remote --exit-code origin "$GITHUB_REF" | cut -f1)" = "$GITHUB_SHA"
+
+      - id: reserve
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: reservation-${{ github.sha }}
+          path: ${{ runner.temp }}/ledger/reserved
+          if-no-files-found: error
+          retention-days: 7
+
+  recovery:
+    needs: [build, verify]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Reject reruns without fresh evidence
+        run: test "$GITHUB_RUN_ATTEMPT" = 1
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          artifact-ids: ${{ needs.build.outputs.artifact }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/received
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          artifact-ids: ${{ needs.verify.outputs.reservation }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/ledger
+      - name: Reject duplicate handoff from restored reservation
+        env:
+          RESTORED: '1'
+          PIN: ${{ needs.build.outputs.pin }}
+        run: |
+          head=$(git ls-remote --exit-code origin "$GITHUB_REF" | cut -f1)
+          python3 tools/rehearsal.py recover "$RUNNER_TEMP/received" "$head" "$PIN"
