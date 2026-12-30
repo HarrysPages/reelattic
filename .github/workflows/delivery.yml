@@ -1,0 +1,197 @@
+name: Controlled delivery
+on:
+  push:
+    branches: [aidlc-010/b2b-delivery]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: reelattic-controlled-delivery
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/aidlc-010/b2b-delivery') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
+    outputs:
+      pin: ${{ steps.pack.outputs.pin }}
+      artifact: ${{ steps.store.outputs.artifact-id }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Reject reruns without fresh evidence
+        run: test "$GITHUB_RUN_ATTEMPT" = 1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12.16'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.24.0'
+          package-manager-cache: false
+
+      - name: Testumgebung vorbereiten
+        run: |
+          node --version
+          python3 --version
+          if ! command -v ffmpeg; then
+            sudo apt-get update
+            sudo apt-get install -y ffmpeg
+          fi
+          ffmpeg -version
+          ffmpeg -hide_banner -encoders | grep -w libx264
+          tools=$(mktemp -d "$RUNNER_TEMP/tools.XXXXXXXX")
+          npm install --prefix "$tools" --ignore-scripts --no-audit --no-fund playwright@1.62.1
+          echo "NODE_PATH=$tools/node_modules" >> "$GITHUB_ENV"
+          "$tools/node_modules/.bin/playwright" install-deps chromium
+          cd "$tools"
+          # Playwright 1.62.1 bundles 151. Use the same verified shell as the local run.
+          curl -fsSL --max-time 120 https://registry.npmjs.org/@sparticuz/chromium/-/chromium-158.0.1.tgz -o shell.tgz
+          echo "7501f4d7659320a25c86568246c2ca87f5517860fb4af0e165d67c2e940fb84e  shell.tgz" | sha256sum -c -
+          tar -xOf shell.tgz package/bin/chromium.br | node -e "process.stdin.pipe(require('node:zlib').createBrotliDecompress()).pipe(process.stdout)" > chrome
+          chmod 755 chrome
+          echo "CHROME=$tools/chrome" >> "$GITHUB_ENV"
+
+      - name: Chromium Headless Shell prüfen
+        run: |
+          node <<'JS'
+          const assert = require('node:assert/strict')
+          assert.equal(require('playwright/package.json').version, '1.62.1')
+          require('playwright').chromium.launch({ headless: true, executablePath: process.env.CHROME, args: ["--disable-gpu"] }).then(async browser => {
+            try {
+              console.log('Chromium', browser.version())
+              assert.equal(browser.version(), '158.0.8127.0')
+            } finally {
+              await browser.close()
+            }
+          }).catch(error => { console.error(error); process.exitCode = 1 })
+          JS
+
+      - name: Fünf Kontrollen, 271 Pflichtfälle und Browserabdeckung prüfen
+        run: |
+          out=$(mktemp -d "$RUNNER_TEMP/check.XXXXXXXX")
+          echo "CHECK=$out/check" >> "$GITHUB_ENV"
+          if ! python3 tools/release.py "$out/check"; then
+            if [[ -f "$out/check/results.json" ]]; then
+              jq '.cases[] | select(.status != "PASS")' "$out/check/results.json"
+            fi
+            exit 1
+          fi
+          jq -e 'map_values(.ok) == {"PASS":true,"FAIL":false,"MISSING":false,"BLOCKED":false,"SKIP":false}' "$out/check/controls.json"
+          jq -e '.ok and .total == 271 and .passed == 271 and (.cases | length == 271) and all(.cases[]; .status == "PASS")' "$out/check/results.json"
+          test -s "$out/check/candidate.zip"
+          python3 qa/measure.py . "$out/check/coverage.json" --browser
+          test -s "$out/check/coverage.json"
+
+      - id: pack
+        run: |
+          set -euo pipefail
+          head=$(git ls-remote --exit-code origin "$GITHUB_REF" | cut -f1)
+          python3 tools/delivery.py pack "$RUNNER_TEMP/package" "$head" "$CHECK" >> "$GITHUB_OUTPUT"
+      - id: store
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: verified-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/package/
+          if-no-files-found: error
+          retention-days: 7
+
+  verify:
+    outputs:
+      version: ${{ steps.check.outputs.version }}
+      tar: ${{ steps.check.outputs.tar }}
+      bundle: ${{ steps.pages_bundle.outputs.artifact-id }}
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Reject reruns without fresh evidence
+        run: test "$GITHUB_RUN_ATTEMPT" = 1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          artifact-ids: ${{ needs.build.outputs.artifact }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/received
+      - id: check
+        name: Verify original package and exercise failure cases
+        env:
+          PIN: ${{ needs.build.outputs.pin }}
+        run: |
+          set -euo pipefail
+          head=$(git ls-remote --exit-code origin "$GITHUB_REF" | cut -f1)
+          python3 tools/delivery.py verify "$RUNNER_TEMP/received" "$head" "$PIN" | tee "$RUNNER_TEMP/check.log"
+          grep -E '^(version|tar)=' "$RUNNER_TEMP/check.log" >> "$GITHUB_OUTPUT"
+          test "$(git ls-remote --exit-code origin "$GITHUB_REF" | cut -f1)" = "$GITHUB_SHA"
+
+
+      - id: pages_bundle
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: github-pages
+          path: ${{ runner.temp }}/artifact.tar
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Test durable binding against a previous run
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          ref=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/release-lock/check-52823781987" --jq .object.sha)
+          test "$ref" = 2a4b54541f1d48c88d92888ac2258983d82ff872
+          gh api "repos/$GITHUB_REPOSITORY/git/commits/$ref" > "$RUNNER_TEMP/record.json"
+          old=$(gh api "repos/$GITHUB_REPOSITORY/git/commits/$ref" --jq .message)
+          test "$old" = "Rehearsal 755d115877d797acaf1a00dafea5ec72dbd8355e 52823781987 5fc3dbf93f9c894e45cd954a1c70356ee6bde37e9e1dee52b83fb4a9bc6cbd67"
+          test "$old" != "Rehearsal 755d115877d797acaf1a00dafea5ec72dbd8355e $GITHUB_RUN_ID 5fc3dbf93f9c894e45cd954a1c70356ee6bde37e9e1dee52b83fb4a9bc6cbd67"
+          predicate='.message==$msg and (.parents|length)==1 and .parents[0].sha==$sha'
+          sha=755d115877d797acaf1a00dafea5ec72dbd8355e
+          jq -e --arg msg "$old" --arg sha "$sha" "$predicate" "$RUNNER_TEMP/record.json"
+          if jq -e --arg msg "${old/52823781987/$GITHUB_RUN_ID}" --arg sha "$sha" "$predicate" "$RUNNER_TEMP/record.json"; then exit 1; fi
+          echo "Previous reservation excludes this run"
+
+  publish:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == 1
+    needs: [build, verify]
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          artifact-ids: ${{ needs.verify.outputs.bundle }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/final
+      - name: Check release reservation against the reviewed package
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.verify.outputs.version }}
+          PIN: ${{ needs.build.outputs.pin }}
+          TAR: ${{ needs.verify.outputs.tar }}
+        run: |
+          set -euo pipefail
+          [[ "$VERSION" =~ ^[0-9]+[.][0-9]+[.][0-9]+$ ]]
+          [[ "$PIN" =~ ^[0-9a-f]{64}$ && "$TAR" =~ ^[0-9a-f]{64}$ ]]
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          echo "$TAR  $RUNNER_TEMP/final/artifact.tar" | sha256sum --check
+          repo="repos/$GITHUB_REPOSITORY"
+          lock=$(gh api "$repo/git/ref/heads/release-lock/pages-$VERSION" --jq .object.sha)
+          gh api "$repo/git/commits/$lock" > "$RUNNER_TEMP/record.json"
+          expected="Pages $VERSION $GITHUB_SHA $GITHUB_RUN_ID $PIN $TAR"
+          jq -e --arg msg "$expected" --arg sha "$GITHUB_SHA" '.message==$msg and (.parents|length)==1 and .parents[0].sha==$sha' "$RUNNER_TEMP/record.json"
+          test "$(gh api "$repo/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA"
+      - id: pages
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346
