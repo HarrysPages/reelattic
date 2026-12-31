@@ -157,9 +157,67 @@ jobs:
           if jq -e --arg msg "${old/52823781987/$GITHUB_RUN_ID}" --arg sha "$sha" "$predicate" "$RUNNER_TEMP/record.json"; then exit 1; fi
           echo "Previous reservation excludes this run"
 
-  publish:
+  qa_route:
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == 1
     needs: [build, verify]
+    outputs:
+      route: ${{ steps.assess.outputs.route }}
+      evidence: ${{ steps.assess.outputs.evidence }}
+    permissions:
+      contents: read
+
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          sparse-checkout: tools/verify_qa.py
+          sparse-checkout-cone-mode: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          artifact-ids: ${{ needs.verify.outputs.bundle }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/final
+      - id: assess
+        name: Validate independent evidence before requesting review
+        env:
+          GH_TOKEN: ${{ github.token }}
+          QA_SIGNER: ${{ vars.QA_SIGNER }}
+          VERSION: ${{ needs.verify.outputs.version }}
+          PIN: ${{ needs.build.outputs.pin }}
+          TAR: ${{ needs.verify.outputs.tar }}
+        run: |
+          set -euo pipefail
+          [[ "$VERSION" =~ ^[0-9]+[.][0-9]+[.][0-9]+$ ]]
+          [[ "$PIN" =~ ^[0-9a-f]{64}$ && "$TAR" =~ ^[0-9a-f]{64}$ ]]
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          echo "$TAR  $RUNNER_TEMP/final/artifact.tar" | sha256sum --check
+          repo="repos/$GITHUB_REPOSITORY"
+          test -n "$QA_SIGNER"
+          for attempt in {1..40}; do
+            refs=$(gh api "$repo/git/matching-refs/heads/release-lock/qa-$GITHUB_RUN_ID")
+            if jq -e --arg ref "refs/heads/release-lock/qa-$GITHUB_RUN_ID" 'any(.[]; .ref==$ref)' <<< "$refs" >/dev/null; then
+              break
+            fi
+            test "$attempt" -lt 40
+            sleep 15
+          done
+          lock=$(gh api "$repo/git/ref/heads/release-lock/pages-$VERSION" --jq .object.sha)
+          gh api "$repo/git/commits/$lock" > "$RUNNER_TEMP/record.json"
+          expected="Pages $VERSION $GITHUB_SHA $GITHUB_RUN_ID $PIN $TAR"
+          jq -e --arg msg "$expected" --arg sha "$GITHUB_SHA" '.message==$msg and (.parents|length)==1 and .parents[0].sha==$sha' "$RUNNER_TEMP/record.json"
+          qa=$(gh api "$repo/git/ref/heads/release-lock/qa-$GITHUB_RUN_ID" --jq .object.sha)
+          gh api "$repo/git/commits/$qa" > "$RUNNER_TEMP/qa.json"
+          route=$(python3 -I tools/verify_qa.py "$RUNNER_TEMP/qa.json")
+          [[ "$qa" =~ ^[0-9a-f]{40}$ ]]
+          echo "route=$route" >> "$GITHUB_OUTPUT"
+          echo "evidence=$qa" >> "$GITHUB_OUTPUT"
+          test "$(gh api "$repo/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA"
+
+  publish:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == 1
+    needs: [build, verify, qa_route]
     environment:
       name: github-pages
       url: ${{ steps.pages.outputs.page_url }}
@@ -183,6 +241,8 @@ jobs:
       - name: Check release reservation against the reviewed package
         env:
           GH_TOKEN: ${{ github.token }}
+          EXPECTED_ROUTE: ${{ needs.qa_route.outputs.route }}
+          EXPECTED_EVIDENCE: ${{ needs.qa_route.outputs.evidence }}
           QA_SIGNER: ${{ vars.QA_SIGNER }}
           VERSION: ${{ needs.verify.outputs.version }}
           PIN: ${{ needs.build.outputs.pin }}
@@ -200,7 +260,10 @@ jobs:
           jq -e --arg msg "$expected" --arg sha "$GITHUB_SHA" '.message==$msg and (.parents|length)==1 and .parents[0].sha==$sha' "$RUNNER_TEMP/record.json"
           qa=$(gh api "$repo/git/ref/heads/release-lock/qa-$GITHUB_RUN_ID" --jq .object.sha)
           gh api "$repo/git/commits/$qa" > "$RUNNER_TEMP/qa.json"
-          python3 -I tools/verify_qa.py "$RUNNER_TEMP/qa.json"
+          test "$qa" = "$EXPECTED_EVIDENCE"
+          route=$(python3 -I tools/verify_qa.py "$RUNNER_TEMP/qa.json")
+          test "$route" = "$EXPECTED_ROUTE"
+          echo "$route"
           test "$(gh api "$repo/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA"
       - id: pages
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346
