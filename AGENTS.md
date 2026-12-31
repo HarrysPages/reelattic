@@ -18,3 +18,9 @@ Vor jeder Änderung Verhalten und Prüfkriterien festhalten. Vor der Veröffentl
 
 - Aus einem frischen Stand nach qa/README.md prüfen. Der technische Release-Einstieg ist `python3 tools/release.py <neuer Ausgabeordner>`. Der Einzeldatei-Generator tools/build.py ist ein Zwischenschritt ohne Freigabewirkung. Im lokalen Clone `git config core.hooksPath .githooks` aktivieren.
 - Jeder fehlende, übersprungene, blockierte oder fehlgeschlagene Pflichtfall sperrt die Veröffentlichung. Das gilt auch für Veröffentlichungen über Schnittstellen ohne Git-Hook. Nur dieselben geprüften Bytes weitergeben. Den Geltungsbereich der Tests, die übrigen Qualitätsziele, unabhängige QA, Gerätetests und die persönliche Releasefreigabe getrennt belegen.
+
+## DEC-014 · Veröffentlichung zur Geräteprüfung
+
+Für reguläre Pages-Releases gilt seit 31.12.2026 die dauerhafte Freigabe des Product Owners nach dokumentierter unabhängiger QA und vollständiger Prüfung des Pakets im aktiven Auftrag. Diese Regel ersetzt die persönliche Einzelfreigabe ausschließlich bei aktivierter Routineumgebung. Alle enthaltenen Tickets müssen im iPad-Test sein. Keine Veröffentlichung für rein lokale Tests. Die Geräteabnahme bleibt Voraussetzung für Done.
+
+Sicherheit, Rechte, Hosting, Sichtbarkeit, wesentliche Architektur, Migration oder Datenverlustrisiko und Zusatzkosten erfordern für das gesamte Paket die persönliche GitHub-Freigabe. Zusätzliche Ausgaben bleiben ohne Budgetfreigabe gesperrt. Keine Freigabe im Namen des Product Owners. Bei fehlenden Nachweisen, offenen P0/P1, geändertem Stand oder unklarer Reservierung stoppen. Keine privaten Ticketdaten oder Berichte in GitHub schreiben.

@@ -3,6 +3,17 @@ on:
   push:
     branches: [aidlc-010/b2b-delivery]
   workflow_dispatch:
+    inputs:
+      review:
+        description: "DEC-014 route approved by documented QA"
+        type: choice
+        required: true
+        default: personal_review
+        options: [personal_review, routine_candidate]
+      reviewed_sha:
+        description: "Exact reviewed main commit"
+        type: string
+        required: true
 permissions:
   contents: read
 concurrency:
@@ -163,8 +174,10 @@ jobs:
     outputs:
       route: ${{ steps.assess.outputs.route }}
       evidence: ${{ steps.assess.outputs.evidence }}
+      destination: ${{ steps.assess.outputs.destination }}
     permissions:
       contents: read
+      actions: read
 
     runs-on: ubuntu-24.04
     timeout-minutes: 12
@@ -183,7 +196,9 @@ jobs:
         name: Validate independent evidence before requesting review
         env:
           GH_TOKEN: ${{ github.token }}
-          QA_SIGNER: ${{ vars.QA_SIGNER }}
+          REVIEWED_SHA: ${{ inputs.reviewed_sha }}
+          REVIEW: ${{ inputs.review }}
+          ROUTINE_ENABLED: ${{ vars.DEC014_ROUTINE }}
           VERSION: ${{ needs.verify.outputs.version }}
           PIN: ${{ needs.build.outputs.pin }}
           TAR: ${{ needs.verify.outputs.tar }}
@@ -194,10 +209,10 @@ jobs:
           test "$GITHUB_RUN_ATTEMPT" = 1
           echo "$TAR  $RUNNER_TEMP/final/artifact.tar" | sha256sum --check
           repo="repos/$GITHUB_REPOSITORY"
-          test -n "$QA_SIGNER"
+          test "$GITHUB_ACTOR" = HarrysPages
           for attempt in {1..40}; do
-            refs=$(gh api "$repo/git/matching-refs/heads/release-lock/qa-$GITHUB_RUN_ID")
-            if jq -e --arg ref "refs/heads/release-lock/qa-$GITHUB_RUN_ID" 'any(.[]; .ref==$ref)' <<< "$refs" >/dev/null; then
+            refs=$(gh api "$repo/git/matching-refs/heads/release-lock/pages-$VERSION")
+            if jq -e --arg ref "refs/heads/release-lock/pages-$VERSION" 'any(.[]; .ref==$ref)' <<< "$refs" >/dev/null; then
               break
             fi
             test "$attempt" -lt 40
@@ -205,24 +220,33 @@ jobs:
           done
           lock=$(gh api "$repo/git/ref/heads/release-lock/pages-$VERSION" --jq .object.sha)
           gh api "$repo/git/commits/$lock" > "$RUNNER_TEMP/record.json"
+          test "$(jq -r .sha "$RUNNER_TEMP/record.json")" = "$lock"
+          test "$(jq -r .tree.sha "$RUNNER_TEMP/record.json")" = "$(gh api "$repo/git/commits/$GITHUB_SHA" --jq .tree.sha)"
+          gh api "$repo/actions/workflows/regression.yml/runs?head_sha=$GITHUB_SHA&event=push&branch=main&per_page=1" > "$RUNNER_TEMP/regression.json"
+          jq -e --arg sha "$GITHUB_SHA" '.workflow_runs[0] | .head_sha==$sha and .head_branch=="main" and .event=="push" and .status=="completed" and .conclusion=="success"' "$RUNNER_TEMP/regression.json"
           expected="Pages $VERSION $GITHUB_SHA $GITHUB_RUN_ID $PIN $TAR"
-          jq -e --arg msg "$expected" --arg sha "$GITHUB_SHA" '.message==$msg and (.parents|length)==1 and .parents[0].sha==$sha' "$RUNNER_TEMP/record.json"
-          qa=$(gh api "$repo/git/ref/heads/release-lock/qa-$GITHUB_RUN_ID" --jq .object.sha)
-          gh api "$repo/git/commits/$qa" > "$RUNNER_TEMP/qa.json"
-          route=$(python3 -I tools/verify_qa.py "$RUNNER_TEMP/qa.json")
-          [[ "$qa" =~ ^[0-9a-f]{40}$ ]]
+          route=$(python3 -I tools/verify_qa.py "$RUNNER_TEMP/record.json" "$expected")
+          test "$REVIEW" = "$route"
+          test "$REVIEWED_SHA" = "$GITHUB_SHA"
+          [[ "$lock" =~ ^[0-9a-f]{40}$ ]]
+          destination=github-pages
+          if [[ "$route" == routine_candidate && "$ROUTINE_ENABLED" == enabled-v1 ]]; then
+            destination=reelattic-routine
+          fi
+          echo "destination=$destination" >> "$GITHUB_OUTPUT"
           echo "route=$route" >> "$GITHUB_OUTPUT"
-          echo "evidence=$qa" >> "$GITHUB_OUTPUT"
+          echo "evidence=$lock" >> "$GITHUB_OUTPUT"
           test "$(gh api "$repo/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA"
 
   publish:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == 1
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && (needs.qa_route.outputs.destination == 'github-pages' || (needs.qa_route.outputs.destination == 'reelattic-routine' && needs.qa_route.outputs.route == 'routine_candidate' && vars.DEC014_ROUTINE == 'enabled-v1'))
     needs: [build, verify, qa_route]
     environment:
-      name: github-pages
+      name: ${{ needs.qa_route.outputs.destination }}
       url: ${{ steps.pages.outputs.page_url }}
     permissions:
       contents: read
+      actions: read
       pages: write
       id-token: write
     runs-on: ubuntu-24.04
@@ -241,9 +265,12 @@ jobs:
       - name: Check release reservation against the reviewed package
         env:
           GH_TOKEN: ${{ github.token }}
+          DESTINATION: ${{ needs.qa_route.outputs.destination }}
           EXPECTED_ROUTE: ${{ needs.qa_route.outputs.route }}
           EXPECTED_EVIDENCE: ${{ needs.qa_route.outputs.evidence }}
-          QA_SIGNER: ${{ vars.QA_SIGNER }}
+          REVIEWED_SHA: ${{ inputs.reviewed_sha }}
+          REVIEW: ${{ inputs.review }}
+          ROUTINE_ENABLED: ${{ vars.DEC014_ROUTINE }}
           VERSION: ${{ needs.verify.outputs.version }}
           PIN: ${{ needs.build.outputs.pin }}
           TAR: ${{ needs.verify.outputs.tar }}
@@ -256,13 +283,21 @@ jobs:
           repo="repos/$GITHUB_REPOSITORY"
           lock=$(gh api "$repo/git/ref/heads/release-lock/pages-$VERSION" --jq .object.sha)
           gh api "$repo/git/commits/$lock" > "$RUNNER_TEMP/record.json"
+          test "$(jq -r .sha "$RUNNER_TEMP/record.json")" = "$lock"
+          test "$(jq -r .tree.sha "$RUNNER_TEMP/record.json")" = "$(gh api "$repo/git/commits/$GITHUB_SHA" --jq .tree.sha)"
+          gh api "$repo/actions/workflows/regression.yml/runs?head_sha=$GITHUB_SHA&event=push&branch=main&per_page=1" > "$RUNNER_TEMP/regression.json"
+          jq -e --arg sha "$GITHUB_SHA" '.workflow_runs[0] | .head_sha==$sha and .head_branch=="main" and .event=="push" and .status=="completed" and .conclusion=="success"' "$RUNNER_TEMP/regression.json"
           expected="Pages $VERSION $GITHUB_SHA $GITHUB_RUN_ID $PIN $TAR"
-          jq -e --arg msg "$expected" --arg sha "$GITHUB_SHA" '.message==$msg and (.parents|length)==1 and .parents[0].sha==$sha' "$RUNNER_TEMP/record.json"
-          qa=$(gh api "$repo/git/ref/heads/release-lock/qa-$GITHUB_RUN_ID" --jq .object.sha)
-          gh api "$repo/git/commits/$qa" > "$RUNNER_TEMP/qa.json"
-          test "$qa" = "$EXPECTED_EVIDENCE"
-          route=$(python3 -I tools/verify_qa.py "$RUNNER_TEMP/qa.json")
+          test "$lock" = "$EXPECTED_EVIDENCE"
+          route=$(python3 -I tools/verify_qa.py "$RUNNER_TEMP/record.json" "$expected")
+          test "$REVIEW" = "$route"
+          test "$REVIEWED_SHA" = "$GITHUB_SHA"
           test "$route" = "$EXPECTED_ROUTE"
+          case "$DESTINATION" in
+            github-pages) ;;
+            reelattic-routine) test "$route" = routine_candidate && test "$ROUTINE_ENABLED" = enabled-v1 || exit 1 ;;
+            *) exit 1 ;;
+          esac
           echo "$route"
           test "$(gh api "$repo/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA"
       - id: pages
