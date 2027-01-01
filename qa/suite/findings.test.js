@@ -1048,7 +1048,7 @@ test('Demo · Einstellungen, Originale, Katalog, PIN, Verlauf, Suchfeld, Wiederg
  const env=await demoEnv(),{h,$,db,c,exit,pick,flush}=env;
  const s=h.state;
  await pick([movie('Natur/A.mp4')]);const first=s.items[0];
- playAt(env,first,36);h.openFolder('Natur');$('sortOld').click();$('viewButton').click();
+ playAt(env,first,36);h.selectRoot(first.root);h.openFolder('Natur');$('sortOld').click();$('viewButton').click();
  $('searchInput').events.input({target:{value:'A'}});h.render();
  $('useNative').click();c.window.scrollY=392;$('chips').scrollLeft=39;
  await flush();const backup=structuredClone([...db.data]),history=s.history,items=s.items;
@@ -1057,6 +1057,8 @@ test('Demo · Einstellungen, Originale, Katalog, PIN, Verlauf, Suchfeld, Wiederg
  let picks=0;c.window.showDirectoryPicker=()=>{picks++;};
  for(const id of ['refreshButton','addButton','settingsButton'])$(id).click();
  assert.equal(picks,0);assert.ok(!$('settingsDialog').open && !$('addDialog').open);
+ h.selectRoot(s.items[0].root);h.selectRoot(null);
+ assert.equal(c.localStorage.getItem('mediathek.lastSource'),first.sourceId);
  h.openFolder('Natur');$('sortReverse').click();$('viewButton').click();$('viewButton').click();
  await pick([movie('Unwanted/A.mp4')]);assert.equal(s.items.length,9);
  h.openPlayer(s.items[0]);assert.equal($('cinema').dataset.native,'false');
@@ -1169,7 +1171,7 @@ for(const [version,js] of [['HTML',source],['Web',packaged]]){
   }
   const original=Object.freeze(movie());await pick([original]);await flush();assert.equal(db.data.size,1);
   const data=c.localStorage;
-  const keys=['theme','view','size','sort','playerMode','autoReconnect','folderLinks','pinDelay','pinFailures','pin'].map(n=>'mediathek.'+n);
+  const keys=['theme','view','size','sort','playerMode','autoReconnect','folderLinks','lastSource','pinDelay','pinFailures','pin'].map(n=>'mediathek.'+n);
   keys.push('mediathek.ready.180');
   if(js===packaged)keys.push('reelattic.available:'+scope);
   for(const k of [...keys,'foreign'])data.setItem(k,'value');

@@ -1,3 +1,11 @@
+# Entwicklungstests für 1.17.0
+
+RA-061 · Die 271 Pflichtfälle behalten ihre IDs. B003 und B004 prüfen in WebApp und HTML nach einem abgebrochenen Lesevorgang die erhaltene Auswahl. A, B und „Alle Mediatheken“ jeweils auswählen und neu laden. Beschriftung, Karten, Verbindungshinweis und die Rückkehr nach PIN-Entsperrung prüfen. Bei gleichnamigen Quellen die zweite wählen, anschließend entfernen und auch mit einer veralteten Kennung „Alle Mediatheken“ erwarten. Nach vollständiger Löschung muss der leere Start erscheinen.
+
+Nur die vorhandene lokale Quellenkennung steht in `mediathek.lastSource`. Für „Alle Mediatheken“ entfällt der Schlüssel. Er gehört zum Löschinventar. Die Simulationen zu Demo und Update prüfen die Trennung bzw. den Erhalt der Kennung. Für die Upgradeprüfung wie unten die Stände 1.16.2 und 1.17.0 vorbereiten. 1.16.2 hat noch keine gespeicherte Auswahl. Der simulierte Folgeupdate-Stand ist 1.17.1.
+
+Für den gezielten Browserlauf im vorbereiteten Verzeichnis mit gesetztem CHROME `node --test --test-name-pattern=RA-061 <Checkout>/qa/browser.cjs` ausführen. Auf dem iPad in Safari, installierter WebApp und lokaler HTML getrennt schließen und neu öffnen. Mit und ohne Sperre, nach Update und mit vorübergehend fehlendem Ordnerzugriff prüfen. Nur die Auswahl im jeweiligen Speicherbereich darf wiederkehren.
+
 # Entwicklungstests für 1.16.2
 
 Die 271 Pflichtfälle behalten ihre IDs. Die vorhandenen Fälle zu Unterordnern und Favoriten prüfen zusätzlich Schreibabbruch, erneuten Versuch, konkurrierende Vorschaubilder, fehlerhaften Sicherungsimport und Wiederherstellung. Dazu nutzt die Node-Simulation synthetische Eingaben. Für die Upgradeprüfung wie unten 1.16.1 und 1.16.2 in getrennten Verzeichnissen vorbereiten. Der simulierte nächste Stand ist 1.16.3.

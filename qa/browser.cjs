@@ -14,12 +14,15 @@ both('storage blocked → no blind write',async({p})=>{
  window.opens=0;
  IDBFactory.prototype.open=function(){window.opens++;const req={};queueMicrotask(()=>req.onblocked());return req};
 }));
-both('read abort after success → no partial restore',async({p,reload})=>{
- await p.evaluate(async()=>{await lab.addFiles([movie('A/a.mp4')]);localStorage.abortRead='1'});
+both('read abort after success → no partial restore · RA-061 · library choice, PIN, same names, removal and reset',async({p,reload})=>{
+ await p.evaluate(async()=>{await lab.addFiles([movie('A/a.mp4')]);lab.selectRoot('A');localStorage.abortRead='1'});
  await reload();
  assert.deepEqual(await p.evaluate(()=>[lab.state.items.length,lab.persistence.readFailed]),[0,true]);
  await p.evaluate(()=>delete localStorage.abortRead);await reload();
  assert.equal(await p.evaluate(()=>lab.state.items.length),1);
+ assert.equal(await p.textContent('#libraryLabel'),'A');
+ await checkLibraryRemoval(p,reload);
+ await checkLibraryChoice(p,reload);
 },p=>p.addInitScript(()=>{
  if(!localStorage.abortRead)return;
  const orig=IDBObjectStore.prototype.getAll;
@@ -461,4 +464,60 @@ async function expectLibrary(p){
  const result=await p.evaluate(()=>[document.getElementById('settingsDialog').open,
   document.getElementById('backupDialog').open,document.activeElement.id,focusTest.badFocus,focusTest.writeChecks.includes(true)]);
  assert.deepEqual(result,[false,false,'main',[],false]);
+}
+async function chooseLibrary(p,name){
+ await p.click('#libraryButton');
+ await p.getByRole('menuitemradio',{name,exact:true}).click();
+}
+async function checkLibraryChoice(p,reload){
+ await p.evaluate(()=>lab.addFiles([movie('A/a.mp4'),movie('B/b.mp4')]));
+ for(const label of ['A','B','Alle Mediatheken']){
+  await chooseLibrary(p,label);
+  await reload();
+  assert.equal(await p.textContent('#libraryLabel'),label);
+  assert.equal(await p.locator('.video-card').count(),label==='Alle Mediatheken'?2:1);
+  assert.ok(await p.isVisible('#reconnectBar'));
+  if(label!=='Alle Mediatheken')assert.equal(await p.textContent('#reconnectMessage'),label);
+ }
+ await chooseLibrary(p,'B');
+ await openSettings(p);
+ const pin=String(1000+Math.floor(Math.random()*9000));
+ for(const field of await p.locator('#pinState input').all())await field.fill(pin);
+ await p.waitForFunction(()=>!!localStorage['mediathek.pin']);
+ await reload();
+ assert.ok(await p.isVisible('#lockDialog'));
+ assert.ok(!await p.isVisible('#reconnectBar'));
+ await p.fill('#unlockPin',pin);
+ await p.waitForSelector('#lockDialog',{state:'hidden'});
+ assert.equal(await p.textContent('#libraryLabel'),'B');
+ assert.equal(await p.textContent('#reconnectMessage'),'B');
+}
+async function checkLibraryRemoval(p,reload){
+ await p.evaluate(()=>lab.addFiles([movie('X/a.mp4')]));
+ await p.evaluate(()=>lab.addFiles([movie('X/b.mp4')]));
+ await p.locator('#sourceOptions button').first().click();
+ await p.waitForFunction(()=>lab.state.items.length===3);
+ await chooseLibrary(p,'X (2)');
+ const id=await p.evaluate(()=>lab.state.items.find(i=>i.fileName==='b.mp4').sourceId);
+ const saved=()=>p.evaluate(()=>localStorage.getItem('mediathek.lastSource'));
+ assert.equal(await saved(),id);
+ await reload();
+ assert.equal(await p.textContent('#libraryLabel'),'X (2)');
+ await p.click('#libraryButton');await p.click('#libraryMenu .manage-option');
+ await p.locator('#sourcesList .root-row').filter({hasText:'X (2)'}).locator('button').click();
+ await p.click('#removeSource');
+ await p.waitForFunction(()=>lab.state.items.length===2);
+ assert.equal(await saved(),null);
+ assert.equal(await p.textContent('#libraryLabel'),'Alle Mediatheken');
+ await p.evaluate(id=>localStorage.setItem('mediathek.lastSource',id),id);
+ await reload();
+ assert.equal(await p.textContent('#libraryLabel'),'Alle Mediatheken');
+ assert.equal(await saved(),null);
+ await chooseLibrary(p,'X');
+ assert.ok(await saved());
+ await openSettings(p);await p.click('#resetOpen');await p.click('#resetConfirm');
+ await p.waitForSelector('#resetRestart');
+ assert.equal(await saved(),null);
+ await reload();
+ assert.ok(await p.isVisible('#emptyState'));
 }

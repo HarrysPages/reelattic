@@ -1058,6 +1058,20 @@ function remember(){
   state.history.push({favorites:state.favorites,root:state.root,folder:state.folder,query:state.query,y:window.scrollY||0,
     chips:$('chips').scrollLeft||0,rows:rowPositions()});
 }
+// The menu uses unique display labels. Persist only the catalogue identity.
+function saveLibraryChoice(){
+  if(state.demo || state.restoring || !state.storageAvailable)return;
+  const id=state.root && state.items.find(item=>item.root===state.root)?.sourceId;
+  if(id)store.set('lastSource',id);
+  else store.del('lastSource');
+}
+function restoreLibraryChoice(){
+  if(state.demo || !state.storageAvailable)return;
+  const id=store.get('lastSource');
+  if(!id)return;
+  state.root=state.items.find(item=>item.sourceId===id)?.root ?? null;
+  if(!state.root)store.del('lastSource');
+}
 function selectRoot(root){
   if(state.root===root && !state.favorites && !state.folder && !state.query)return;
   remember();state.favorites=false;state.root=root;state.folder=null;state.query='';$('searchInput').value='';
@@ -1332,6 +1346,7 @@ function updateToolbar(has){
   $('searchInput').disabled=!has;syncSearch();
 }
 function updateFilters(data,has){
+  if(renderedRoot!==state.root)saveLibraryChoice();
   const changed=renderedIndex!==data || renderedRoot!==state.root;
   if(changed)buildMenu();
   if(has && changed)buildChips();
@@ -3018,6 +3033,7 @@ async function restoreCatalog(){
   if(window.reelErasing)return;
   restoreCatalogMetadata(records);
   restoreCatalogItems(records);
+  restoreLibraryChoice();
   catalogIndex=null;state.restoring=false;
   render();await autoConnect();
 }
@@ -3358,7 +3374,7 @@ async function wipeData(){
     await persistence.destroy();
   }catch{reportReset('resetError');return;}
   try{
-    const names=['theme','view','size','sort','playerMode','autoReconnect','folderLinks','pinDelay','pinFailures','pin'];
+    const names=['theme','view','size','sort','playerMode','autoReconnect','folderLinks','lastSource','pinDelay','pinFailures','pin'];
     clearKeys(localStorage,names.map(name=>'mediathek.'+name));
   }catch{complete=false;}
   try{
