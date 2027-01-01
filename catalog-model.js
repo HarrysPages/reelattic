@@ -66,13 +66,21 @@ export function catalogRecord(item) {
     position:Number.isFinite(item.position)?item.position:0,fromFolder:item.fromFolder,width:item.width||null,height:item.height||null,fileName:item.fileName,size:item.size,lastModified:item.lastModified,
     duration:Number.isFinite(item.duration)?item.duration:null,verified:item.verified===true,poster:item.poster||''};
 }
+function validCatalogRecord(record){
+  return !!record && typeof record.key==='string' && typeof record.root==='string' &&
+    typeof record.folder==='string' && typeof record.name==='string';
+}
+function restoredMedia(record){
+  return {
+    position:Number.isFinite(record.position)?record.position:0,fromFolder:record.fromFolder,width:record.width||null,height:record.height||null,size:record.size,lastModified:record.lastModified,duration:Number.isFinite(record.duration)?record.duration:NaN,
+    verified:record.verified===true,poster:typeof record.poster==='string' && record.poster.startsWith('data:image/')?record.poster:'',previewRequested:false};
+}
 export function restoreRecord(record,id) {
-  if(!record || typeof record.key!=='string' || typeof record.root!=='string' || typeof record.folder!=='string' || typeof record.name!=='string') return null;
+  if(!validCatalogRecord(record))return null;
   return {...localHistory(record),id,file:null,url:null,key:record.key,root:record.root,folder:record.folder,
     sourceId:record.sourceId||'legacy:'+record.root,sourceName:record.sourceName||record.root,
     folderName:record.folderName || record.folder.split('/').pop(),name:record.name,fileName:record.fileName || record.name,
-    position:Number.isFinite(record.position)?record.position:0,fromFolder:record.fromFolder,width:record.width||null,height:record.height||null,size:record.size,lastModified:record.lastModified,duration:Number.isFinite(record.duration)?record.duration:NaN,
-    verified:record.verified===true,poster:typeof record.poster==='string' && record.poster.startsWith('data:image/')?record.poster:'',previewRequested:false};
+    ...restoredMedia(record)};
 }
 // This groups candidates for the choice dialog. It is not proof of identity.
 export function stamp(file){

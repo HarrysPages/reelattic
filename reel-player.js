@@ -85,11 +85,14 @@ export function createReelPlayer({$,icon,tr,store,formatTime,showDialog,closeDia
   }
 
   // Persist only the numeric offset with the existing catalogue record.
+  function playbackOffset(t){
+    return video.ended || t<2 || t>=duration()-1 ? 0:Math.floor(t*10)/10;
+  }
   function checkpoint(force=false){
     if(!item || !duration() || drag || video.error)return;
     const t=time();
     if(!force && Math.abs(t-lastWritten)<15)return;
-    const offset=video.ended || t<2 || t>=duration()-1 ? 0:Math.floor(t*10)/10;
+    const offset=playbackOffset(t);
     lastWritten=t;
     if((item.position||0)!==offset){item.position=offset;save(item);}
   }
@@ -284,16 +287,24 @@ export function createReelPlayer({$,icon,tr,store,formatTime,showDialog,closeDia
     syncRate();speed.blur?.();reveal();
   });
   speed.addEventListener('blur',reveal);
-  dialog.addEventListener('keydown',e=>{
-    if(native || !item || e.target===speed || e.altKey || e.ctrlKey || e.metaKey)return;
+  function spaceKey(e){
+    e.preventDefault();
+    if(e.repeat)return;
+    if(screen.dataset.quiet==='true')reveal();else toggle();
+  }
+  function playbackKey(e){
     if(e.key==='Tab'){reveal();return;}
     if(e.key==='Escape' && drag){e.preventDefault();endDrag(false);return;}
     if(drag)return;
     if(e.key==='ArrowRight' || e.key==='ArrowLeft'){
       e.preventDefault();skip(e.key==='ArrowRight'?10:-10);
     }else if(e.key===' ' && e.target.tagName!=='BUTTON'){
-      e.preventDefault();if(!e.repeat){if(screen.dataset.quiet==='true')reveal();else toggle();}
+      spaceKey(e);
     }
+  }
+  dialog.addEventListener('keydown',e=>{
+    if(native || !item || e.target===speed || e.altKey || e.ctrlKey || e.metaKey)return;
+    playbackKey(e);
   });
   $('restartMovie').onclick=()=>{
     if(seek(0)){checkpoint(true);$('restartMovie').hidden=true;start();reveal();}
@@ -314,6 +325,13 @@ export function createReelPlayer({$,icon,tr,store,formatTime,showDialog,closeDia
   };
   document.addEventListener('fullscreenchange',()=>{if(item){updateButtons();placePreview();reveal();}});
 
+  function resumePlayback(first){
+    const saved=item.position;
+    if(first && Number.isFinite(saved) && saved>=2 && saved<duration()-1 && seek(saved)){
+      lastWritten=saved;$('restartMovie').hidden=false;
+      restartTimer=setTimeout(()=>$('restartMovie').hidden=true,5500);
+    }
+  }
   video.addEventListener('loadedmetadata',()=>{
     if(!item || video.readyState<1 || !Number.isFinite(video.duration) || video.duration<=0)return;
     const first=!ready;
@@ -321,11 +339,7 @@ export function createReelPlayer({$,icon,tr,store,formatTime,showDialog,closeDia
     item.duration=video.duration;
     if(video.videoWidth && video.videoHeight){item.width=video.videoWidth;item.height=video.videoHeight;}
     onMetadata(item);
-    const saved=item.position;
-    if(first && Number.isFinite(saved) && saved>=2 && saved<duration()-1 && seek(saved)){
-      lastWritten=saved;$('restartMovie').hidden=false;
-      restartTimer=setTimeout(()=>$('restartMovie').hidden=true,5500);
-    }
+    resumePlayback(first);
     if(!native){
       try{video.playbackRate=rate;}catch{rate=1;syncRate();}
     }
@@ -428,43 +442,56 @@ export function createReelPlayer({$,icon,tr,store,formatTime,showDialog,closeDia
     if(error?.name==='SecurityError' || error?.name==='NotSupportedError')return 'pipUnsupported';
     return 'pipRetry';
   }
+  function watchPip(token,method,manual){
+    // WebKit can change presentation asynchronously or ignore a request.
+    pipWatch=setTimeout(()=>{
+      if(token!==session || !item)return;
+      if(inPip()){changedPip(true);return;}
+      preferStandard=method==='webkit' && standardPip();
+      pendingPip=false;updatePip();
+      if(manual)notice(pipHint());
+    },1200);
+  }
+  function pipEntryAllowed(manual){
+    if(!item || pendingPip || !ready || drag || inPip())return false;
+    return manual || !(video.paused || video.ended);
+  }
+  function finishPipEntry(manual,reason){
+    pendingPip=false;updatePip();
+    if(manual && !inPip())notice(pipHint(reason));
+  }
   async function enterPip(manual){
-    if(!item || pendingPip || !ready || drag || inPip())return;
-    if(!manual && (video.paused || video.ended))return;
+    if(!pipEntryAllowed(manual))return;
     const token=session;
     if(manual && (video.readyState<2 || video.ended)){notice('pipWait');return;}
     pendingPip=true;updatePip();
     clearTimeout(pipWatch);
+    return requestPip(token,manual);
+  }
+  function pipSupported(method){
+    return method==='webkit'?webkitPip():standardPip();
+  }
+  function pipRequestExpired(token){
+    return token!==session || !item || inPip();
+  }
+  async function requestPip(token,manual){
     const order=preferStandard?['standard','webkit']:['webkit','standard'];
     let reason;
     for(const method of order){
-      if(token!==session || !item || inPip())break;
+      if(pipRequestExpired(token))break;
       try{
-        if(method==='webkit'){
-          if(!webkitPip())continue;
-          video.webkitSetPresentationMode('picture-in-picture');
-        }else{
-          if(!standardPip())continue;
-          await video.requestPictureInPicture();
-        }
+        if(!pipSupported(method))continue;
+        if(method==='webkit')video.webkitSetPresentationMode('picture-in-picture');
+        else await video.requestPictureInPicture();
         if(token!==session)return;
         if(!inPip()){
-          // WebKit can change presentation asynchronously or ignore a request.
-          pipWatch=setTimeout(()=>{
-            if(token!==session || !item)return;
-            if(inPip()){changedPip(true);return;}
-            preferStandard=method==='webkit' && standardPip();
-            pendingPip=false;updatePip();
-            if(manual)notice(pipHint());
-          },1200);
+          watchPip(token,method,manual);
           return;
         }
         break;
       }catch(error){reason=error;}
     }
-    if(token!==session)return;
-    pendingPip=false;updatePip();
-    if(manual && !inPip())notice(pipHint(reason));
+    if(token===session)finishPipEntry(manual,reason);
   }
   pip.onclick=async()=>{
     if(!inPip())return enterPip(true);

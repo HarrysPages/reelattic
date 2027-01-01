@@ -641,12 +641,79 @@ function askRemove($,name){
  assert.ok(button,name);button.click();assert.ok($('removeDialog').open);
  assert.ok($('removeTitle').textContent.includes(name));
 }
+async function checkAssignmentFailure(js){
+ const {h,$,db,pick,c,flush}=await boot(fakeDB(),js);
+ const files=['A/Nord/1.mp4','A/Nordsee/2.mp4','B/Nord/3.mp4'].map(x=>Object.freeze(movie(x)));
+ await pick(files);
+ const item=h.state.items[0];
+ item.favorite=true;item.position=23;
+ assert.ok(await h.persistence.save(item));await flush();
+ h.openFolder('A/Nord');
+ const before=savedAll(h),history=JSON.stringify(h.state.history),records=structuredClone(db.data);
+ const save=h.persistence.saveMany;
+ h.persistence.saveMany=async()=>false;
+ askRemove($,'A/Nord');await $('removeSource').onclick();
+ assert.deepEqual(savedAll(h),before);
+ assert.equal(JSON.stringify(h.state.history),history);
+ assert.equal(item.favorite,true);assert.ok(!item.detached);
+ assert.deepEqual(db.data,records);assert.equal($('toast').hidden,false);
+ assert.equal($('toast').textContent,vm.runInContext("tr('saveFail')",c));
+ const restart=await boot(db,js);
+ const restored=restart.h.state.items.find(i=>i.key===item.key);
+ assert.equal(restored.position,23);assert.equal(restored.favorite,true);
+ assert.equal(restart.h.state.items.length,3);
+ const write=Promise.withResolvers();
+ h.persistence.saveMany=()=>write.promise;
+ askRemove($,'A/Nord');const pending=$('removeSource').onclick();
+ assert.deepEqual(savedAll(h),before);
+ await vm.runInContext('toggleFavorite(state.items[0])',c);
+ assert.equal($('toast').textContent,vm.runInContext("tr('importBusy')",c));
+ write.reject(Error('aborted'));await pending;
+ assert.deepEqual(savedAll(h),before);assert.deepEqual(db.data,records);
+ assert.equal($('toast').textContent,vm.runInContext("tr('saveFail')",c));
+ h.persistence.saveMany=save;
+ askRemove($,'A/Nord');await $('removeSource').onclick();
+ assert.deepEqual(Array.from(h.state.items,i=>i.folder),['A/Nordsee','B/Nord']);
+ assert.equal(item.detached,true);assert.equal(db.data.has(item.key),false);
+ assert.equal(h.state.items[1].file,files[2]);
+ const after=await boot(db,js);
+ assert.deepEqual(Array.from(after.h.state.items,i=>i.folder),['A/Nordsee','B/Nord']);
+ assert.equal(files[0].webkitRelativePath,'A/Nord/1.mp4');
+}
+async function checkClearAndLateArtwork(js){
+ const {h,$,db,pick,c,flush}=await boot(fakeDB(),js);
+ await pick([movie('A/1.mp4'),movie('B/2.mp4')]);await flush();
+ const before=savedAll(h),records=structuredClone(db.data);
+ const clear=()=>{
+  vm.runInContext('showSources()',c);$('clearLibrary').click();return $('removeSource').onclick();
+ };
+ db.abortNextWrite();await clear();
+ assert.equal($('toast').textContent,vm.runInContext("tr('clearFail')",c));
+ assert.deepEqual(savedAll(h),before);assert.deepEqual(db.data,records);
+ assert.equal((await boot(db,js)).h.state.items.length,2);
+ const target=h.state.items[0],save=h.persistence.saveMany;
+ const release=Promise.withResolvers(),committed=Promise.withResolvers();
+ h.persistence.saveMany=async(...args)=>{assert.ok(await save(...args));committed.resolve();return await release.promise;};
+ askRemove($,'A');const action=$('removeSource').onclick();await committed.promise;
+ h.persistence.saveMany=save;
+ release.resolve(true);
+ for(let i=0;i<5;i++){
+  await Promise.resolve();
+  if(h.state.items.includes(target))vm.runInContext('saveArtwork(state.items[0])',c);
+ }
+ await action;await flush();
+ assert.equal(db.data.has(target.key),false);
+ assert.equal((await boot(db,js)).h.state.items.length,1);
+ await clear();
+ assert.equal(db.data.size,0);assert.equal(h.state.items.length,0);
+}
 test('1.8 · Unterordner einschließlich tiefer Ebenen, Abbruch, Neuabgleich, Neustart, neu hinzufügen, letzter Ordner',async()=>{
+ for(const js of [packaged,source]){await checkAssignmentFailure(js);await checkClearAndLateArtwork(js);}
  const {h,$,pick,flush,db}=await boot(fakeDB(),packaged);
  const files=['A/Nord/U/1.mp4','A/Nord/2.mp4','A/Nordsee/3.mp4','B/Nord/4.mp4'].map(x=>Object.freeze(movie(x)));
  await pick(files);h.openFolder('A/Nord/U');
  askRemove($,'A/Nord');$('keepSource').click();assert.equal(h.state.items.length,4);
- askRemove($,'A/Nord');$('removeSource').click();
+ askRemove($,'A/Nord');await $('removeSource').onclick();
  assert.equal(h.state.folder,null);assert.equal(h.state.root,'A');
  assert.deepEqual(Array.from(h.state.items,i=>i.folder),['A/Nordsee','B/Nord']);
  await flush();
@@ -654,7 +721,7 @@ test('1.8 · Unterordner einschließlich tiefer Ebenen, Abbruch, Neuabgleich, Ne
  await re.refresh(files.slice(0,3));await re.choose(0);assert.equal(re.h.state.items.length,2);
  assert.equal(re.h.state.items.find(i=>i.root==='A').file,files[2]);
  await re.pick([movie('Nord/2.mp4')]);assert.equal(re.h.state.items.length,3);
- for(const name of ['Nord','A','B']){askRemove(re.$,name);re.$('removeSource').click();}
+ for(const name of ['Nord','A','B']){askRemove(re.$,name);await re.$('removeSource').onclick();}
  assert.equal(re.$('emptyState').hidden,false);await re.flush();assert.equal(db.data.size,0);
  assert.equal(files[1].webkitRelativePath,'A/Nord/2.mp4');
 });
@@ -662,7 +729,7 @@ test('1.8 · gleichnamige Zuordnungen getrennt, Suchbegriff, Verlauf',async()=>{
  const {h,$,pick,choose,flush,db}=await boot(fakeDB(),packaged);
  await pick([movie('X/A.mp4')]);await pick([movie('X/B.mp4')]);await choose(0);
  h.selectRoot('X');h.openFolder('X');h.state.query='B';h.render();
- askRemove($,'X');$('removeSource').click();
+ askRemove($,'X');await $('removeSource').onclick();
  assert.equal(h.state.query,'B');assert.equal(h.state.root,null);assert.equal(h.state.folder,null);
  assert.deepEqual(titles($),['B']);assert.ok(h.state.history.every(x=>x.root!=='X'));
  await flush();const re=await boot(db,packaged);assert.equal(re.h.state.items[0].root,'X (2)');
@@ -836,7 +903,7 @@ test('1.9.1 · Verweis beim Import getrennt gespeichert und beim Entfernen gelö
  }
  c.window.showDirectoryPicker=async()=>new Directory();await $('chooseFolder').onclick();await a.flush();
  const id=h.state.items[0].sourceId;assert.deepEqual(db.data.get('directory:'+id).handle,{kind:'directory',name:'Urlaub'});
- $('removeDialog').open=true;vm.runInContext("removeAssignment({root:'Urlaub',path:'Urlaub'})",c);await a.flush();assert.equal(db.data.size,0);
+ $('removeDialog').open=true;await vm.runInContext("removeAssignment({root:'Urlaub',path:'Urlaub'})",c);await a.flush();assert.equal(db.data.size,0);
 });
 test('1.9.1 · kompakte PIN-Höhe, verschobene Tastatur und aktives Feld im Dialog',async()=>{
  const {c,$}=await boot(fakeDB(),packaged),doc=c.document,vars={};
@@ -875,10 +942,10 @@ test('QA-004 / 005 · fünf Sprachen, Tooltip und Name, keine Übersetzung echte
 test('UX191-02 · Verwaltung aus Einstellungen, Ausschluss rückgängig und bestätigtes Entfernen',async()=>{
  const {$,h,pick,refresh,choose,flush,db}=await boot(fakeDB(),packaged);
  const files=[movie('A/1.mp4'),movie('A/B/2.mp4')];await pick(files);
- askRemove($,'A/B');$('removeSource').click();
+ askRemove($,'A/B');await $('removeSource').onclick();
  $('settingsButton').click();$('manageSettings').click();
  assert.ok(!$('settingsDialog').open && $('manageDialog').open);
- $('excludedList').children[1].children[1].click();$('manageDialog').close();
+ await $('excludedList').children[1].children[1].onclick();$('manageDialog').close();
  await refresh(files);await choose(0);assert.equal(h.state.items.length,2);
  $('settingsButton').click();$('manageSettings').click();$('clearLibrary').click();
  assert.equal($('removeDialog').open,true);$('keepSource').click();assert.equal(h.state.items.length,2);
@@ -1194,6 +1261,39 @@ test('1.12 RA-018 · späte Abbruchereignisse beim Wechsel, echter Medienfehler 
  let retries=0;p.load=()=>{retries++;p.error=null};$('retryMovie').click();assert.equal(retries,1);assert.ok($('retryMovie').hidden);
  exit();
 });
+async function checkFavoriteRecovery(js){
+ const {h,$,db,pick,c}=await boot(fakeDB(),js);
+ await pick([movie('A/1.mp4'),movie('B/2.mp4')]);
+ const [first,other]=h.state.items;
+ first.position=31;assert.ok(await h.persistence.save(first));
+ c.TextDecoder=TextDecoder;$('backupMain').classList.toggle=()=>{};
+ $('settingsButton').click();
+ const input=$('backupFile');
+ const read=text=>{
+  const bytes=new TextEncoder().encode(text);
+  input.files=[{size:bytes.length,arrayBuffer:async()=>bytes.buffer}];
+  return input.events.change();
+ };
+ const ref=vm.runInContext('referenceFor(state.items[0])',c);
+ const payload=row=>JSON.stringify({format:'ReelAttic.favorites',version:1,favorites:[row]});
+ await read(payload({...ref,path:'../1.mp4'}));
+ assert.equal($('backupStatus').textContent,vm.runInContext("tr('backupInvalid')",c));
+ assert.ok(!$('backupDialog').open);
+ await read(payload(ref));assert.ok($('backupDialog').open);
+ $('backupCancel').click();assert.ok(!$('backupDialog').open);
+ assert.ok(!first.favorite && !db.data.get(first.key).favorite);
+ await read(payload(ref));db.abortNextWrite();
+ await $('backupMain').onclick();
+ assert.equal($('backupFeedback').textContent,vm.runInContext("tr('saveFail')",c));
+ assert.ok($('backupDialog').open && !$('backupMain').disabled);
+ assert.ok(!first.favorite && !db.data.get(first.key).favorite);
+ await $('backupMain').onclick();
+ assert.ok(first.favorite && !$('backupDialog').open);
+ assert.ok(!other.favorite);assert.equal(db.data.get(first.key).position,31);
+ const after=await boot(db,js);
+ assert.deepEqual(Array.from(after.h.state.items,i=>!!i.favorite),[true,false]);
+ assert.equal(after.h.state.items[0].position,31);
+}
 for(const [v,script] of [['Web',packaged],['HTML',source]]){
  test('1.13 '+v+' · eight sorts, dates unknown, ties and metadata with search',async()=>{
    const {h,$,pick,c}=await boot(fakeDB(),script);
@@ -1220,11 +1320,11 @@ for(const [v,script] of [['Web',packaged],['HTML',source]]){
    physical.click();assert.equal(h.state.folder,'A/Favoriten');
    askRemove($,'A/Favoriten');$('keepSource').click();$('manageDialog').close();
    assert.equal(h.state.items[0].favorite,true);
-   askRemove($,'A/Favoriten');$('removeSource').click();await flush();
+   askRemove($,'A/Favoriten');await $('removeSource').onclick();await flush();
    const after=await boot(db,script);
    assert.equal(after.h.state.items.length,2);
    assert.equal(after.h.state.items.find(i=>i.favorite).root,'B');
-   askRemove(after.$,'B');after.$('removeSource').click();await after.flush();
+   askRemove(after.$,'B');await after.$('removeSource').onclick();await after.flush();
    assert.ok(![...db.data.values()].some(i=>i.favorite));
  });
  test('1.13 '+v+' · reconnect, refresh, absent originals, replacement and return',async()=>{
@@ -1246,6 +1346,7 @@ for(const [v,script] of [['Web',packaged],['HTML',source]]){
    assert.equal(restored.addedAt,added);assert.equal(restored.size,99);assert.ok(restored.file);
  });
  test('1.13 '+v+' · no success after failed save, queued playback updates retain favorite',async()=>{
+   await checkFavoriteRecovery(script);
    const {h,$,pick,c,flush,db}=await boot(fakeDB(),script);
    await pick([movie('A/one.mp4')]);const first=h.state.items[0];
    const toggle=()=>vm.runInContext('toggleFavorite(state.items[0])',c);

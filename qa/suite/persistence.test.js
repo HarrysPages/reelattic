@@ -7,22 +7,28 @@ import {catalogRecord} from '../dist/catalog-model.js';
 // A deterministic IndexedDB double exercises the application's storage code in Node;
 // it does not claim to emulate or test Safari's IndexedDB implementation.
 function fakeIndexedDB() {
-  const data=new Map();let created=false;
+  const data=new Map();let created=false,abortWrite=false;
   const db={
     objectStoreNames:{contains:()=>created},createObjectStore(){created=true;},
-    transaction(){
-      const tx={};const ops=[];let reading=false;
+    transaction(store,mode){
+      const tx={abort(){aborted=true;}};const ops=[];let reading=false,aborted=false;
+      if(mode==='readwrite' && abortWrite){aborted=true;abortWrite=false;}
       tx.objectStore=()=>({
         getAll(){reading=true;const req={};setTimeout(()=>{req.result=[...data.values()];req.onsuccess?.();tx.oncomplete?.();},0);return req;},
+        get(key){
+          const req={};
+          queueMicrotask(()=>{if(!aborted){req.result=structuredClone(data.get(key));req.onsuccess?.();}});
+          return req;
+        },
         put(value){ops.push(()=>data.set(value.key,structuredClone(value)));},
         delete(key){ops.push(()=>data.delete(key));},
         clear(){ops.push(()=>data.clear());}
       });
-      setTimeout(()=>{if(reading)return;for(const op of ops)op();tx.oncomplete?.();},0);
+      setTimeout(()=>{if(reading)return;if(aborted)return tx.onabort?.();for(const op of ops)op();tx.oncomplete?.();},0);
       return tx;
     }
   };
-  return {data,open(){const req={result:db};setTimeout(()=>{if(!created)req.onupgradeneeded?.();req.onsuccess?.();},0);return req;}};
+  return {data,abortNextWrite(){abortWrite=true;},open(){const req={result:db};setTimeout(()=>{if(!created)req.onupgradeneeded?.();req.onsuccess?.();},0);return req;}};
 }
 function makeStore(db){
   const src=readFileSync(new URL('../dist/app.js',import.meta.url),'utf8');
