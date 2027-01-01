@@ -130,19 +130,28 @@
     if(active!==stillActive && next!==stillActive)throw Error();
     await cache.put(pointer,new Response(next));
   }
-  async function run(apply=false){
-    if(window.reelErasing || busy || document.documentElement?.dataset?.demo)return;
+  function rememberRelease(info){
+    if(available && newer(available,info.version))throw Error();
+    if(newer(info.version,current)){
+      available=info.version;
+      try{localStorage.setItem(remember,available);}catch{}
+    }
+  }
+  function canCheckRelease(){
+    return !window.reelErasing && !busy && !document.documentElement?.dataset?.demo;
+  }
+  function beginReleaseCheck(apply){
     if(apply)window.installingReelAttic=true;
     busy=true;lastCheck=Date.now();key=apply?'doingUpdate':'checkingUpdate';display();
+  }
+  async function run(apply=false){
+    if(!canCheckRelease())return;
+    beginReleaseCheck(apply);
     const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),apply?60000:12000);
     try{
       const info=await fetchRelease(abort.signal);
       if(window.reelErasing)return;
-      if(available && newer(available,info.version))throw Error();
-      if(newer(info.version,current)){
-        available=info.version;
-        try{localStorage.setItem(remember,available);}catch{}
-      }
+      rememberRelease(info);
       if(apply && available){
         await stage(info,abort.signal);
         location.reload();
@@ -220,7 +229,7 @@ window.eraseOfflineData=async()=>{
   const key='reelattic.available:'+scope;
   let failed=false;
   try{localStorage.removeItem(key);if(localStorage.getItem(key)!==null)failed=true;}catch{failed=true;}
-  try{
+  async function unregisterOwnWorker(){
     await window.reelRegistration;
     if('serviceWorker' in navigator){
       const worker=await navigator.serviceWorker.getRegistration(scope);
@@ -228,8 +237,18 @@ window.eraseOfflineData=async()=>{
         if(!await worker.unregister())failed=true;
       }
     }
-  }catch{failed=true;}
-  try{
+  }
+  async function clearShell(name){
+    const cache=await caches.open(name);
+    for(const req of await cache.keys()){
+      const url=new URL(req.url);
+      if(url.href.startsWith(scope) && /^(index\.html|\.installed-shell|filmstreifen-(16|32|48|64)\.png|icon-(180|192|512)\.png|manifest\.webmanifest|app\.css|(app|catalog-model|reel-player|offline|languages)\.js)$/.test(url.href.slice(scope.length))){
+        if(!await cache.delete(req))failed=true;
+      }
+    }
+    if(!(await cache.keys()).length)await caches.delete(name);
+  }
+  async function clearCaches(){
     if('caches' in window){
       await Promise.allSettled([...window.reelDemoWrites]);
       const versions=['12','13','14','15','16','161','162','163','170','180'];
@@ -237,20 +256,15 @@ window.eraseOfflineData=async()=>{
       const bundle='reelattic-bundle:'+scope;
       for(const name of await caches.keys()){
         if(shells.includes(name)){
-          const cache=await caches.open(name);
-          for(const req of await cache.keys()){
-            const url=new URL(req.url);
-            if(url.href.startsWith(scope) && /^(index\.html|\.installed-shell|filmstreifen-(16|32|48|64)\.png|icon-(180|192|512)\.png|manifest\.webmanifest|app\.css|(app|catalog-model|reel-player|offline|languages)\.js)$/.test(url.href.slice(scope.length))){
-              if(!await cache.delete(req))failed=true;
-            }
-          }
-          if(!(await cache.keys()).length)await caches.delete(name);
+          await clearShell(name);
         }else if(name==='reelattic-demo-v1:'+scope ||
           (name.startsWith(bundle) && /^\d+\.\d+\.\d+$/.test(name.slice(bundle.length)))){
           if(!await caches.delete(name))failed=true;
         }
       }
     }
-  }catch{failed=true;}
+  }
+  try{await unregisterOwnWorker();}catch{failed=true;}
+  try{await clearCaches();}catch{failed=true;}
   if(failed)throw Error('Could not clear offline storage');
 };

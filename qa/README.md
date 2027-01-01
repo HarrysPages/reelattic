@@ -1,3 +1,22 @@
+# Entwicklungstests für 1.16.2
+
+Die 271 Pflichtfälle behalten ihre IDs. Die vorhandenen Fälle zu Unterordnern und Favoriten prüfen zusätzlich Schreibabbruch, erneuten Versuch, konkurrierende Vorschaubilder, fehlerhaften Sicherungsimport und Wiederherstellung. Dazu nutzt die Node-Simulation synthetische Eingaben. Für die Upgradeprüfung wie unten 1.16.1 und 1.16.2 in getrennten Verzeichnissen vorbereiten. Der simulierte nächste Stand ist 1.16.3.
+
+## Separate Mediendiagnose
+
+Im Checkout mit derselben Playwright-, Chromium- und FFmpeg-Umgebung wie für die Pflichtprüfung ausführen. Bei extern bereitgestelltem Chromium den Pfad zur ausführbaren Datei über CHROME setzen. Das Skript arbeitet im frisch vorbereiteten Verzeichnis. Es startet keine Veröffentlichung.
+
+```sh
+repo=$(pwd)
+out=$(mktemp -d)
+python3 qa/prepare.py "$out/media" &&
+  (cd "$out/media" && node "$repo/qa/media-diagnostics.cjs") >"$out/media.jsonl"
+```
+
+Der Zusatzlauf prüft die WebApp und HTML je zehnmal in getrennten Prozessen und Browserprofilen mit je 20 Wechseln. Jeder Lauf erhält 45 Sekunden. Ein gescheiterter Browserstart vor dem ersten Lauf ergibt BLOCKED mit null Versuchen. Die JSONL-Ausgabe nennt je Ausgabe Versuch, ersten nicht bestandenen Versuch, Status und Messpunkte. Bei einem Abbruch die bis dahin vorhandenen Ereignisse, einen gemeldeten Tab-Absturz und ein Zeitlimit getrennt auswerten. Ein Folgelauf ersetzt kein früheres Ergebnis.
+
+Die Messpunkte erfassen offene Blob-URLs, Vorschauen, Player, DOM- und Videoelemente sowie den verfügbaren JavaScript-Heap. Ein fehlender Heapwert bleibt null. Die Messung erfasst weder Decoder- noch vollständigen Prozess- oder Gerätespeicher. Sie ergänzt B013 und B014 und ersetzt weder das Pflichtinventar noch die Geräteprüfung. Auf dem iPad die Wechsel in Safari, installierter WebApp und lokaler HTML getrennt prüfen.
+
 # Entwicklungstests für 1.16.1
 
 RA-030 · AK7 zur Fokusführung beim Import. Die vier neuen Fälle B025–B028 prüfen in WebApp und HTML das Schließen der Einstellungen vor dem Schreiben, den Fokus der Ersetzen-Bestätigung und die Rückkehr zur Mediathek. B019/B020 prüfen zusätzlich Speicherfehler, erneuten Versuch und Ersetzen. Das Verzeichnis umfasst jetzt 271 Pflichtfälle. Der simulierte Folgeupdate-Stand ist 1.16.2.

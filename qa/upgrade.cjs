@@ -62,7 +62,7 @@ async function run(local){
   basedir=after+'/dist';await click('#settingsButton');await click('#updateCheck');await page.waitForSelector('#updateApply');
   await Promise.all([page.waitForNavigation(),click('#updateApply')]);
  }
- await page.waitForFunction(()=>document.querySelector('#settingsDialog').textContent.includes('1.16.1')&&!document.querySelector('#refreshButton').disabled);
+ await page.waitForFunction(()=>document.querySelector('#settingsDialog').textContent.includes('1.16.2')&&!document.querySelector('#refreshButton').disabled);
  assert.deepEqual(await snapshot(),original);
  if(!local)await page.waitForSelector('#offlineStatus[data-ready="yes"]',{state:'attached',timeout:13000});
  await page.context().setOffline(true);await page.reload();await page.waitForSelector('.favorite-shelf');
@@ -73,7 +73,7 @@ async function run(local){
  })));
  assert.deepEqual(icons.sort((a,b)=>a-b),[16,32,48,64,local?180:192]);
  assert.deepEqual(errors,[]);
- console.log(local?'HTML':'Web','1.16.0 → 1.16.1 offline, 2 sources, sort, heart, progress PASS');
+ console.log(local?'HTML':'Web','1.16.1 → 1.16.2 offline, 2 sources, sort, heart, progress PASS');
  if(local)fs.unlinkSync(target);
 }
 (async()=>{
