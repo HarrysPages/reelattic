@@ -1,8 +1,8 @@
 {
-  "version": "1.16.2",
+  "version": "1.17.0",
   "files": {
     "app.css": "8f3f818eb02c84f0abcd176309017a5a1c48425fbc2ce228e840319723b7a41b",
-    "app.js": "90bb65655f4ef3e2ad9baf7f3529004008b8cb079db3c424dec5a1d5520311eb",
+    "app.js": "9c0a4575ae01528e026903e3b79ad67ec8189d9e21e5bde85ba889a57015b5da",
     "catalog-model.js": "5630d4648df0417a3c984032331c933e0e0c9ec50faa6e641e31e2adc053f4e6",
     "filmstreifen-16.png": "81d503e6e6f3a2eed430a5523c5f923beafc414337d26e005fe72a4dddfaf8d0",
     "filmstreifen-32.png": "e1eb03ebc301454867ec31f0733dd1b9b40e921ff96c2715a271c18046dd900d",
@@ -11,7 +11,7 @@
     "icon-180.png": "e3f14b378dcecee299486cd7f44818cd3b918260699bb6a4cacccff4b78f167b",
     "icon-192.png": "f73030ae71617ae2c0e7feb76355003790b390e5a8e8145d1c7f4976c9c1b8e9",
     "icon-512.png": "1de885373bd0213ce5d47d1c6d14bdc6678b42226bc59ba2fb88e2be62370459",
-    "index.html": "a9a48cd49352a07e94d6ed430b46c757ca06832dca8da0fb6f0954b00d0c4357",
+    "index.html": "c74adba6c560e97a036ad783e0a1b9b2a3d588c6b4ed1da2db34bf4cad8d785b",
     "languages.js": "c13fe672b2582bbad99a4a8a7eb2942f954cd787015021b55d139e7273cea136",
     "manifest.webmanifest": "1bccbe0aa827e6896f2bc6647b16043bbce98b0faea8e80c79c691037d83fc16",
     "offline.js": "2b2c1d3b7274c75655d67de9ab945f71512e25b85263f7b64a34e93e9cc4e6c5",

@@ -32,7 +32,7 @@ test('Only same-scope update and demo GETs, no credentials. Check extensions to 
  assert.equal((worker.match(/\bfetch\(/g)||[]).length,1);
  assert.match(worker,/if\(!allowed.has\(url\)\)return/);
  const names=Array.from(new Set(Array.from(app.matchAll(/store\.(?:get|set|del)\('([^']+)'/g),m=>m[1]))).sort();
- assert.deepEqual(names,['autoReconnect','folderLinks','pin','pinDelay','pinFailures','playerMode','size','sort','theme','view']);
+ assert.deepEqual(names,['autoReconnect','folderLinks','lastSource','pin','pinDelay','pinFailures','playerMode','size','sort','theme','view']);
  for(const name of names)assert.ok(app.slice(app.indexOf('async function wipeData()')).includes("'"+name+"'"));
  assert.deepEqual([...app.matchAll(/indexedDB\.open\('([^']+)'/g)].map(m=>m[1]),['mediathek-lokal-katalog-v1']);
  assert.match(app,/deleteDatabase\('mediathek-lokal-katalog-v1'\)/);

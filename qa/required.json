@@ -257,8 +257,8 @@
  "B": [
   "Web · storage blocked → no blind write",
   "HTML · storage blocked → no blind write",
-  "Web · read abort after success → no partial restore",
-  "HTML · read abort after success → no partial restore",
+  "Web · read abort after success → no partial restore · RA-061 · library choice, PIN, same names, removal and reset",
+  "HTML · read abort after success → no partial restore · RA-061 · library choice, PIN, same names, removal and reset",
   "Web · atomic import · new + replacement · put 1/2 · throw + abort · reload + retry",
   "HTML · atomic import · new + replacement · put 1/2 · throw + abort · reload + retry",
   "Web · two sources · overlapping refresh / pull / auto · switch, lock, revoke, abort, retry",
